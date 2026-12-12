@@ -10,10 +10,35 @@ import Drop
 import Nilpotence
 import Volume
 import Proof
+import ExplicitStatement
+import Halving
+import Counting
+import Radii
+import Explicit
+import GlobalStatement
+import GrowthStatement
+import SubgroupGlobal
+import GrowthGap
 import Lean
 
 example : BGT.Theorem210 := BGT.theorem210
+example : BGT.Theorem11 := BGT.theorem11
+example : BGT.Corollary12 := BGT.corollary12
+example : BGT.Corollary14 := BGT.corollary14
+#print axioms BGT.Corollary12
+#print axioms BGT.corollary12
+#print axioms BGT.Corollary14
+#print axioms BGT.corollary14
+#print axioms BGT.Balls.small_growth
+#print axioms BGT.Balls.coset_growth
+#print axioms BGT.Balls.scales
+#print axioms BGT.Balls.square_cover
+#print axioms BGT.Balls.finite_at_scale
+#print axioms BGT.Global.Window.structure_of_box
+#print axioms BGT.Global.virtually
 #print axioms BGT.Theorem210
+#print axioms BGT.Theorem11
+#print axioms BGT.theorem11
 #print axioms BGT.theorem210
 #print axioms BGT.Local.one_case
 #print axioms BGT.Local.kernel_identity
@@ -50,6 +75,13 @@ example : BGT.Theorem210 := BGT.theorem210
 #print axioms BGT.Local.Paths.Regular.small_density
 #print axioms BGT.Local.Paths.Regular.packing
 #print axioms BGT.Local.Chart.dyadic
+#print axioms BGT.Local.Chart.dyadic_clog
+#print axioms BGT.Local.Paths.Regular.covered_density
+#print axioms BGT.Local.Paths.packing_exponent
+#print axioms BGT.Local.Chart.normalC_le_pow
+#print axioms BGT.Local.Chart.scale_reached
+#print axioms BGT.Local.Chart.total_exponent
+#print axioms BGT.Local.Paths.Regular.explicit_preimage
 #print axioms BGT.Local.Chart.power_add
 #print axioms BGT.Local.Chart.Direction.quotient
 #print axioms BGT.Local.Chart.Direction.proj_lower
@@ -85,17 +117,19 @@ run_cmd do
           `Fibers, `Quotient, `Chart, `FirstChart, `Packing, `Dyadic,
           `Powers, `Central, `Removal, `Project, `Rescale, `Drop,
           `Words, `Tower, `Expansion, `Tails, `Commutators, `HallWitt, `Nilpotence,
-          `Boxes, `Volume, `Proof].contains m
+          `Boxes, `Volume, `Proof, `ExplicitStatement, `Halving, `Counting, `Radii, `Explicit,
+          `GlobalStatement, `GrowthStatement, `TotalGroup, `GlobalSeries, `SubgroupGlobal,
+          `GrowthBalls, `GrowthScale, `GrowthCover, `GrowthGap].contains m
   for (n, ci) in env.constants do
     if let some idx := env.getModuleIdxFor? n then
       if project[idx.toNat]! then
         if ci.isAxiom then throwError "Project axiom {n}"
-        if (ci matches .thmInfo _) || [`BGT.Theorem210, `BGT.CosetNormal].contains n then
+        if (ci matches .thmInfo _) || [`BGT.Theorem210, `BGT.Theorem11, `BGT.Corollary12, `BGT.Corollary14, `BGT.CosetNormal].contains n then
           checked := checked + 1
           let (_, next) := ((CollectAxioms.collect n).run env).run seen
           seen := next
           for ax in seen.axioms do
             unless [`propext, `Classical.choice, `Quot.sound].contains ax do
               throwError "{n} uses forbidden axiom {ax}"
-  if checked < 900 then throwError "Audit missed project modules"
-  logInfo m!"Checked {checked} declarations including BGT.theorem210."
+  if checked < 1000 then throwError "Audit missed project modules"
+  logInfo m!"Checked {checked} declarations including both theorems and both global corollaries."

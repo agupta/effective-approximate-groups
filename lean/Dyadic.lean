@@ -68,8 +68,8 @@ theorem cover {a : ℝ} (pos : 0 < a) (le : a ≤ 1/10) {α : Type} [Fintype α]
   rw [card_insert_of_notMem out] at b
   omega
 
-theorem dyadic {P : ℕ} (p : C.HalfPacking P) :
-    C.Packing P P := by
+theorem dyadic_of_le_pow {P D : ℕ} (p : C.HalfPacking P) (hD : P ≤ 2^D) :
+    C.Packing D P := by
   intro n
   induction n with
   | zero =>
@@ -80,7 +80,7 @@ theorem dyadic {P : ℕ} (p : C.HalfPacking P) :
     intro a pos le α inst f hf
     obtain ⟨B,pk,cover⟩ := C.cover pos le f hf.1
     have card : B.card ≤ P := by simpa using p a pos le _ pk
-    have sub (j : α) : (univ.filter (fun i => C.dist (f j) (f i) < a/2)).card ≤ P*(2^n)^P := by
+    have sub (j : α) : (univ.filter (fun i => C.dist (f j) (f i) < a/2)).card ≤ P*(2^n)^D := by
       let S := univ.filter (fun i => C.dist (f j) (f i) < a/2)
       let g := fun i : ↥S => L.total (L.inv (f j)) (f i)
       have pack : C.Packed (a/2) (a/2/2^n) g := by
@@ -104,8 +104,17 @@ theorem dyadic {P : ℕ} (p : C.HalfPacking P) :
       exact le_trans (by simp [b]) (single_le_sum (f := fun k => if C.dist (f k) (f i) < a/2 then (1:ℕ) else 0) (by intros; omega) hj)
     calc
       _ ≤ _ := bound
-      _ ≤ ∑ _ ∈ B, P * (2^n)^P := sum_le_sum fun j _ => sub j
-      _ = B.card * (P*(2^n)^P) := by rw [sum_const,smul_eq_mul]
-      _ ≤ 2^P * (P*(2^n)^P) := Nat.mul_le_mul_right _ (card.trans Nat.lt_two_pow_self.le)
+      _ ≤ ∑ _ ∈ B, P * (2^n)^D := sum_le_sum fun j _ => sub j
+      _ = B.card * (P*(2^n)^D) := by rw [sum_const,smul_eq_mul]
+      _ ≤ 2^D * (P*(2^n)^D) := Nat.mul_le_mul_right _ (card.trans hD)
       _ = _ := by rw [pow_succ,mul_pow]; ring
+
+/-- A half-scale cover costs at most one factor of P per halving. -/
+theorem dyadic_clog {P : ℕ} (p : C.HalfPacking P) :
+    C.Packing (Nat.clog 2 P) P :=
+  C.dyadic_of_le_pow p (Nat.le_pow_clog (by decide) P)
+
+theorem dyadic {P : ℕ} (p : C.HalfPacking P) : C.Packing P P :=
+  C.dyadic_of_le_pow p Nat.lt_two_pow_self.le
+
 end BGT.Local.Chart

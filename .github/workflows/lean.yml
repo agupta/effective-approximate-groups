@@ -28,7 +28,7 @@ jobs:
           tar --zstd -xf /tmp/lean.tar.zst -C /tmp
           echo /tmp/lean-4.28.0-linux/bin >> "$GITHUB_PATH"
       - name: Fetch pinned dependencies and Mathlib cache
-        run: lake exe cache get Mathlib.Data.Real.Archimedean Mathlib.Data.Finset.Card Mathlib.Data.List.FinRange Mathlib.Data.Finset.Prod Mathlib.Analysis.Matrix.Spectrum Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Logic.Equiv.Fintype Mathlib.Data.Nat.Factorial.Basic
+        run: lake exe cache get Mathlib.Data.Real.Archimedean Mathlib.Data.Finset.Card Mathlib.Data.List.FinRange Mathlib.Data.Finset.Prod Mathlib.Analysis.Matrix.Spectrum Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Logic.Equiv.Fintype Mathlib.Data.Nat.Factorial.Basic Mathlib.GroupTheory.Nilpotent Mathlib.GroupTheory.Index Mathlib.Algebra.Group.Pointwise.Finset.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Analysis.SpecialFunctions.Pow.Real
       - name: Build
         run: lake build
       - name: Audit project declarations and axioms

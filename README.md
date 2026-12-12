@@ -4,33 +4,40 @@ Anish Gupta
 
 [Paper (PDF)](effective-approximate-groups.pdf) · [LaTeX](paper/main.tex) · [References](paper/refs.bib) · [Lean 4 formalization](lean/) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25110210)
 
-This repository contains an elementary proof of the [Breuillard–Green–Tao local structure theorem](https://doi.org/10.1007/s10240-012-0043-9) with explicit singly exponential bounds, together with an unconditional Lean 4 formalization of the qualitative Breuillard–Green–Tao Theorem 2.10.
+This repository contains an elementary proof of the [Breuillard–Green–Tao local structure theorem](https://doi.org/10.1007/s10240-012-0043-9) with explicit singly exponential bounds, together with an unconditional Lean 4 formalization of the local theorem (both qualitative and explicit), its global subgroup structure corollary, and the resulting one-scale growth gap.
 
 ## Main results
 
 **Theorem 1.1.** Let $A$ be a $K$-approximate group in a symmetric local group and set $k=\max(2,\lceil K\rceil)$.
-Then $A^4$ contains a coset nilprogression $P$ of rank and step at most $k^{1.3\times10^6}$ in $C_0$-normal form, with
+Then $A^4$ contains a coset nilprogression $P$ of rank and step at most $k^{97\,000}$ in $C_0$-normal form, with
 
 $$
-\log_2 C_0 \le k^{10^7}, \qquad |P|\ge 2^{-k^{10^7}}|A|.
+\log_2 C_0 \le k^{291\,011}, \qquad |P|\ge 2^{-k^{291\,011}}|A|.
 $$
+
+(In particular, $r, s \le k^{1\,300\,000}$ and $C_0, |A|/|P| \le 2^{k^{10^7}}$, which is the rounder form exported by `lean/ExplicitStatement.lean`.)
 
 **Corollary 1.4.** Let $S$ be a finite symmetric generating set of a group $G$, with $1\in S$.
 If $|S^R|\le R^{10^{-8}\log\log R}|S|$ at one integer radius $R\ge16$, then $G$ is virtually nilpotent. Both logarithms are natural.
 
 ## Lean 4 formalization
 
-The directory [lean/](lean/) formalizes an unconditional elementary proof of the **qualitative** Breuillard–Green–Tao Theorem 2.10 in Lean 4 (`v4.28.0`) with zero `sorry`s and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
+The directory [lean/](lean/) provides an unconditional Lean 4 (`v4.28.0`) formalization on top of Mathlib, with zero `sorry`s, 1,126 audited declarations, and dependencies restricted exclusively to `propext`, `Classical.choice`, and `Quot.sound`. The paper's exposition in Sections 2–6 follows the same finite spectral, vector-chart, central-quotient, and global-growth architecture as the formalization.
 
-- [lean/Statement.lean](lean/Statement.lean) and [lean/Definitions.lean](lean/Definitions.lean) state `BGT.Theorem210` for symmetric local groups with the 200-fold all-splits word domain, Definition 2.9 saturated quotient graph, and Definition 2.6 normal form: for every $K\ge1$, there exist uniform bounds (depending only on $K$) on rank, step, normal-form parameter, and relative size.
-- [lean/Proof.lean](lean/Proof.lean) constructs `BGT.theorem210 : BGT.Theorem210` via an elementary vector-chart argument without ultraproducts or the Gleason–Yamabe theorem. It does **not** formalize the sharper explicit singly exponential bounds ($k^{1.3\times10^6}$, $2^{k^{10^7}}$) of Theorem 1.1 or the growth corollary (Corollary 1.4).
-- [lean/Checks.lean](lean/Checks.lean) and [lean/scripts/release.sh](lean/scripts/release.sh) audit all project declarations and verify the axiom dependencies of `BGT.theorem210`.
+| Statement (`BGT.*`) | Proof (`BGT.*`) | Statement file | Proof file | Notes |
+|---|---|---|---|---|
+| `Theorem210` | `theorem210` | [lean/Statement.lean](lean/Statement.lean) | [lean/Proof.lean](lean/Proof.lean) | Qualitative BGT Theorem 2.10 (200-fold local domain, Defs. 2.6 & 2.9) |
+| `Theorem11` | `theorem11` | [lean/ExplicitStatement.lean](lean/ExplicitStatement.lean) | [lean/Explicit.lean](lean/Explicit.lean) | Explicit bounds ($k^{1\,300\,000}$ and $2^{k^{10^7}}$, proved via internal bounds $k^{97\,000}$ and $2^{k^{291\,011}}$) |
+| `Corollary12` | `corollary12` | [lean/GlobalStatement.lean](lean/GlobalStatement.lean) | [lean/SubgroupGlobal.lean](lean/SubgroupGlobal.lean) | Global subgroup structure + coset bound (**pure Mathlib, no custom definitions**) |
+| `Corollary14` | `corollary14` | [lean/GrowthStatement.lean](lean/GrowthStatement.lean) | [lean/GrowthGap.lean](lean/GrowthGap.lean) | One-scale growth gap $\|S^R\| \le R^{10^{-8}\log\log R}\|S\| \implies$ virtually nilpotent (**pure Mathlib, no custom definitions**) |
+
+In particular, [lean/GlobalStatement.lean](lean/GlobalStatement.lean) and [lean/GrowthStatement.lean](lean/GrowthStatement.lean) import only standard Mathlib modules, so both global results can be read without auditing any custom local-group definitions. See [lean/README.md](lean/README.md) for a module-by-module guide.
 
 To verify locally:
 
 ```sh
 cd lean
-lake exe cache get Mathlib.Data.Real.Archimedean Mathlib.Data.Finset.Card Mathlib.Data.List.FinRange Mathlib.Data.Finset.Prod Mathlib.Analysis.Matrix.Spectrum Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Logic.Equiv.Fintype Mathlib.Data.Nat.Factorial.Basic
+lake exe cache get Mathlib.Data.Real.Archimedean Mathlib.Data.Finset.Card Mathlib.Data.List.FinRange Mathlib.Data.Finset.Prod Mathlib.Analysis.Matrix.Spectrum Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Tactic.GCongr Mathlib.Logic.Equiv.Fintype Mathlib.Data.Nat.Factorial.Basic Mathlib.GroupTheory.Nilpotent Mathlib.GroupTheory.Index Mathlib.Algebra.Group.Pointwise.Finset.Basic Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Analysis.SpecialFunctions.Pow.Real
 lake build
 lake env lean -DwarningAsError=true Checks.lean
 bash scripts/release.sh
@@ -49,7 +56,7 @@ The [Makefile](Makefile) uses pdfLaTeX, BibTeX, the AMS classes, TikZ and Latin 
 
 ## AI disclosure
 
-The proof, manuscript, and Lean 4 formalization in this repository were largely generated by large language models under the author's problem selection, direction, and verification workflow rather than proved or written by hand. The qualitative local structure theorem (`BGT.Theorem210`) is unconditionally verified by the Lean 4 kernel (`lean/Checks.lean`, `lean/scripts/release.sh`); the author has not manually verified every step of the paper's sharper explicit bounds and global corollaries, and independent scrutiny of both the manuscript and `lean/Definitions.lean` / `lean/Statement.lean` is welcome.
+The proof strategy, the manuscript and the accompanying Lean 4 formalization in this repository were largely generated by large language models, under the author's problem selection, direction and verification workflow. The four Lean statements listed above are unconditionally verified by the Lean 4 kernel (`lean/Checks.lean`, `lean/scripts/release.sh`), and the exposition in Sections 2–6 follows the same proof architecture (retaining slightly more of the numerical slack in the proofs). The additional inner set in (1.1), Corollary 1.3 (non-abelian Freiman) and the geometric applications following the growth gap in Section 6 are deductions on paper that have not been formalized in Lean or checked by hand step by step. Independent scrutiny of the manuscript and the Lean statements is welcome.
 
 ## Citation
 

@@ -49,15 +49,20 @@
 We give an elementary proof of the local structure theorem of Breuillard,
 Green and Tao with explicit bounds. For a $K$-approximate group $A$,
 put $k=\max(2,\lceil K\rceil)$. Then $A^4$ contains a coset
-nilprogression of rank and step at most $k^{1.3\times10^6}$, with
-normal form constant and reciprocal relative size at most $2^{k^{10^7}}$. Two spectral projections of weighted averaging operators control
-escape from a neighbourhood of the identity, and a packing estimate
-bounds the number of central directions. This avoids ultraproducts
+nilprogression of rank and step at most $k^{97\,000}$, with
+normal form constant and reciprocal relative size at most
+$2^{k^{291\,011}}$. Two spectral projections of weighted averaging
+operators control escape from a neighbourhood of the identity, the
+scalar coefficients of the second projection furnish vector
+coordinates, and a packing estimate bounds the number of central
+directions. The argument avoids ultraproducts
 and the use of the Gleason--Yamabe theorem in the solution of Hilbert's
-fifth problem. In particular, a group
+fifth problem. As an application, a group
 with finite symmetric generating set $S\ni1$ is virtually nilpotent
 if $|S^R|\le R^{10^{-8}\log\log R}|S|$ at a single integer radius
-$R\ge16$, with natural logarithms.
+$R\ge16$, with natural logarithms. The local theorem and its
+consequences for subgroups and for growth have been formalized in
+Lean~4.
 \end{abstract}
 \maketitle
 
@@ -86,28 +91,33 @@ Let $A$ be a $K$-approximate group and put $k=\max(2,\lceil K\rceil)$.
 Then $A^4$ contains a coset nilprogression $P$ of rank $r$ and step
 $s$ in $C_0$-normal form, of size at least $|A|/F_K$, where
 \[
- r,s\le E\le k^{1.3\times10^6},\qquad
- \log_2 C_0,\ \log_2 F_K\le k^{10^7}.
+ r,s\le E\le k^{97\,000},\qquad
+ \log_2 C_0,\ \log_2 F_K\le k^{291\,011}.
 \]
 The parameters $E,C_0,F_K$ are defined in \eqref{eq:constants}
 of Section~\ref{sec:params}.
 \end{theorem}
 
 We have made no effort to optimize the absolute exponents
-$1.3\times10^6$ and $10^7$; our aim is a singly exponential
+$97\,000$ and $291\,011$; our aim is a singly exponential
 dependence on a polynomial in $K$, obtained with as little technical
-overhead as possible.
+overhead as possible. In particular one has the rounder bounds
+$r,s\le k^{1.3\times10^6}$ and $C_0,F_K\le 2^{k^{10^7}}$, and it is
+in this weaker form that the theorem is recorded in the statement
+file of the formalization described below.
 
-The progression $P$ includes the full fibres of its finite subgroup.
-We also remark that the distinction between $C_0$ and an upper bound
-for $C_0$ matters in the local setting: normal form requires that
+Here the progression $P$ includes the full fibres of its finite
+subgroup, in accordance with the definition recalled in
+Section~\ref{sec:pre}. We also remark that the distinction between
+$C_0$ and an upper bound for $C_0$ matters in the local setting:
+normal form requires that
 \emph{every} word in certain auxiliary boxes be defined, and enlarging
 a box may take a word outside the domain of multiplication.
 
 \subsection{Global consequences}\label{sec:global}
 Two consequences in global groups illustrate the dependence on $K$.
 For the second we shall use a little more of the construction, namely
-that the progression $P$ contains a symmetric set $Y$ satisfying
+that the progression $P$ contains a symmetric set $Y$ containing $1$ and satisfying
 \begin{equation}\label{eq:inner}
  Y^2\subseteq P,\qquad |Y|\ge |A|/(F_K P_0),
 \end{equation}
@@ -154,13 +164,14 @@ If for some integer $R\ge16$ one has
 then $G$ is virtually nilpotent.
 \end{corollary}
 
-For a symmetric generating set omitting $1$, the same conclusion
+If the symmetric generating set omits $1$, the same conclusion
 holds with the word ball $B_S(R)$ on the left and $|S|$ unchanged
-on the right, by adjoining $1$.
+on the right, as one sees on adjoining $1$.
 
 Corollaries~\ref{cor:subgroup}, \ref{cor:freiman} and \ref{cor:gap}
-are deduced from Theorem~\ref{thm:main} and \eqref{eq:inner} in
-Section~\ref{sec:apps}. There we also record quantitative forms of
+are deduced in Section~\ref{sec:apps} from the construction in
+Theorem~\ref{thm:main} and from \eqref{eq:inner}. There we also
+record quantitative forms of
 the doubling criterion underlying the applications in
 \cite[\S11]{BGT}, of the generalized Margulis lemma, and of the Ricci
 gap theorem \cite[Corollary~11.13]{BGT}, in each of which the
@@ -208,23 +219,48 @@ hypotheses see \cite{CPT,CP}, and for the role of small elements and
 their centralizers in the unitary case see \cite[\S\S2--3]{BG}.
 
 \subsection*{Formalization}
-This paper is accompanied by an unconditional Lean~4 formalization of
-the \emph{qualitative} theorem \cite[Theorem~2.10]{BGT}, which follows
-a finite vector-chart variant of the present proof, without
-ultraproducts or the Gleason--Yamabe theorem, and has been checked
-with no occurrences of \texttt{sorry} and only the standard axioms;
-it is available at
-\url{https://github.com/agupta/effective-approximate-groups} and
-\url{https://doi.org/10.5281/zenodo.25110210}. The formalization does
-not cover the sharper explicit bounds of Theorem~\ref{thm:main} or
-Corollary~\ref{cor:gap}.
+The Lean~4 development is built on Mathlib; the
+\href{https://github.com/agupta/effective-approximate-groups}{source repository}
+and the \href{https://doi.org/10.5281/zenodo.25110210}{archived version}
+(DOI \nolinkurl{10.5281/zenodo.25110210}) are available online.
+The development contains no \texttt{sorry}, and the audit in
+\texttt{lean/Checks.lean} checks the axiom dependencies of the
+project theorems and the principal statements, allowing only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The principal statements and their proofs are listed below. All
+names belong to the namespace \texttt{BGT}, and file names are
+relative to \texttt{lean/}.
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Statement & Proof & Statement file & Proof file\\
+\midrule
+\texttt{Theorem210} & \texttt{theorem210} & \texttt{Statement.lean} & \texttt{Proof.lean}\\
+\texttt{Theorem11} & \texttt{theorem11} & \texttt{ExplicitStatement.lean} & \texttt{Explicit.lean}\\
+\texttt{Corollary12} & \texttt{corollary12} & \texttt{GlobalStatement.lean} & \texttt{SubgroupGlobal.lean}\\
+\texttt{Corollary14} & \texttt{corollary14} & \texttt{GrowthStatement.lean} & \texttt{GrowthGap.lean}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first statement is the qualitative local theorem
+\cite[Theorem~2.10]{BGT}. The next two record Theorem~\ref{thm:main}
+and Corollary~\ref{cor:subgroup} with the rounder bounds
+$k^{1\,300\,000}$ for rank and class or step, and $2^{k^{10^7}}$
+for the normal form constant, reciprocal relative size and coset count,
+as applicable. The sharper estimates used here come from the
+construction in those proofs and the bounds in \texttt{Counting.lean},
+\texttt{Radii.lean} and \texttt{Explicit.lean}. The fourth statement is
+Corollary~\ref{cor:gap} as given above. Both global statements use
+only Mathlib definitions.
 
 \subsection{Outline of the proof}\label{sec:outline}
 \subsubsection*{Escape and powers}
 One would like to regard an element as small if many of its initial
 powers remain in a prescribed neighbourhood. The original set $A$
 is poorly suited to this purpose. For instance, in additive notation
-let $A=[-m,m]\cap\Z$ with $\pm1$ deleted, where $m\ge1000$.
+let $A=[-m,m]\cap\Z$ with $\pm1$ deleted, where $m\ge1000$ is an integer.
 Its translates by $0,\pm2,\pm m$ cover $[-2m,2m]\cap\Z$.
 Yet $1=3-2$ lies in $A^2$, as do all its first $m$ multiples,
 although $1\notin A$.
@@ -251,7 +287,7 @@ with one finite averaging matrix.
 \node[stage] (q) at (13.6,0) {$Q$};
 \draw[transition] (v) -- node[labeltext,above]{first cut} node[labeltext,below]{$u=Jf$} (r);
 \draw[transition] (r) -- node[labeltext,above]{second cut} node[labeltext,below]{$u|_{A^{28}}=1$} (b);
-\draw[transition] (b) -- node[labeltext,above]{convolution} (d);
+\draw[transition] (b) -- node[labeltext,above]{coefficients} (d);
 \draw[transition] (d) -- node[labeltext,above]{quotient} (i);
 \draw[transition] (i) -- node[labeltext,above]{central segments} (q);
 \end{tikzpicture}
@@ -311,34 +347,57 @@ Taking $B$ to be a sufficiently small displacement ball gives
 $B^{200}\subseteq V$. To see that $B$ is large we partition $A$
 according to the entries of translates of the unweighted matrix
 $J$ compressed to a space of bounded dimension. Differences within
-a cell have long runs in $V$, hence small price and small displacement.
+a cell have long runs in $V$ and hence small price. Together with
+the direct bound on the change of $J$, this gives small displacement.
 
 \subsubsection*{From powers to coordinates}
-A length suitable for taking quotients should bound the length of
-a commutator by the product of the two lengths. We obtain this by
-convolving a high power of a cutoff on $B$ with itself. In a mixed
-difference one can differentiate the two factors separately, at the
-cost of a conjugation controlled by the power estimate. Conversely,
-positivity of the convolution turns small displacement into a long
-power run. A finer partition for the same $J$ gives a lower bound
-on the size of the resulting small balls.
+We want the length of a commutator to be bounded by the product
+of the two lengths. To obtain this estimate we use coordinates
+already present in the second projection. Its range has
+bounded dimension, and the displacement of the projection under a
+small element is recorded by scalar coefficients,
+indexed by the translating element and a test vector, in both
+orientations. The index set $\mathcal J$ may be infinite, but the
+coefficients are bounded. Reading them off gives, after rescaling, a
+map $\Phi$ from a small ball into $\R^{\mathcal J}$.
+The power estimate will show that $\Phi$ is nearly
+additive, in the sense that $\Phi(xy)$ differs from $\Phi(x)+\Phi(y)$ by an
+error quadratic in the lengths of $x$ and $y$. Applying this to the
+two orderings of a product bounds the length of a commutator by the
+product of the two lengths. Conversely, a short coefficient vector
+forces a long run in $B$, by telescoping the squared displacements
+along the powers. The same partition by matrix
+entries as before, taken at a finer scale, bounds from below the size
+of a ball of fixed small radius.
 
-The zero set of the new length on a small ball $D$ is a finite
-subgroup $I$. In the quotient the mixed estimate controls the
-difference between \emph{two} power maps. Raising nearby points to a
-common power magnifies their separation almost linearly, so the
-packing bound at one fixed scale gives a covering by $P_0$ balls of
-half the radius at every smaller scale, and iteration gives the
-polynomial packing exponent $E$.
+The zero set of $\Phi$ on a small ball $D$ is a finite subgroup
+$I$. On $D/I$ we obtain a vector chart $v$ by rescaling $\Phi$.
+In this chart, near-additivity controls the difference between
+\emph{two} power maps. Raising points separated by half the ball radius to a common power
+magnifies that separation to a fixed scale. Packing at that scale
+gives a covering by $P_0$ balls of half the radius at
+every smaller scale, and iteration gives the polynomial packing
+exponent $E$.
 
-A shortest nonzero direction commutes with a small ball. When we
-identify points along a short segment of this direction, separated
-points in the quotient lift to disjoint strings of separated points,
-and the packing exponent drops by one. Rounding to the nearest power
-loses almost half the lower bound for powers, but a further convolution
-restores it before the next step. In this way the two estimates
-ordinarily obtained from a Lie model, control of escape and a bound on
-the number of directions, are both available by finite means.
+A shortest nonzero direction $u$ commutes with a small ball, and we
+identify points along a short segment of its powers. To give the quotient coordinates we use
+a linear projection in $\R^{\mathcal J}$ and pair the two signs.
+Since $v(u)$ is a nonzero vector,
+it has a pivot coordinate $i_0$ carrying a definite proportion of its
+length, $|v(u)_{i_0}|>d(u)/2$, where $d(u)$ denotes the length of $u$
+in the chart. We subtract from each chart vector the multiple of
+$v(u)$ which annihilates its $i_0$-th coordinate. This projection is
+linear, so near-additivity with a quadratic defect, the commutator
+bound and the comparison with powers can be recovered after
+a fixed rescaling. The spectral construction need not be repeated on
+the quotient. Separated points
+in the quotient lift to disjoint strings of separated points along
+the segment, and so the packing exponent drops by one. After at most
+$E$ removals the remaining chart has a trivial ball at the cutoff
+scale. In this way the
+two estimates ordinarily obtained from a Lie model, control of escape
+and a bound on the number of directions, are both available by finite
+means.
 
 Finally we lift the directions in reverse order. The same expansion
 controls the volume of the whole word box, the ball it contains and
@@ -347,56 +406,139 @@ products and vanishing of arbitrary bracket trees require separate
 arguments, since the trees may expand beyond the word box.
 
 \subsection*{Note on AI assistance}
-The proof strategy, manuscript and accompanying Lean~4 formalization were
-largely generated by large language models under the author's problem
-selection, direction and verification workflow rather than discovered or
-written by hand. While the qualitative local structure theorem is
-unconditionally machine-checked in Lean~4, the author has not verified
-every step of the paper's sharper explicit bounds and global corollaries
-manually, and independent specialist scrutiny of both the manuscript and
-the Lean definitions is welcome.
+The proof strategy, the manuscript and the accompanying Lean~4
+formalization were largely generated by large language models, under
+the author's problem selection, direction and verification workflow.
+The kernel verification covers the four Lean statements described
+above. The estimates in the exposition sometimes retain more of the
+numerical slack in the proofs. The additional inner set in
+\eqref{eq:inner}, Corollary~\ref{cor:freiman} and the applications
+following the growth gap in Section~\ref{sec:apps} are deductions on
+paper, and the Freiman and geometric arguments have moreover not been
+checked by hand step by step. Independent scrutiny of the manuscript
+and the Lean statements is welcome.
 
 \section{Preliminaries}\label{sec:pre}
+In this section we fix the parameters, recall the conventions for local
+groups and for normal form, and prove the spectral cut on which the
+construction of the following sections rests.
+
 \subsection{Parameters and notation}\label{sec:params}
-Table~\ref{tab:notation} summarizes the notation used in the construction.
 We begin by fixing the parameters of Theorem~\ref{thm:main}, listed in the
-order in which they arise in the argument. The first line of
-\eqref{eq:constants} determines the packing exponent, the next two control
-the successive changes of coordinates, and the last counts the halvings
-needed to reach a ball contained in the progression. For
+order in which they arise in the argument; the notation used in the
+construction is summarized in Table~\ref{tab:notation}. The spectral
+scales are the power test time $p$, the radius $r_0$
+of the basic ball, and the slope, defect and stretch of the spectral
+vector chart. Counting cells at the single scale $1/1000$ gives the
+density count $C_1$, the half-scale packing count $P_0$ and the packing
+exponent $E$. The last line of \eqref{eq:constants} governs the tower
+and the number $j$ of halvings. For
 $k=\max(2,\lceil K\rceil)$ we put
 \begin{equation}\label{eq:constants}
 \begin{aligned}
- H&=k^{60},\qquad C'=2^{H^{20010}},\qquad P_0=HC',\qquad E=\lceil\log_2 P_0\rceil,\\
- W&=10^4(E+1)^3,\qquad L=2^{2W},\qquad U=(10L)^{E+2},\\
- C_0&=1+2U+(1+4UE)^E,\qquad \lambda=(100\cdot 2^{E+1}U^2 C_0)^{-1},\\
- \tau&=\lambda/(10U),\quad j=\min\{i\in\Z_{\ge0}:2^{-i}/2000\le\tau\},\quad F_K=C'P_0^j.
+ H&=k^{60},\qquad p=H^{120},\qquad r_0=H^{-22},\qquad \eps=H^{-20},\\
+ \alpha&=32H^{164},\quad \beta=1024H^{284},\quad
+ \Lambda=10^6(1+\alpha+\beta),\\
+ N_{\rm sc}&=\lceil 10^4\Lambda r_0\rceil+1,\qquad
+ D_{\rm res}=5pN_{\rm sc}H^{20},\qquad
+ \ell_{\rm res}=HD_{\rm res}^2,\\
+ C_1&=(2HD_{\rm res}\ell_{\rm res}+1)^{\ell_{\rm res}^2},\qquad
+ P_0=HC_1,\qquad E=\lceil\log_2 P_0\rceil,\\
+ J&=4E\cdot10^{10E}+1,\qquad C_0=J^E,\qquad j=128(E+1)^2,\qquad
+ F_K=C_1P_0^j.
 \end{aligned}
 \end{equation}
+Here $\eps$ is the precision of the averaging step. Each
+removal of a central direction in Section~\ref{sec:coord} enlarges the
+chart by a factor of at most $10^{10}$, and there are at most $E$ removals.
+The cutoff for removal and the radius of the ball contained in the
+final word box are
+\[
+ \delta=\min\Bigl\{\operatorname{limit}(E,P_0),\
+ \frac{10^{-7}}{10^{10E}(E+1)},\ \frac1{(E+1)C_0},\
+ \frac{10^{-1}}{4^{E+1}}\Bigr\},
+ \qquad a_{\rm box}=\frac{\delta}{10^{10E}},
+\]
+where the recursion is
+\[
+\begin{aligned}
+ \operatorname{limit}(0,P)&=\min\{10^{-4},1/(100(P+1))\},\\
+ \operatorname{limit}(D+1,P)&=\min\{10^{-4},
+ \operatorname{limit}(D,2^{8(D+1)}P)\}.
+\end{aligned}
+\]
+In Sections~\ref{sec:tests} and~\ref{sec:coeff}, however, the letter
+$J$ denotes the averaging matrix, and we return to its numerical
+meaning only in Section~\ref{sec:coord}.
 
-For later use we record the slightly stronger size estimate
+We now collect the numerical consequences of these definitions that are
+used later. Since $k\ge2$ we have $H\ge2^{60}>10^{18}$. Clearly
+$1+\alpha\le33H^{164}\le H^{284}$, so that
+$\Lambda\le1.057\cdot10^9H^{284}$ and
+$\Lambda r_0\le1.057\cdot10^9H^{262}$. Hence
+\[
+ 15N_{\rm sc}\le15\,(1.057\cdot10^{13}H^{262}+2)
+ \le1.6\cdot10^{14}H^{262}\le H^{263}.
+\]
+As $D_{\rm res}=5H^{140}N_{\rm sc}$, it follows successively that
+\[
+ 3D_{\rm res}\le H^{403},\qquad
+ \ell_{\rm res}\le\tfrac19H^{807}\le H^{807},\qquad
+ 2HD_{\rm res}\ell_{\rm res}+1\le\tfrac2{27}H^{1211}+1\le H^{1211},
+\]
+and therefore
+\[
+ C_1\le H^{1211H^{1614}},\qquad
+ P_0\le H^{1212H^{1614}}\le2^{1212H^{1615}},
+\]
+the last step because $\log_2H\le H$. Since $1212H^{1615}$ is an integer,
+and $1212<2^{11}\le k^{11}$, we obtain
+\[
+ E\le1212H^{1615}\le k^{11}k^{96\,900}\le k^{97\,000}.
+\]
+
+Next we turn to the coordinate tower. From $10^{10}<2^{34}$ and
+$4E\le2^{E+1}$ we get $J\le2^{35E+1}+1\le2^{3+35E}$, whence
+\[
+ \log_2C_0\le(3+35E)E\le j\le(E+1)(j+1).
+\]
+Since $C_1\le P_0\le2^E$, we also have
+$\log_2F_K\le E(j+1)\le(E+1)(j+1)$. Finally
+$(E+1)(j+1)\le256(E+1)^3$, while $E+1\le k^{97\,001}$ and
+$256\le k^8$, so that
+\[
+ \log_2C_0\le k^{291\,011},\qquad
+ F_K\le2^{(E+1)(j+1)}\le2^{k^{291\,011}}.
+\]
+For use in Section~\ref{sec:apps}, we record the weaker estimate
 \begin{equation}\label{eq:coset}
- \log_2(k^4F_K)\le k^{10^7}.
+ \log_2(k^4F_K)\le k^{10^7},
 \end{equation}
-To verify it, observe first that $E=k^{1200600}+\lceil60\log_2 k\rceil$,
-whence $E+2\le2k^{1200600}\le k^{1.3\times10^6}$. Next we write
-$u=\log_2 U=(E+2)(2W+\log_2 10)\le3(E+2)W$. Since $U\ge5E$, we have
-$1+4UE\le U^2$ and therefore $\log_2 C_0\le2+2Eu$. It follows that
+which follows from the preceding bound, with a great deal of room to
+spare, because
+$4\log_2k+k^{291\,011}\le2k^{291\,011}\le k^{291\,012}$.
+
+It remains to compare the inner radius with the halving count. Since $P_0\ge H$, we have $E\ge60$. Unfolding
+the recursion and summing $8i$ for $1\le i\le E$, we find that
 \[
- 1+j\le2+\log_2(1/\tau)
- =2+\log_2 1000+E+1+3u+\log_2 C_0\le6(E+2)u .
+ \operatorname{limit}(E,P_0)
+ =\min\Bigl(10^{-4},\,\frac1{100\,(2^{4E(E+1)}P_0+1)}\Bigr)
+ \ge2^{-(4E(E+1)+E+8)}.
 \]
-Since $\log_2(k^4 F_K)\le4\log_2 k+(1+j)E$, both this logarithm
-and $\log_2 C_0$ are bounded by
+The other three terms in the definition of $\delta$ are bounded below by
+$2^{-(24+35E)}$, $2^{-(35E^2+4E)}$ and $2^{-(2E+6)}$ respectively, where
+we have used $10^7<2^{24}$, $E+1\le2^E$ and the bound for $C_0$ above.
+Each of the four exponents is at most $64(E+1)^2$, and so
+$\delta\ge2^{-64(E+1)^2}$. Since $34E\le64(E+1)^2$, we conclude that
 \[
- 20(E+2)^3W\le2\cdot10^5(E+2)^6
- \le 12\,800\,000\,k^{7203600}\le k^{10^7},
+ a_{\rm box}\ge2^{-64(E+1)^2-34E}\ge2^{-j}.
 \]
-which gives \eqref{eq:coset}.
+Thus $j$ halvings of the radius $1/1000$, at which the density count
+$C_1$ is available, bring us inside the ball of radius $a_{\rm box}$.
+This is the source of the factor $P_0^j$ in $F_K$.
 
 \begin{table}[ht]
-\caption{Notation and scales. The radii in the last two rows refer to
-the rescaled lengths in the charts.}\label{tab:notation}
+\caption{Notation and scales.}\label{tab:notation}
 \centering\small
 \renewcommand{\arraystretch}{1.18}
 \begin{tabular}{@{}ll@{}}
@@ -404,16 +546,27 @@ the rescaled lengths in the charts.}\label{tab:notation}
 Symbol & Meaning\\
 \midrule
 $A,\ n,\ \Omega$ & Input set, $n=|A|$, and averaging domain $\Omega=A^{60}$\\
-$J,\ V$ & Right averaging and shifts with $e_{24}\le H^{-20}$ in $A^4$\\
-$u,\ \proj,\ q$ & Weight, spectral projection and its translation displacement\\
-$C,\ C'$ & Bounds for cell counts at precisions $H^{-300}$ and $H^{-5000}$\\
-$B,\ r_0,\ p$ & Ball $q\le r_0=H^{-22}$ in $A^{12}$ and power test time $p=H^{120}$\\
-$Q(g),\ \ell_0$ & Normalized displacement $q(g)/r_0$ and cutoff exponent $10H^{1210}$\\
-$F,\ t,\ \rho_0$ & Normalized convolution, sup displacement and $(10^6J_0)^{-1}$\\
-$D,\ I,\ \win$ & Ball $t\le\rho_0$ in $B^2$, its zero subgroup and $\win=D^2$\\
-$D/I,\ d$ & First chart, with length $d=t/\rho_0$\\
-$\rad,\ \lambda$ & Radius of central removal and stopping threshold\\
-$\tau,\ Q$ & Inner radius and word box $\Ball(\tau)\subseteq Q\subseteq D/I$\\
+$J,\ V,\ R$ & Right average, shifts with $e_{24}\le\eps$ in $A^4$, capped exit cost\\
+$U_g,\ \partial_g$ & Extended left translation and $1-U_g$\\
+$e_i,\ b$ & Kernel error on the $A^i$ square and shift error on inputs in $A^{36}$\\
+$w,\ f,\ u$ & Step price, path cutoff and weight\\
+$T,\ s,\ \proj,\ q$ & Weighted matrix, weight change, spectral cut and displacement\\
+$B_a,\ B,\ p$ & Ball $q\le ar_0$ in $A^4$, basic ball $B_1$ and power test time\\
+$\Phi_0,\ t_0$ & Coefficient vector before rescaling and its sup norm\\
+$\Phi,\ t,\ D(a)$ & Rescaled coefficients, their sup norm and the ball $t\le a$ in $B$\\
+$\alpha,\ \beta,\ \Lambda$ & Slope, defect and stretch for the coefficients\\
+$\win,\ I,\ \pi$ & Window $D=D(1)$, kernel $D(0)$ and map onto $\win/I$\\
+$v,\ d,\ \Ball(a)$ & Chart vector, its sup norm and the ball $d\le a$\\
+$B(a)$ & Full preimage of $\Ball(a)$ in the first window\\
+$L_N,\ C(L_N)$ & Resolution for $B_{1/N}$ and the corresponding cell count\\
+$D_*,\ P_*$ & Current exponent and coefficient in the dyadic packing bound\\
+$N_{\rm sc},D_{\rm res},\ell_{\rm res}$ & Density scale, resolution and rank bound in the cell count\\
+$C_1,\ P_0,\ E$ & Density count at $1/1000$, half-scale count and packing exponent\\
+$\rad,\ \delta,\ a_{\rm box}$ & Radius for central removal, stopping cutoff and inner radius\\
+$g_i,\ m_i,\ N_i$ & Lifted generator, length at removal and side $\delta/m_i$\\
+$J,\ C_0$ & Enlargement per coordinate in Section~\ref{sec:coord} and normal form constant\\
+$Q,\ P,\ Y$ & Word box in $\win/I$, full preimage and inner set with $Y^2\subseteq P$\\
+$j,\ F_K$ & Halving count and size bound $C_1P_0^j$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -430,8 +583,8 @@ multiplication is all of $G^2$ the group is global. The definition
 requires no Hausdorff assumption, and symmetry excludes the possibility
 of a partially defined inversion discussed in B.2. Smooth operations on
 a finite-dimensional real manifold give the corresponding notion of a
-local Lie group. For our purposes one may give every group the discrete
-topology, as in B.3. The restriction of $G$ to a symmetric open identity
+local Lie group. Throughout the theorem and its proof we use the discrete topology,
+as in B.3, including for the windows and quotients. The restriction of $G$ to a symmetric open identity
 neighbourhood keeps precisely those products whose inputs and output lie
 in the neighbourhood. Two local groups are locally identical if they
 have a common such restriction, with identical operations and domains,
@@ -491,7 +644,7 @@ defined, and its value can be found at any split.
 \end{lemma}
 \begin{proof}
 For the first assertion we use the inclusion
-$A^i\subseteq XA^{i-1}$ for $i\ge2$, which is obtained by replacing the
+$A^i\subseteq XA^{i-1}$ for $2\le i\le60$, which is obtained by replacing the
 first two letters of a word by means of the covering property and
 reassociating at most $i+2$ letters; the bound then follows by
 induction on $i$. For the second assertion, we note that all the split
@@ -517,7 +670,9 @@ global, the progression lies between the word balls of radii $N$ and
 $rN$ (Remark~2.4). We put $x^y=y^{-1}xy$ and $[x,y]=x^{-1}y^{-1}xy$.
 Signed letters have degree one, and brackets add degrees. A
 nilprogression of step $s\ge0$ is a progression in which every bracket
-tree of degree $s+1$ is defined and trivial.
+tree of degree $s+1$ is defined and trivial. Here we expand each
+bracket as a word, reversing the order and switching all signs for
+the inverse of a word.
 
 For $C\ge1$, we say that $Q$ is in $C$-normal form if the following
 three conditions hold.
@@ -533,16 +688,17 @@ $|a_i|\le N_i/C$ are distinct.
 \item For $V_N=\prod_i(2\lfloor N_i\rfloor+1)$ one has
 $V_N/C\le |Q|\le C V_N$.
 \end{enumerate}
-In a global group the first condition supplies a central series, and so
-the step can be taken to be at most $r$ (Remark~2.7). In the local
+In a global group the first condition supplies a central series for
+the group generated by the letters, so the step is at most $r$ (Remark~2.7). In the local
 setting, however, the word domains require proof.
 
 In the global case, a coset nilprogression is the full inverse image of
 $Q$ under a quotient map $G_0\to G_0/I$, where $G_0$ is a subgroup and
 $I$ is a finite normal subgroup of it. In the local case one uses
 instead the projection $\win\to\win/I$, where $I$ is a finite genuine
-subgroup, $G_0$ is a cancellative normalizing neighbourhood, and $\win$
-is a symmetric neighbourhood of $I$ with $\win^6\subseteq G_0$ and
+subgroup, $G_0$ is a symmetric cancellative normalizing neighbourhood, and $\win$
+is a symmetric neighbourhood of $I$ with $\win^6$ defined,
+$\win^6\subseteq G_0$ and
 $\win I=I\win=\win$. In either case the rank, step and normal form are
 those of $Q$. An empty list of generators gives $Q=\{1\}$, so that rank
 and step zero are permitted.
@@ -562,7 +718,7 @@ on passing to the adjoint.
 Let $T$ be real symmetric of order at most $Hn$, with absolute row
 sums at most one and squared row lengths at most $1/n$.
 Then $\norm T\le1$, and at most $H/a^2$ eigenvalues have modulus
-at least $a>0$. For $0<a\le H^{-2}$ one can choose a midpoint in
+at least $a>0$. For $0<a\le H^{-2}$ one can choose a threshold in
 $[a,2a]$ so that the orthogonal projection $\proj$ onto the absolute
 spectrum above it satisfies
 \[
@@ -588,7 +744,8 @@ summing to $a$, and so one of them has length at least
 \[
  \frac{a}{m+1}\ge\frac{a^3}{H+a^2}\ge\frac{a^3}{2H}.
 \]
-We take the cut to be the midpoint of such a gap. The first two bounds
+We cut immediately above the left endpoint of such a gap, retaining
+only eigenvalues of strictly larger modulus. The first two bounds
 are then immediate, the inverse on the zero space being interpreted as
 zero. For the third, we note that two eigenvalues on opposite sides of
 the cut differ by at least the full length of the gap, even when they
@@ -619,7 +776,7 @@ most $132$ letters. In the case of $J$, the condition $x^{-1}y=b\in A$
 is equivalent to $y=xb$, as one sees by multiplying back, which requires
 at most $180$ letters. Thus $J$ averages over right steps, extended by
 zero, and it is symmetric because $y=xb$ is equivalent to $x=yb^{-1}$.
-More generally, the relation $x^{-1}gy=b$ is equivalent to
+More generally, for $b\in A$ the relation $x^{-1}gy=b$ is equivalent to
 $y^{-1}g^{-1}x=b^{-1}$, by passing through $gy=xb$ and multiplying back
 once more, and hence $J_{g^{-1}}=J_g^*$. By cancellation, each row and
 each column of $J_g$ has at most $n$ nonzero entries.
@@ -631,30 +788,34 @@ which sends the basis vector at $x\in A^{48}$ to the basis vector at
 $gx$, and we set $\partial_g=1-U_g$. When $U_g$ is applied to a function
 supported in $A^{48}$ it simply moves the values to the translated
 support and leaves zero elsewhere. We shall use the translation formula
-only on such supports, so the choice of extension plays no role.
+only on such supports. We fix the extensions once and for all; the
+partition of Section~\ref{sec:cells} may depend on them, but the
+bounds obtained for it do not.
 
 Now let $0\le u\le1$ be a function supported on $A^{36}$ and equal to
 one on $A^4$, and use the same symbol for the associated diagonal
 matrix. We set
 \[
  T=uJu,\qquad s(g)=\norm{\partial_g u}_2/\sqrt n,\qquad
- q(g)=\norm{\partial_g\proj},
+ q(g)=\norm{\partial_g\proj}_{\rm op},
 \]
 where $\proj$ is the projection furnished by Lemma~\ref{lem:gap} for $T$
-at scale $a$. The hypotheses of that lemma are satisfied by virtue of
+at scale $0<a\le H^{-2}$. The hypotheses of that lemma are satisfied by virtue of
 the row counts just noted together with Lemma~\ref{lem:blocks}.
+Write $b(g)$ for the norm of $\partial_g J$ on inputs supported in
+$A^{36}$, with all output rows retained.
 
 \begin{lemma}\label{lem:translation}
 For $g\in A^{12}$,
 \begin{equation}\label{eq:translation}
  aq(g)\le\norm{\partial_gT}\le
- \min\{q(g)+4a,\ e_{48}(g)+s(g)\},\qquad
+ \min\{q(g)+4a,\ b(g)+s(g)\},\qquad
  \norm{(1-\proj)U_g\proj}\le4Ha^{-3}s(g).
 \end{equation}
 For $\supp u\subseteq A^{14}$ and $g\in A^4$ one may use $e_{24}$
-in place of $e_{48}$. If $\norm{\partial_g T}<H^{-1}$, then $g\in A^4$.
+in place of $b(g)$. If $\norm{\partial_g T}<H^{-1}$, then $g\in A^4$.
 The function $q$ is symmetric, vanishes at $1$, and satisfies
-$q(gh)\le q(g)+q(h)$ for $g,h,gh\in A^{12}$. If all powers
+$q(gh)\le q(g)+q(h)$ for $g,h,gh\in A^{12}$. If $j\ge1$ and all powers
 $g,\ldots,g^j$ lie in $A^{12}$ and have $q\le\delta<1$, then
 \begin{equation}\label{eq:power}
  (1-\delta)q(g)\le \delta/j+8Ha^{-3}s(g).
@@ -664,18 +825,19 @@ $g,\ldots,g^j$ lie in $A^{12}$ and have $q\le\delta<1$, then
 The lower bound in \eqref{eq:translation} follows on applying the
 inverse of $T$ on $\ran\proj$. For the first of the two upper bounds we
 split the input according to $\proj$ and use $\norm{\partial_g}\le2$.
-For the second, we observe that translating rows gives the exact
-identity $U_gT=(U_gu)J_g u$, in which $U_gu$ on the right is regarded as
-a diagonal matrix; indeed, the active rows are the points $gx$ with
-$x\in\supp u$, and $J_g(gx,y)=J(x,y)$. Subtracting this from $T$, we
-obtain a change of kernel $(U_gu)(J-J_g)u$, which lives on the $A^{48}$
-square, together with a change of weight $(u-U_gu)Ju$, whose
-Hilbert--Schmidt norm is at most $s(g)$ by the squared row bound. In the
-smaller case, where $\supp u\subseteq A^{14}$ and $g\in A^4$, the active
-rows lie in $A^{18}$ and the $A^{24}$ square suffices.
+For the second, write $u_g$ for the diagonal matrix of the translated
+weight. Subtracting $U_gT$ from $T$ gives
+\[
+ \partial_gT=u_g(\partial_g J)u+(u-u_g)Ju .
+\]
+The first term has norm at most $b(g)$, and the second has
+Hilbert--Schmidt norm at most $s(g)$ by the squared row bound.
+For $g\in A^4$ and $\supp u\subseteq A^{14}$ the active rows of
+the first term lie in $A^{18}$, where $(U_gJ)(x,y)=J_g(x,y)$.
+Thus the $A^{24}$ square suffices in this case.
 
 Turning to the last estimate in \eqref{eq:translation}, we translate
-both indices to obtain $U_gTU_g^{-1}=(U_gu)J(U_gu)$, since
+both indices to obtain $U_gTU_g^{-1}=u_gJu_g$, since
 $J(gx,gy)=J(x,y)$ on the support; the cancellation involved uses at most
 $2(36+12)$ letters. Replacing the two weights one at a time costs at
 most $2s(g)$ in Hilbert--Schmidt norm, and the claim then follows from
@@ -737,8 +899,10 @@ points in different components are at infinite distance. We then put
 and extend $f$ by zero. Since the graph is finite and the prices are
 positive, any exit which can be reached at all can be reached by a
 minimizing simple path, and in particular $R>0$. We note also that $R$
-is defined in terms of $V$ and the cap alone, and so it is legitimate to
-use it in constructing the weight below.
+is determined before we construct the weight below. One may
+equivalently, as in the formalization, multiply all prices, distances
+and the truncation level by the factorial of the cap, which makes the
+finite costs integral without changing $f$.
 
 \begin{lemma}\label{lem:exit}
 For every cap, $R=1$. With unlimited runs, assigning price zero to
@@ -761,21 +925,21 @@ It follows that $\supp f\subseteq A^{13}$. All $V$-edges incident to
 this support lie within $A^{17}$, and the triangle inequality gives
 $\norm{\partial_v f}_\infty\le w(v)/R$. We now take $u=Jf$, which is
 supported in $A^{14}$ and equal to one on $A^4$, and we take $a=H^{-2}$.
-We claim that for $h,v\in V$ and for $b$ equal to either $f$ or
+We claim that for $h,v\in V$ and for $z$ equal to either $f$ or
 $\partial_v f$,
 \begin{equation}\label{eq:smoothing}
- \norm{\partial_h Jb}_2\le\eps\norm b_2 .
+ \norm{\partial_h Jz}_2\le\eps\norm z_2 .
 \end{equation}
-Indeed, $b$ is supported in $A^{17}$, so that $Jb$ is supported in
-$A^{18}$ and both $Jb$ and $U_hJb$ in $A^{22}$. On the active rows we
-have $\partial_h Jb=(J-J_h)b$, and the $A^{24}$ square therefore
+Indeed, $z$ is supported in $A^{17}$, so that $Jz$ is supported in
+$A^{18}$ and both $Jz$ and $U_hJz$ in $A^{22}$. On the active rows we
+have $\partial_h Jz=(J-J_h)z$, and the $A^{24}$ square therefore
 suffices. We shall also use the commutation relation $\partial_v
 Jf=J\partial_v f$. To see it, note that both sides vanish off $A^{18}$,
 while on $A^{18}$ the two averages are taken over the same right steps,
 since $v^{-1}(xc)=(v^{-1}x)c$ for $c\in A$.
 
 With these preliminaries in place we estimate $s$ and then $q$. Applying
-\eqref{eq:smoothing} with $b=f$ gives first of all $s(h)\le\sqrt H\eps$
+\eqref{eq:smoothing} with $z=f$ gives first of all $s(h)\le\sqrt H\eps$
 for $h\in V$. Next, let $v\in V$ have capped run length $j$, and average
 $U_{v^i}\partial_v u$ over $0\le i<j$. The sum telescopes to
 $\partial_{v^j}u$, while by \eqref{eq:smoothing} and the commutation
@@ -785,25 +949,25 @@ $\eps\norm{\partial_v f}_2$. Hence
  s(v)\le s(v^j)/j+\eps\norm{\partial_v f}_2/\sqrt n
  \le 2\sqrt H\eps\,w(v)/R .
 \]
-The uniform bound $s(h)\le\sqrt H\eps$, inserted into \eqref{eq:translation} with $e_{24}$ in place of $e_{48}$, yields
+The uniform bound $s(h)\le\sqrt H\eps$, inserted into \eqref{eq:translation} with $e_{24}(h)$ in place of $b(h)$, yields
 \[
  q(h)\le H^2(1+\sqrt H)\eps\le 2H^{-17}\le H^{-4}\qquad(h\in V).
 \]
 This applies to every power in the run of $v$, so we may take
 $\delta=H^{-4}$ in \eqref{eq:power}. Since
 $8Ha^{-3}s(v)\le16H^{15/2}\eps\,w(v)/R$, $16H^{15/2}\eps\le H^{-4}$,
-and $2H^{-4}/(1-H^{-4})\le1/(2H)$, we obtain
+and $2H^{-4}/(1-H^{-4})\le H^{-3}$, we obtain
 \[
  (1-H^{-4})q(v)
  \le (H^{-4}+16H^{15/2}\eps)\,w(v)/R,\qquad
- q(v)\le w(v)/(2HR).
+ q(v)\le H^{-3}w(v)/R.
 \]
 
 Suppose now, for contradiction, that $R<1$, and stop a minimizing path
 from $1$ at its first exit from $A^8$. All of its partial products lie
 in $A^{12}$, and its total price is $R$, so by subadditivity the
-endpoint $g$ satisfies $q(g)\le1/(2H)$. By \eqref{eq:translation} we
-then have $\norm{\partial_gT}\le1/(2H)+4H^{-2}<H^{-1}$, and the
+endpoint $g$ satisfies $q(g)\le H^{-3}$. By \eqref{eq:translation} we
+then have $\norm{\partial_gT}\le H^{-3}+4H^{-2}<H^{-1}$, and the
 detection statement of Lemma~\ref{lem:translation} places $g$ in $A^4$.
 This contradicts the fact that $g\notin A^8$, and so $R=1$.
 
@@ -815,108 +979,61 @@ shown to be impossible.
 \end{proof}
 
 \subsection{A partition from the unweighted matrix}\label{sec:cells}
-It remains to find many shifts which are cheap for the prices just
-introduced. To this end we construct a partition of $A$ which will be
-used twice: first to obtain a set of small displacement, and later, in
-Section~\ref{sec:fixed}, to estimate the mass of an inner ball. For the
-first application we take
+We now partition $A$ by means of the unweighted matrix $J$. We shall
+use the partition twice, at different resolutions. For a positive
+integer $L$ write
 \[
- \eta=H^{-300},\qquad \ell=H^{601},\qquad
- C=2^{H^{1210}},\qquad p=H^{120}.
+ \ell=HL^2,\qquad C(L)=(2HL\ell+1)^{\ell^2}.
 \]
 \begin{lemma}\label{lem:cell}
-If $0<\eta<1$, $\ell\ge H/\eta^2$ is integral and
-$5p\eta\le\eps$ for a positive integer $p$, there is a partition
-of $A$ into at most $(3\ell/\eta)^{\ell^2}$ cells such that for
-$s,t$ in one cell and $g=st^{-1}$,
+Let $L,j$ be positive integers with $5j/L\le\eps$. There is a partition
+of $A$ into at most $C(L)$ cells such that for $s,t$ in one cell and
+$g=st^{-1}$,
 \[
- e_{48}(g)\le5\eta,\qquad g,g^2,\ldots,g^p\in V .
+ b(g)\le5/L,\qquad g,g^2,\ldots,g^j\in V .
 \]
 \end{lemma}
-The number of cells is easily made explicit in the two cases we need.
-If $\eta=H^{-a_0}$ and $\ell=H^{2a_0+1}$ with $a_0=300$ or $a_0=5000$,
-then $\log_2(3\ell/\eta)\le 2+(3a_0+1)\log_2 H\le H^8$ since
-$H\ge2^{60}$, and consequently
-\[
- (3\ell/\eta)^{\ell^2}\le 2^{H^{8}\ell^2}=2^{H^{4a_0+10}} .
-\]
-For $a_0=300$ this is $2^{H^{1210}}=C$, and for $a_0=5000$ it is
-$2^{H^{20010}}=C'$.
 \begin{proof}
 Let $\Pi$ be the spectral projection of $J$ onto the eigenvalues of
-absolute value at least $\eta$. Its rank is at most $\ell$, and
-$\norm{(1-\Pi)J}\le\eta$. Write $\mathcal{R}$ for the coordinate
-restriction map from $\R^\Omega$ to $\R^{A^{54}}$, so that
-$\mathcal{R}^*$ is extension by zero. We restrict the vectors of
-$\ran\Pi$ to $A^{54}$ and let $\Pi'$ be the orthogonal projection in
-$\R^{A^{54}}$ onto their span $\mathcal{R}(\ran\Pi)$. Thus
-\[
- (1-\Pi')\mathcal{R}\Pi=0,\qquad \operatorname{rank}\Pi'\le\ell .
-\]
-We work with $\Pi'$ rather than with the compression
-$\mathcal{R}\Pi\mathcal{R}^*$ of $\Pi$ itself, because the latter need
-not be idempotent.
+modulus greater than $1/L$. Its rank is at most $\ell$ and
+$\norm{(1-\Pi)J}=\norm{J(1-\Pi)}\le1/L$. For each $s\in A$ put
+$M_s=U_sJ$. In a fixed orthonormal basis of $\ran\Pi$ we sort the
+elements $s$ by the entries of $\Pi M_s\Pi$. Each entry $z$ has
+$|z|\le\norm{M_s}\le1\le H$, so the integer
+$\lfloor(z+H)L\ell\rfloor$ takes at most $2HL\ell+1$ values.
+There are at most $\ell^2$ entries, giving the stated count.
+Within one cell the Hilbert--Schmidt distance between the compressions
+is at most $\ell/(L\ell)=1/L$.
 
-For $s\in A$ let $L_s$ send the basis vector at $y\in A^{54}$ to the
-basis vector at $sy\in A^{55}$; by cancellation this is an isometry
-into $\R^\Omega$. The $A^{54}$ square of $J_s$ can then be written in
-two ways,
+To remove the compressions, let $f$ be supported in $A^{40}$.
+Then $U_sJf=JU_sf$, since the right steps commute with left
+translation on these supports and all the outputs lie in $A^{42}$.
+In the decomposition
 \[
- M_s=\mathcal{R}JL_s=L_{s^{-1}}^*J\mathcal{R}^* ,
+ (M_s-\Pi M_s\Pi)f=(1-\Pi)JU_sf+\Pi U_sJ(1-\Pi)f
 \]
-where $J$ is the original indicator kernel on $\Omega$. Indeed, for
-$x,y\in A^{54}$ the entries $J(x,sy)$ and $J(s^{-1}x,y)$ both test
-whether $x^{-1}sy\in A$, with the same factor $1/n$, and all the
-indices involved lie in $A^{55}$. The relation
-$(1-\Pi')\mathcal{R}\Pi=0$ and its adjoint now give
-\[
- \begin{aligned}
- (1-\Pi')M_s&=(1-\Pi')\mathcal{R}(1-\Pi)JL_s,\\
- M_s(1-\Pi')&=L_{s^{-1}}^*J(1-\Pi)\mathcal{R}^*(1-\Pi').
- \end{aligned}
-\]
-Each right-hand side has norm at most $\eta$ by the choice of the
-spectral cut. Writing $M_s-\Pi'M_s\Pi'=(1-\Pi')M_s+\Pi'M_s(1-\Pi')$, we
-conclude that $\norm{M_s-\Pi'M_s\Pi'}\le2\eta$.
-
-We now fix an orthonormal basis of $\ran\Pi'$ and sort the elements
-$s\in A$ according to the entries of the compression $\Pi'M_s\Pi'$ in
-this basis, dividing $[-1,1]$ into bins of width $\eta/\ell$, the last
-of which includes its right endpoint. Since $\norm{M_s}\le1$, every
-entry lies in $[-1,1]$, and there are at most $3\ell/\eta$ bins for each
-of the at most $\ell^2$ entries; this gives the stated bound on the
-number of cells. If $s$ and $t$ lie in the same cell then the
-Hilbert--Schmidt distance between the two compressions is at most
-$\ell(\eta/\ell)=\eta$, whence $\norm{M_s-M_t}\le5\eta$. To pass from
-this to $g=st^{-1}$, we select from $M_s-M_t$ the rows $x\in A^{48}$ and
-the distinct columns $t^{-1}y\in A^{49}$ with $y\in A^{48}$. The
-resulting matrix is precisely $J_{st^{-1}}-J$ on the $A^{48}$ square,
-and since both index maps act isometrically on basis vectors the norm
-bound persists. This proves $e_{48}(g)\le5\eta$.
+both terms have norm at most $\norm f_2/L$. Consequently
+$\norm{(M_s-M_t)f}_2\le5\norm f_2/L$ within a cell. Given $x$
+supported in $A^{36}$, take $f=U_{t^{-1}}x$, supported in $A^{37}$.
+Commuting the right average past this translation gives
+$M_sf=U_gJx$ and $M_tf=Jx$, proving the bound for $b(g)$.
 
 For the powers of $g$ we argue by induction, starting from $g^0=1$.
-Suppose that $i<p$ and that $g^i\in A^4$ with $e_{24}(g^i)\le5i\eta$.
-The next power then lies in $A^6$. On the $A^{24}$ square the increment
-$J_{g^{i+1}}-J_{g^i}$ coincides with $J_g-J$ evaluated at the rows
-$g^{-i}x\in A^{28}$ and the columns $y$, and hence
-$e_{24}(g^{i+1})\le5(i+1)\eta\le\eps$. To return to $A^4$ we invoke the
-test \eqref{eq:detect}, which applies here with considerable room to
-spare. Indeed, if $h=g^{i+1}$ were not in $A^4$, then $J\one_A$ and
-$J_h\one_A$ would have disjoint supports within $A^2\cup hA^2\subseteq
-A^8$, and dividing $\sqrt{n/H}$ by $\sqrt n$ would give $e_{24}(h)\ge
-H^{-1/2}>\eps$. This is incompatible with the bound just obtained,
-both for the run error $5H^{-180}$ arising from the present choice of
-parameters and for the run error $5H^{-500}$ arising from those of
-Section~\ref{sec:fixed}. Thus $g^{i+1}\in A^4$, and so $g^{i+1}\in V$,
-before the induction advances. Finally, all the ways of splitting these
-powers agree by Lemma~\ref{lem:blocks}.
+Suppose $i<j$ and $g^i\in A^4$ with $e_{24}(g^i)\le5i/L$.
+The next power lies in $A^6$. On the $A^{24}$ square the increment
+$J_{g^{i+1}}-J_{g^i}$ is $J_g-J$ evaluated at the distinct rows
+$g^{-i}x\in A^{28}$ and the columns $y\in A^{24}$. On these indices
+$J_g-J=-\partial_gJ$, so the increment has norm at most $b(g)$.
+Thus $e_{24}(g^{i+1})\le5(i+1)/L\le\eps<H^{-1}$, and
+\eqref{eq:detect} returns $g^{i+1}$ to $A^4$, hence to $V$.
+The splits agree by Lemma~\ref{lem:blocks}.
 \end{proof}
 
 \subsection{The larger plateau}\label{sec:plateau}
 The exit estimate of Lemma~\ref{lem:exit} now permits us to choose a
 weight which is equal to one on every row needed to evaluate the test
 defining $V$, even after a shift by an element of $A^4$. On $A^{48}$ we
-use the unlimited prices and take
+use the unlimited prices and take, extending by zero to $\Omega$,
 \[
  u=(1-\dist(A^{28},\cdot))_+,\qquad a=H^{-30},\qquad r_0=H^{-22}.
 \]
@@ -926,36 +1043,42 @@ $\norm{\partial_vu}_\infty\le w(v)$ for $v\in V$. Indeed, any exit from
 $A^8y_0$ of cost less than one, starting at a point $y_0\in A^{28}$,
 would copy to a finite exit path from $1$ of the same cost, which the
 lemma forbids; and all the edges incident to the support lie in
-$A^{40}$. In the remainder of this section and in
-Section~\ref{sec:regular}, the symbols $T,\proj,q,s$ refer to this
-weight and this cut. We set
+$A^{40}$. Equivalently, $u$ is the limit of the corresponding
+capped weights: a path of cost below one from $y_0$ is
+the right translate by $y_0$ of a path from $1$ in $A^8$, and
+conversely, while for each fixed path the capped cost decreases to the
+unlimited cost, so that taking the infimum over paths and over caps in
+either order gives the same weight.
+
+In the remainder of this section and in
+Section~\ref{sec:coeff}, the symbols $T,\proj,q,s$ refer to this
+weight and this cut. We keep $q$ in operator norm units throughout;
+the quantity called \texttt{q} in the Lean structure \texttt{Tests}
+is $q/r_0$. For $a\ge0$ and integers $N\ge1$ put
 \[
- B=\{g\in A^{12}:q(g)\le r_0\},\qquad K'=HC,\qquad
- N=4pK',\qquad M=pN=4p^2K'.
+ B_a=\{g\in A^4:q(g)\le ar_0\},\qquad B=B_1,\qquad
+ L_N=5pNH^{20}.
 \]
 
 \begin{proposition}[Variable power tests]\label{prop:tests}
+Every $g\in A^{12}$ with $q(g)\le200r_0$ belongs to $V$.
 The set $B$ is symmetric, contains $1$, and satisfies
-$B^{200}\subseteq V$, $|B|\ge n/C$, $|B^2|\le K'|B|$.
-For every positive integer $j$,
+$B^{200}\subseteq B_{200}\subseteq V$. For each $N\ge1$ there is a
+cell $\cell\subseteq A$ of size at least $n/C(L_N)$ with
+$\cell\cell^{-1}\subseteq B_{1/N}$. For every integer $j\ge1$,
 \begin{equation}\label{eq:run}
- g,\ldots,g^j\in B^{100}\quad\Longrightarrow\quad q(g)\le r_0p/j .
+ g,\ldots,g^j\in B_{100}\quad\Longrightarrow\quad q(g)\le r_0p/j .
 \end{equation}
-In particular $p$ such powers imply $g\in B$. If
-$S=\{x:x,\ldots,x^M\in B\}$, every product of at most $N$ elements
-of $S^{B^4}=\{x^y:x\in S,\ y\in B^4\}$ exists and belongs to $B$.
+In particular, if the first $p$ powers lie in $B^{100}$ then $g\in B$. If
+$M=pN$ and $S=\{x:x,\ldots,x^M\in B\}$, every product of at most $N$
+elements of $S^{B^4}=\{x^y:x\in S,\ y\in B^4\}$ exists and belongs to $B$.
 \end{proposition}
 \begin{proof}
 That $B$ is symmetric and contains the identity follows from the
 corresponding properties of $q$ in Lemma~\ref{lem:translation}.
 
-We show next, by induction on $i\le200$, that every word $g$ of $i$
-letters of $B$ belongs to $V$ and satisfies $q(g)\le ir_0$. For a single
-letter the bound on $q$ holds by definition. For a longer word, every
-way of splitting it produces two factors which, by the inductive
-hypothesis, already lie in $A^4$; the product therefore lies in $A^8$,
-and Lemma~\ref{lem:blocks} together with the subadditivity of $q$ gives
-the asserted bound. In either case \eqref{eq:translation} yields
+For any $g\in A^{12}$ with $q(g)\le200r_0$,
+\eqref{eq:translation} yields
 \[
  \norm{\partial_g T}\le200r_0+4a\le204H^{-22}<\eps<H^{-1},
 \]
@@ -967,26 +1090,26 @@ one, and consequently
  =u(x)J(x,y)u(y)-u(g^{-1}x)J_g(x,y)u(y)
  =J(x,y)-J_g(x,y).
 \end{equation}
-This gives $e_{24}(g)\le\norm{\partial_gT}\le\eps$, which completes the
-induction and shows in particular that $B^{200}\subseteq V$.
+This gives $e_{24}(g)\le\norm{\partial_gT}\le\eps$, proving the
+first assertion. In particular
+$B_aB_b\subseteq B_{a+b}$ for $a+b\le200$, by subadditivity
+and detection in $A^8$. Lemma~\ref{lem:blocks} and induction on
+intervals now give $B^i\subseteq B_i$ for $i\le200$.
 
-Next we estimate the size of $B$. With the parameters $\eta,\ell,p$ fixed in
-Section~\ref{sec:cells}, Lemma~\ref{lem:cell} provides a partition of
-$A$ into at most $C$ cells. Let $\cell$ be a largest cell and let
-$g\in\cell\cell^{-1}$. Then $g,\ldots,g^p\in V$, so that $w(g)\le1/p$
-and hence $s(g)\le\sqrt H/p$, while $e_{48}(g)\le5\eta$. The larger
-form of the estimate \eqref{eq:translation} therefore gives
+Apply Lemma~\ref{lem:cell} with $L=L_N$ and $j=pN$, so that
+$5j/L=\eps$. For a largest cell $\cell$ and $g\in\cell\cell^{-1}$
+we have $b(g)\le5/L_N$ and $w(g)\le1/(pN)$, whence
+$s(g)\le\sqrt H/(pN)$. By \eqref{eq:translation},
 \[
- q(g)\le H^{30}(5\eta+2\sqrt H/p)\le 7H^{-89}< r_0/4 .
+ q(g)\le H^{30}\left(\frac5{L_N}+\frac{\sqrt H}{pN}\right)
+ =\frac{H^{-90}}N(\eps+\sqrt H)\le\frac{r_0}N .
 \]
-Thus $\cell\cell^{-1}\subseteq B$, and right cancellation gives
-$|B|\ge|\cell|\ge n/C$. Since $B\subseteq A^4$, we also have
-$|B^2|\le Hn\le K'|B|$.
+In particular $|B|\ge n/C(L_1)$ by right cancellation, and
+$|B^2|\le Hn\le HC(L_1)|B|$.
 
-To prove \eqref{eq:run}, suppose that $g,\ldots,g^j\in B^{100}$. By
-what has already been shown, all of these powers lie in $V\subseteq
-A^4$ and have $q\le100r_0$. It follows that $w(g)\le1/j$, and hence
-that $s(g)\le\sqrt H/j$. Applying \eqref{eq:power} with
+To prove \eqref{eq:run}, suppose that $g,\ldots,g^j\in B_{100}$.
+All these powers lie in $V$, so $w(g)\le1/j$ and
+$s(g)\le\sqrt H/j$. Applying \eqref{eq:power} with
 $\delta=100r_0$, we find
 \[
  (1-100r_0)\,q(g)\le(100r_0+8H^{91.5})/j ,
@@ -1011,579 +1134,759 @@ ir_0/N$. The two factors at any split lie in $B$ by the inductive
 hypothesis, so their product lies in $B^2$ and satisfies $q\le
 ir_0/N\le r_0$ by subadditivity, which returns it to $B$; and
 Lemma~\ref{lem:blocks} shows that every split gives the same element.
-We remark that this argument is valid for any positive integer $N$,
-provided that the run length $M$ is taken to be $pN$.
 \end{proof}
 
-\section{Regularization and the first chart}\label{sec:regular}
-This section takes up the next two steps of Figure~\ref{fig:scheme}: a
-convolution, which leads from $B$ to an inner ball $D$, and the passage
-to the quotient $D/I$. The set $B$ and the projection $\proj$ of
-Section~\ref{sec:plateau} are kept unchanged.
+\section{Spectral coefficients and the first chart}\label{sec:coeff}
+This section takes up the next two steps of Figure~\ref{fig:scheme}: the
+passage from the ball $B$ to an inner ball $D$ on which multiplication is
+additive up to a quadratic error, and the passage to the quotient $D/I$ by
+the kernel of the resulting length. The second projection $\proj$ on
+$\R^\Omega$ and the gauge $q$ of Section~\ref{sec:plateau} are kept
+unchanged. We recall the facts about them that will be used. For
+$g\in A^{12}$ the permutation of Section~\ref{sec:tests} extending left
+translation by $g$ induces an orthogonal operator $U_g$ on $\R^\Omega$,
+and we write $\partial_g=1-U_g$. The range of $\proj$ consists of vectors
+supported in $A^{36}$, and on such vectors the operators compose, in the
+sense that $U_{gh}v=U_gU_hv$ whenever $g,h,gh\in A^{12}$. Finally,
+$q(g)$ is the operator norm of $\partial_g\proj$, so that
+\[
+ \norm{\partial_g\proj x}_2\le q(g)\norm{x}_2\qquad(g\in A^{12},\ x\in\R^\Omega),
+\]
+and $q$ is symmetric and subadditive. Recall the balls
+$B=\{g\in A^4:q(g)\le r_0\}$ and
+$B_4=\{g\in A^4:q(g)\le4r_0\}$. By Proposition~\ref{prop:tests} an
+element of $A^{12}$ whose gauge is at most $4r_0$ already lies in $A^4$;
+together with subadditivity this gives $B^4\subseteq B_4$.
 
-\subsection{Differentiating the two factors}\label{sec:mixed}
+\subsection{Spectral coefficients and mixed differences}\label{sec:mixed}
 The estimate \eqref{eq:run} concerns the powers of a single element. In
-order to compare the powers of two different elements we shall need a
-bound on mixed differences, and we obtain one by smoothing a cutoff
-adapted to $B$, with the exponent of the cutoff chosen so large that a
-differentiation costs little relative to the mass. Recall that
-$r_0=H^{-22}$ is the radius defining $B$. We normalize
-$Q(g)=q(g)/r_0$ on $A^{12}$ and put
+order to compare the powers of two different elements we need
+coordinates in which multiplication is nearly additive, and we take
+these directly from the matrix coefficients of the differences
+$\partial_g$ on the range of $\proj$. For $y\in B$, a nonzero vector
+$x\in\R^\Omega$ and $g\in A^{12}$ we put
 \[
- \ell_0=10H^{1210},\quad b=(1-Q)_+,\quad f=b^{\ell_0},
- \quad Z=\sum f^2,\quad F(x)=Z^{-1}\sum_{y\in B} f(y) f(y^{-1}x),
+ \phi_{y,x}(g)=\frac{\langle\proj x,\,U_y\partial_g\proj x\rangle}{\norm{x}_2^2},
+ \qquad
+ \Phi_0(g)=\big(\phi_{y,x}(g),\,\phi_{y,x}(g^{-1})\big)_{y\in B,\,x\ne0},
 \]
-where the cutoffs are extended by zero. Throughout this section sup
-norms are taken over $\Omega=A^{60}$, equipped with the permutations
-of Section~\ref{sec:tests}. The positivity set of $f$ lies in $B$.
-By symmetry we have $F(1)=1$; moreover $F$ is supported in $B^2$, and
-$0\le F\le1$ by Cauchy--Schwarz and the injectivity of
-$y\mapsto y^{-1}x$. We write
+and we write $t_0(g)=\norm{\Phi_0(g)}_\infty$. Thus $\Phi_0(g)$ is a
+vector indexed by two copies of the set of pairs $(y,x)$, and
+$\Phi_0(g^{-1})$ is obtained from $\Phi_0(g)$ by interchanging the two
+copies; in particular $t_0(g^{-1})=t_0(g)$. Including the zero vector
+as an index with coefficient zero, as is done in the formalization,
+changes no norm. Since $\proj$ is a
+contraction, the Cauchy--Schwarz inequality gives
+$|\phi_{y,x}(g)|\le q(g)$, so that $t_0(g)\le q(g)$ on $A^{12}$. The
+content of the following lemma is that, after a rescaling, the reverse
+inequality also holds on $B_4$, and that $\Phi_0$ is additive there up
+to a bilinear error. We write
 \[
- t(g)=\norm{\partial_g F}_\infty\quad (g\in A^4),\qquad
- J_0=36\ell_0^2(4p)^2=576\ell_0^2p^2,\qquad \rho_0=(10^6 J_0)^{-1}.
+ \alpha=\frac{32p}{r_0^2}=32H^{164},\qquad
+ \beta=(\alpha r_0)^2=1024H^{284},\qquad
+ \Lambda=10^6(1+\alpha+\beta)\le1.057\cdot10^9H^{284},
 \]
-Since the translations compose on the support of $F$, we have
-$t(g)=t(g^{-1})$, and $t(gh)\le t(g)+t(h)$ whenever $g,h,gh\in A^4$.
+and we put $\Phi=\Lambda\Phi_0$ and $t=\Lambda t_0$ on $A^{12}$.
 
 \begin{lemma}\label{lem:mixed}
-For $g\in B^2$, $t(g)\le6\ell_0 Q(g)$. For $g\in A^4$ with
-$t(g)\le1/4$ we have $g\in B^2$ and
+For all $g,y\in B_4$ we have
 \begin{equation}\label{eq:conj}
- Q(y^{-1}gy)\le4pt(g)\qquad(y\in B^3).
+ q(g)/r_0\le\alpha\,t_0(g),\qquad q(ygy^{-1})/r_0\le\alpha\,t_0(g),
 \end{equation}
-If $g,h\in A^4$ both have $t\le1/4$, then
+and for all $g,h\in B_4$ we have
+$\norm{\Phi_0(gh)-\Phi_0(g)-\Phi_0(h)}_\infty\le\beta\,t_0(g)\,t_0(h)$.
+Consequently the rescaled quantities satisfy
 \begin{equation}\label{eq:mixed}
- \norm{\partial_h\partial_g F}_\infty\le J_0t(g)t(h).
+\begin{aligned}
+ 1000\,q(g)/r_0&\le t(g) &&(g\in B_4),\\
+ t(g)&\le\Lambda\,q(g) &&(g\in A^{12}),\\
+ \norm{\Phi(gh)-\Phi(g)-\Phi(h)}_\infty&\le 10^{-6}\,t(g)\,t(h) &&(g,h\in B_4),
+\end{aligned}
 \end{equation}
+and if $g,y\in B_4$ and $t(g)=0$ then $q(ygy^{-1})=0$.
 \end{lemma}
 \begin{proof}
-We begin with a lower bound for the mass. On $\cell\cell^{-1}$ we
-have $b\ge3/4$, and therefore $Z\ge(n/C)(3/4)^{2\ell_0}$. Consider
-now the sum $\sum b^{2\ell_0-2}$. The part on which $b\ge1/2$
-contributes at most $4Z$. The remaining part contributes at most
-$Hn4^{1-\ell_0}$, and this is at most $Z$ provided that
-$4HC\le(9/4)^{\ell_0}$. The latter holds because
+We begin with an identity valid for any orthogonal $U$ and any vector
+$v$: since $\norm{Uv}_2=\norm{v}_2$,
 \[
- \log_2(4HC)=2+\log_2H+H^{1210}\le2H^{1210}<\ell_0
+ \norm{v-Uv}_2^2=2\norm{v}_2^2-2\langle v,Uv\rangle=2\langle v,\,v-Uv\rangle .
 \]
-while $\log_2(9/4)>1$. Thus
-\begin{equation}\label{eq:mass}
- \sum b^{2\ell_0-2}\le5Z .
-\end{equation}
-
-We shall need the cutoff estimate not only for the shifts themselves
-but also for their conjugates, and so we establish it for an arbitrary
-$z\in A^4$. If either $b(y)$ or $(U_zb)(y)$ is positive, then one of
-$y$, $z^{-1}y$ lies in $B\subseteq A^4$, and consequently both lie
-in $A^8$. Thus $U_z$ acts here by genuine translation, and
-subadditivity in both directions gives $|b(y)-b(z^{-1}y)|\le Q(z)$.
-Taking differences of powers, where the case in which one of the two
-values vanishes is included, we obtain
+Now let $g\in A^4$ and $y\in B$, fix $x\neq 0$ and write $v=\proj x$.
+Since the operators compose on $v$, we have
+$\partial_{yg}v=\partial_yv+U_y\partial_gv$, and applying the identity
+to both $U_{yg}$ and $U_y$ we find
 \[
- |\partial_z f|\le\ell_0 Q(z)(b^{\ell_0-1}+U_z b^{\ell_0-1}),
- \qquad \norm{\partial_z f}_2\le 2\sqrt5\,\ell_0 Q(z)\sqrt Z ,
+ \norm{\partial_{yg}v}_2^2
+ =\norm{\partial_yv}_2^2+2\langle v,U_y\partial_gv\rangle
+ \le\norm{\partial_yv}_2^2+2t_0(g)\norm{x}_2^2 .
 \]
-the second bound following from the first by \eqref{eq:mass}.
+We apply this with $y=g^i$. Suppose that an integer $j\ge1$ satisfies
+$2jt_0(g)\le r_0^2$; we claim that $g,\ldots,g^j$ all lie in $B$.
+Indeed, if $1,g,\ldots,g^i$ lie in $B$ for some $i<j$, then summing the
+last display over the exponents up to $i$ gives
+$\norm{\partial_{g^{i+1}}\proj x}_2^2\le2(i+1)t_0(g)\norm{x}_2^2$ for
+every $x$. Hence $q(g^{i+1})^2\le2(i+1)t_0(g)\le r_0^2$, and
+Proposition~\ref{prop:tests} places $g^{i+1}$ in $B$.
 
-Now let $g,h\in B^2$. A change of variables in the translate gives
-\begin{equation}\label{eq:diff}
- Z\partial_gF(x)=\sum_{y\in B\cup gB}\partial_g f(y)\, f(y^{-1}x).
-\end{equation}
-The second factor has Euclidean norm in $y$ at most $\sqrt Z$, and
-since $2\sqrt5<6$ the first claim of the lemma follows by
-Cauchy--Schwarz. Applying $\partial_h$ to \eqref{eq:diff} replaces
-this second factor by
+We turn to \eqref{eq:conj}. Let $g,y\in B_4$ and put $c=ygy^{-1}$,
+so that $a=q(c)/r_0\le12$ by subadditivity. Whenever $g,\ldots,g^j$
+lie in $B$, the split calculation in Proposition~\ref{prop:tests}
+shows that the first $j$ powers of $c$ are $yg^iy^{-1}$. Each lies in
+$A^{12}$ and has gauge at most $9r_0$, hence lies in $B_{100}$ by
+detection. Thus \eqref{eq:run} gives $a\le p/j$.
+
+Suppose $a>\alpha t_0(g)$ and choose $j=\lfloor p/a\rfloor+1$.
+Then $p<ja\le p+a\le13p$, and so
 \[
- f(y^{-1}x)-f(y^{-1}h^{-1}x)
-   =(\partial_{y^{-1}hy} f)(y^{-1}x).
+ 2jt_0(g)<2ja/\alpha\le26p/\alpha<r_0^2.
 \]
-Here $y\in B\cup gB\subseteq B^3$, so that
-$y^{-1}hy\in B^8\subseteq A^4$; and if either of the two arguments
-hits $B$, then both lie in $B^9\subseteq A^4$. The two maps
-$y\mapsto y^{-1}x$ and $y\mapsto y^{-1}h^{-1}x$ are each injective,
-as one sees by multiplying back. Hence, although the conjugator varies
-with $y$, we may apply the pointwise difference bound before summing,
-and \eqref{eq:mass} then bounds the Euclidean norm of the new factor
-by $6\ell_0\sqrt Z\max_{y\in B^3} Q(y^{-1}hy)$. We remark that these
-changes of variable involve only the active supports: the functions
-$F$ and $U_gF$ live in $B^4$ and the mixed expression in $B^6$, while
-outside these sets both sides vanish. As for the injectivity, even a
-general $x\in\Omega$ requires at most $4+4+60+60+4$ letters in order
-to cancel $x$ and $h^{-1}$ on the right. Off the support, the factors
-are understood by zero extension.
+By the preceding argument this forces $a\le p/j$, a contradiction.
+This proves the second bound in \eqref{eq:conj}, even when $t_0(g)=0$.
+The first is the case $y=1$.
 
-We turn to the second claim. If $t(g)\le1/4$, then
-$F(g)\ge1-t(g)>0$, and so $g\in B^2$. When $t(g)>0$ we take
-$j=\lfloor1/(2t(g))\rfloor$, and otherwise we let $j$ be arbitrary.
-We claim that $g,\ldots,g^j$ all lie in $B^2$. Indeed, if
-$g^{i-1}\in B^2$ then the next power lies in $B^4$, and
-$F(g^i)\ge F(g^{i-1})-t(g)\ge1-it(g)>0$ returns it to $B^2$.
-Conjugation by an element of $B^3$ places these powers in $B^8$, by
-the split calculation of Proposition~\ref{prop:tests}, and hence
-$Q(y^{-1}gy)\le p/j$. Since $j\ge1/(4t(g))$ when $t(g)$ is positive,
-and $j$ is arbitrary when it is zero, this proves \eqref{eq:conj}.
-
-Finally suppose that $g,h\in A^4$ and $t(g),t(h)\le1/4$. Both shifts
-lie in $B^2$ by positivity. Taking $y=1$ in \eqref{eq:conj} gives
-$Q(g)\le4pt(g)$, while the full estimate gives
-$Q(y^{-1}hy)\le4pt(h)$ for every $y\in B^3$. Applying Cauchy--Schwarz
-to the differentiated sum, we conclude that
+Next we establish the additivity. Let $g,h\in B_4$, let $y\in B$ and
+$x\ne0$, and again write $v=\proj x$. Then
+$\partial_{gh}v-\partial_gv=U_g\partial_hv$, and so
 \[
- \norm{\partial_h\partial_g F}_\infty
- \le (6\ell_0)^2 Q(g)\max_{y\in B^3}Q(y^{-1}hy)
- \le 36\ell_0^2(4p)^2 t(g)t(h),
+ \big(\phi_{y,x}(gh)-\phi_{y,x}(g)-\phi_{y,x}(h)\big)\norm{x}_2^2
+ =\langle v,\,U_yU_g\partial_hv\rangle-\langle v,\,U_y\partial_hv\rangle .
 \]
-as required.
+The vector $\partial_hv$ is supported in $A^{40}$, and on such vectors
+a left difference may be transported across the probe: we have
+$U_yU_gw=U_{ygy^{-1}}U_yw$, both sides being the translate of $w$ by
+the same ambient product. With $c=ygy^{-1}$ this gives the identity
+\[
+ \phi_{y,x}(gh)-\phi_{y,x}(g)-\phi_{y,x}(h)
+ =\frac{\langle(U_c^{-1}-1)\proj x,\ U_y\partial_h\proj x\rangle}{\norm{x}_2^2}.
+\]
+The first factor has the same norm as $\partial_c\proj x$, which is at
+most $q(c)\norm{x}_2$, and the second has norm at most
+$q(h)\norm{x}_2$. Since $y\in B\subseteq B_4$, both parts of
+\eqref{eq:conj} apply, and the Cauchy--Schwarz inequality bounds the
+left-hand side in absolute value by
+\[
+ q(c)\,q(h)\le\alpha r_0t_0(g)\cdot\alpha r_0t_0(h)=\beta\,t_0(g)\,t_0(h).
+\]
+This treats the first half of the coordinates. For the second half we
+apply the same estimate to the pair $h^{-1},g^{-1}$, whose product is
+$(gh)^{-1}$, and use the symmetry of $t_0$.
+
+The assertions \eqref{eq:mixed} now follow on multiplying by $\Lambda$.
+The first holds because $1000\alpha\le\Lambda$, the second because
+$t_0\le q$, and the third because $\Lambda\beta t_0(g)t_0(h)
+=(\beta/\Lambda)t(g)t(h)$ and $10^6\beta\le\Lambda$. Finally, if
+$t(g)=0$ then $t_0(g)=0$, and \eqref{eq:conj} gives $q(ygy^{-1})=0$.
 \end{proof}
 
-\subsection{An inner ball and the fixed tests}\label{sec:fixed}
-We now pass to the inner ball $D=\{g\in B^2:t(g)\le\rho_0\}$. This
-set is symmetric and contains $1$, and since $4p\rho_0<1$ it lies in
-$B$ by \eqref{eq:conj}. In particular $D^{200}\subseteq A^4$.
+We note for later use that $\Phi(1)=0$, since $t(1)\le\Lambda q(1)=0$,
+and that every coordinate of $\Phi(g)$ is bounded in absolute value by
+$t(g)$, by the definition of the latter.
 
-To see that $D$ is large we repeat Lemma~\ref{lem:cell}, and only
-that lemma, with the finer parameters
+\subsection{Inner balls and fixed power tests}\label{sec:fixed}
+For $a\ge0$ we define the inner ball
 \[
- \eta'=H^{-5000},\qquad \ell'=H^{10001},\qquad p'=H^{4500}.
+ D(a)=\{g\in B:t(g)\le a\},\qquad D=D(1).
 \]
-A largest cell $\cell'$ has size at least $n/C'$. Writing
-$\mathcal U=\cell'(\cell')^{-1}$, we therefore have
-$|\mathcal U|\ge n/C'$, and on this set the \emph{same} second
-projection satisfies
-\begin{equation}\label{eq:fine}
- q\le H^{30}(5\eta'+2\sqrt H/p')\le r_0\rho_0/(12000\ell_0).
+These sets are symmetric and contain $1$, and they increase with $a$.
+By the first line of \eqref{eq:mixed}, an element $g\in D(a)$ satisfies
+$q(g)\le(a/1000)r_0$. Conversely, an element of $A^{12}$ whose gauge is
+at most $(a/1000)r_0$ for some $a\le1000$, and whose length $t$ is at
+most $a$, lies in $D(a)$. It follows that if $g\in D(a)$ and
+$h\in D(b)$ with $a+b\le1000$, then $gh$ lies in $B$, and by the third
+line of \eqref{eq:mixed}
+\begin{equation}\label{eq:combine}
+ t(gh)\le a+b+10^{-6}ab .
 \end{equation}
-Indeed, the first inequality holds because, exactly as before, the
-run controls the price and the cell controls $e_{48}$. For the second,
-the middle expression is at most $7H^{-4469}$, whereas
-$r_0\rho_0/(12000\ell_0)=H^{-3892}/(6.912\cdot10^{15})$, and the
-resulting margin $H^{577}$ comfortably exceeds
-$7\cdot6.912\cdot10^{15}$. The bound \eqref{eq:fine} places
-$\mathcal U$ in $B$, and the first part of Lemma~\ref{lem:mixed} then
-gives $t\le\rho_0/2000$ on $\mathcal U$. In particular
-$\mathcal U^2\subseteq D$. For comparison with the fixed-time framework of
-\cite[Definition~7.1]{BGT}, we record the resulting strong-approximate-group
-properties of $D$; the remainder of the argument will work directly with
-the length $t$.
 
-\begin{proposition}[Fixed times, cf.\ {\cite[Definition~7.1]{BGT}}]\label{prop:fixed}
-Put $K_\star=1+2HC'$. Then $D$ is a strong $K_\star$-approximate group,
-and $A$ is covered by at most $K_\star$ left translates of $D$.
-An element whose first $1000$ powers lie in $D^{100}$ belongs to $D$.
-If $S$ denotes the symmetric set of elements whose first
-$m=10^6K_\star^3$ powers lie in $D$, then
-$(S^{D^4})^{10^4K_\star^3}\subseteq D$.
+Consider now a word $x_1\cdots x_m$ with letters in $D(a)$, where
+$ma\le200$. We claim that it is defined at every split and that its
+value lies in $D(2ma)$. The empty word gives the identity. For
+$m\ge1$ the product of the last $m-1$ letters lies in $D(2(m-1)a)$
+by induction, and $a+2(m-1)a\le400$. By
+\eqref{eq:combine} the full product lies in $B$ and has length at most
+\[
+ a+2(m-1)a+10^{-6}\cdot400a\le2ma .
+\]
+The same applies to every block of consecutive letters, so that all
+partial products lie in $D(400)\subseteq B_{400/1000}\subseteq B$,
+since $400/1000<1$, and
+Lemma~\ref{lem:blocks} then gives agreement at every split. In
+particular $D^{200}$ is defined, and
+\[
+ D^i\subseteq D(2i)\subseteq D(400)\subseteq B\subseteq A^4\qquad(i\le200).
+\]
+For comparison with the fixed-time framework of
+\cite[Definition~7.1]{BGT} we record the power tests that $D$ obeys;
+the remainder of the argument will work directly with the vector $\Phi$
+and the length $t$.
+
+\begin{proposition}[Fixed power tests, cf.\ {\cite[Definition~7.1]{BGT}}]\label{prop:fixed}
+Let $0\le a\le200$ and let $j\ge1$ be an integer. If $g,g^2,\ldots,g^j$ all lie in $D(a)$,
+then $t(g)\le2a/j$. In particular, an element whose first $1000$ powers
+lie in $D^{100}$ belongs to $D$. Moreover, for integers $N\ge1$ and $M\ge72N$,
+let $S$ be the symmetric set of elements whose first $M$ powers
+lie in $D$. Then every product of at most $N$ conjugates of elements of
+$S$ by elements of $D^4$ lies in $D$.
 \end{proposition}
 \begin{proof}
-We begin with the covering assertions. Let $X$ be either $A$ or $D^2$,
-and choose a maximal family of disjoint translates $x\mathcal U$ with
-$x\in X$. These translates lie in $A^8$, so there are at most $HC'$
-of them, and by maximality their centres cover $X$ by translates of
-$\mathcal U^2\subseteq D$. In the case $X=D^2$ we adjoin the inverses
-of the centres together with $1$; the resulting symmetric set still
-lies in $D^3$ and has at most $K_\star$ elements.
+For $0\le i<j$ the elements $g$ and $g^i$ lie in $D(a)\subseteq B_4$,
+and the third line of \eqref{eq:mixed} gives
+$\norm{\Phi(g^{i+1})-\Phi(g^i)-\Phi(g)}_\infty\le10^{-6}t(g)a$. Summing
+over $i$, and recalling that $\Phi(1)=0$, we obtain
+\[
+ \norm{\Phi(g^j)-j\Phi(g)}_\infty\le10^{-6}j\,t(g)\,a .
+\]
+Since the coordinates of $\Phi(g^j)$ are bounded by $t(g^j)\le a$, it
+follows that $jt(g)\le a+2\cdot10^{-4}jt(g)$, and hence
+$t(g)\le2a/j$.
 
-Next suppose that $g,\ldots,g^j\in D^s$, where $1\le s\le100$. Each
-of these powers has $t\le s\rho_0\le100\rho_0<1/4$ and hence lies in $B^2$.
-By telescoping, the average of $U_{g^i}\partial_gF$ over $0\le i<j$
-has norm at most $s\rho_0/j$, while by \eqref{eq:mixed} its distance
-from $\partial_gF$ is at most $J_0s\rho_0t(g)$. Since
-$J_0s\rho_0\le100J_0\rho_0=10^{-4}<1/2$, it follows that
-$t(g)\le 2s\rho_0/j$. Taking $s=100$ and $j=1000$ gives
-$t(g)\le0.2\rho_0$, proving the first test.
+For the first consequence we recall that $D^{100}\subseteq D(200)$.
+Taking $a=200$ and $j=1000$ gives $t(g)\le0.4$, and as $g$ lies in $B$
+it belongs to $D$.
 
-Consider now the set $S$. Inversion reverses all splits, so $S$ is
-symmetric. Conjugating the power runs of an element of $S$ by an
-element of $D^4$ gives runs in $D^9$, by the same six-block
-calculation as before; in particular each conjugate $c$ lies in
-$D^9\subseteq B^9\subseteq A^4$. The estimate just proved, with
-$s=9$, yields $t(c)\le18\rho_0/m\le\rho_0<1/4$. Lemma~\ref{lem:mixed}
-now gives $c\in B^2$, and hence $c\in D$.
-
-Starting from these individual letters, we consider products of up to
-$10^4K_\star^3$ of them and argue by induction on the length of an
-interval. At each split the two shorter products belong to $D$, so
-that their product lies in $D^2\subseteq B^2$. Subadditivity bounds
-its cost $t$ by the sum of the costs of the individual letters, which
-is at most $0.18\rho_0$, and this returns the product to $D$.
-Lemma~\ref{lem:blocks} gives agreement at every split. Taking the
-unused factors to be $1$, we obtain in particular the
-$1000K_\star^3$ factors required in \cite{BGT}.
+Consider now $g\in S$ and $y\in D^4$, and put $c=ygy^{-1}$. Inversion
+reverses all splits, so $S$ is symmetric. For $1\le i\le M$ the element
+$yg^iy^{-1}$ is the value of a word of nine letters in $D$ and
+therefore lies in $D(18)$. By induction on $i$, regrouping words of
+eighteen letters in $D$, it is the $i$th power of $c$. The estimate
+just proved, with $a=18$ and $j=M$, gives $t(c)\le36/M\le1/(2N)$, so
+that $c\in D(1/(2N))$. A product of at most $N$ such conjugates is a
+word in $D(1/(2N))$ of total cost at most $1/2$, and by the word bound
+above it lies in $D(1)=D$.
 \end{proof}
 
-\subsection{The discrete quotient}\label{sec:firstchart}
-In order to turn $t$ into a length that separates points, we must
-first remove its kernel. Put $I=\{g\in D:t(g)=0\}$. Then $I$ is a
-genuine subgroup, and $DI=ID=D$, since a product in $D^2$ with
-$t\le\rho_0$ lies in $D$. For $i\in I$ and $y\in D$, \eqref{eq:conj}
-gives $Q(y^{-1}iy)=0$. Thus this conjugate lies in $B$, has $t=0$ by
-Lemma~\ref{lem:mixed}, and so lies in $I$. The same holds with
-$y^{-1}$ in place of $y$, and therefore $y^{-1}Iy=I$. We set
+\subsection{The discrete quotient, vector charts and packing}\label{sec:firstchart}
+In order to turn $t$ into a length that separates points, we must first
+remove its kernel. We put
 \[
- G_0=D^{20},\qquad \win=D^2 .
+ I=\{g\in D:t(g)=0\},\qquad G_0=D(20),\qquad\win=D=D(1).
 \]
-Iterating these conjugations shows that $G_0$ normalizes $I$, all
-products involved being defined in $D^{200}$. The multiplication
-restricted to $G_0$ is cancellative, since $G_0^6$ exists. We note
-also that $\win^6\subseteq G_0$ and $\win I=I\win=\win$.
+If $g,h\in I$, then $gh$ lies in $B$ and has $t(gh)=0$ by
+\eqref{eq:combine}; since $I$ is symmetric, finite and contains $1$,
+and all products in $D^{200}$ are defined and associative, $I$ is a
+genuine finite group. Words of up to ten letters of $G_0$ are within
+the budget of Section~\ref{sec:fixed}, and so the multiplication
+restricted to $G_0$ is cancellative. We also have
+$\win^6\subseteq D(12)\subseteq G_0$, and
+$\win I=I\win=\win$ by \eqref{eq:combine}.
 
-The quotient is now formed in the expected way. The classes $xI=Ix$
-partition $\win$ and each has size $|I|$, while by cancellation two
-classes $xI$, $yI$ coincide precisely when $xy^{-1}\in I$. A product
+Next we verify that $G_0$ normalizes $I$. Let $i\in I$ and $y\in G_0$,
+and put $c=yiy^{-1}$. The last assertion of Lemma~\ref{lem:mixed}
+gives $q(c)=0$, so that $c\in B$. Since $\Phi(i)=0$, the third line of
+\eqref{eq:mixed} applied to the product $yi$ gives $\Phi(yi)=\Phi(y)$
+exactly. Applying it to the same element written as $cy$, we find
+$\norm{\Phi(c)}_\infty\le10^{-6}t(c)t(y)\le2\cdot10^{-5}t(c)$, which
+forces $t(c)=0$. Thus $yIy^{-1}\subseteq I$ for every $y\in G_0$, and
+equality follows by symmetry.
+
+The same computation identifies the cosets. If $x\in\win$ and $i\in I$
+then $\Phi(xi)=\Phi(x)$, as we have just seen. Conversely, suppose
+that $x,y\in\win$ and $\Phi(x)=\Phi(y)$, and put $z=x^{-1}y$, an
+element of $D(4)$. Writing $y=xz$, the third line of \eqref{eq:mixed}
+gives $\norm{\Phi(z)}_\infty\le10^{-6}t(x)t(z)$, so that $t(z)=0$ and
+$z\in I$. The classes $xI=Ix$ are therefore precisely the fibres of
+$\Phi$ on $\win$; they partition $\win$, and each has $|I|$ elements.
+
+The quotient is now formed in the expected way. A product
 $(xi)(yj)=xy(y^{-1}iy)j$ with $i,j\in I$ lies in $\win$ exactly when
 $xy$ does, and it then has the same class as $xy$; thus multiplication
-descends to classes. Inversion descends by normalization, and reverses
+descends to classes. Inversion descends by normalization and reverses
 products, as one sees on representatives. When both associations of a
 triple product are defined, each gives the class of the same ambient
 product. Finally, cancelling a common factor on the left in $xyI=xzI$
-gives $yI=zI$, and one argues similarly on the right using left
-cosets. This proves the quotient assertions of \cite[B.12]{BGT} in
-the present setting; the statements there concerning continuity and
-the quotient topology are trivial here, since everything is discrete.
+gives $yI=zI$, and one argues similarly on the right. This gives
+$\win/I$ the structure of a cancellative local quotient in the sense of
+\cite[Definition~2.9 and B.12]{BGT}; the statements there concerning
+continuity and the quotient topology are trivial here, since everything
+is discrete.
+
+We now isolate the structure that $\win/I$ carries, in a form that
+will be stable under the constructions of Section~\ref{sec:coord}.
 
 \begin{definition}\label{def:chart}
-A chart is a finite set with an identity, an involutive inversion, a
-partial multiplication and a symmetric length $d\in[0,1]$ vanishing
-exactly at $1$. All words with sum of lengths at most one are defined at
-every split, obey the group laws including reversal under inversion,
-and have length at most this sum. No product outside this budget
-is required in the intermediate charts.
-We require
-\begin{align}
- d([x,y])&\le d(x)d(y) &&(d(x)+d(y)\le0.1),\label{eq:bracket}\\
- d(x^m)&\ge0.4m\,d(x) &&(m\ge1,\ m\,d(x)\le0.1).\label{eq:weak}
-\end{align}
-In a \emph{sharp} chart the constant $0.4$ in \eqref{eq:weak} is replaced
-by $0.99$. We write $\Ball(t)$ for the closed ball of radius $t$ about
-the identity. Finally, a chart carries a packing coefficient
-$P_*\ge1$ and an integer packing exponent $D_*\ge0$:
-for $0<s\le t\le0.1$, any family in $\Ball(t)$ separated by
-$d(x^{-1}y)\ge s$ has size at most $P_*(t/s)^{D_*}$.
+A \emph{vector chart} is a finite cancellative local group $G$
+together with a map $v$ from $G$ into $\R^{\mathcal J}$ for some index
+set $\mathcal J$, such that the length $d(x)=\norm{v(x)}_\infty$ is
+finite, symmetric under inversion and vanishes exactly at $1$.
+We require $xy$ to exist whenever $d(x)+d(y)\le5$. Every
+word $x_1\cdots x_m$ whose cost $c=\sum_id(x_i)$ is at most $1$ is
+required to be defined at every split, to obey the group laws
+including reversal under inversion, and to satisfy
+$d(x_1\cdots x_m)\le2c$ and
+\[
+ \Big\|v(x_1\cdots x_m)-\sum_{i=1}^mv(x_i)\Big\|_\infty\le10^{-3}c^2 .
+\]
+Finally, writing $[x,y]=x^{-1}y^{-1}xy$, we require
+\begin{equation}\label{eq:bracket}
+ d([x,y])\le d(x)\,d(y)\qquad(d(x)+d(y)\le0.1).
+\end{equation}
 \end{definition}
 
-On $D/I$ we put $d=t/\rho_0$. This is well defined, since right
-multiplication by $I$ preserves $t$ by subadditivity in both
-directions. Every word within budget stays in $D/I$: working with
-representatives, at each split the product lies in $D^2$, and its
-$t$-bound returns it to $D$. All the word laws follow. For the
-commutator bound we subtract the mixed differences taken in the two
-opposite orders, which gives
-$(U_{xy}-U_{yx})F=(\partial_x\partial_y-\partial_y\partial_x)F$.
-Translating by $(xy)^{-1}$ on the active supports, we find
+Applying the estimate to $m$ copies of $x$ with $md(x)\le1$, we find
+$d(x^m)\ge md(x)-10^{-3}m^2d(x)^2$, and hence
+\begin{equation}\label{eq:weak}
+ d(x^m)\ge0.99\,m\,d(x)\qquad(m\ge1,\ m\,d(x)\le1).
+\end{equation}
+We write $\Ball(a)$ for the closed ball $\{x:d(x)\le a\}$. A family of
+points is \emph{$s$-separated} if $x^{-1}y$ exists and has length at
+least $s$ for any two differently indexed members $x,y$. We say that a vector chart has \emph{half-scale
+packing} with coefficient $P$ if, for every $0<a\le1/10$, each
+$(a/2)$-separated family in $\Ball(a)$ has at most $P$ members. It
+has \emph{dyadic packing} with nonnegative integer parameters $(D_*,P_*)$ if, for every
+$0<a\le1/10$ and every integer $m\ge0$, each $(a/2^m)$-separated family
+in $\Ball(a)$ has at most $P_*(2^m)^{D_*}$ members.
+
+On $\win/I$ we put
 \[
- \norm{(U_{xy}-U_{yx})F}_\infty
- = t((xy)^{-1}yx)=t([x,y]),
+ v(xI)=10\,\Phi(x),\qquad d(xI)=10\,t(x).
 \]
-since $(xy)^{-1}yx=[x,y]^{-1}$. By \eqref{eq:mixed}, the coefficient
-in \eqref{eq:bracket} is therefore at most $2J_0\rho_0=2\cdot10^{-6}$
-on the indicated range. We call $D/I$ with this length the
-\emph{first chart}; the remaining requirements of
-Definition~\ref{def:chart} are supplied by the following lemma.
+These are well defined, since the classes are fibres of $\Phi$, and
+$d$ is symmetric and vanishes only at the identity class. If
+$d(xI)+d(yI)\le5$, then $t(x)+t(y)\le1/2$, so that $xy\in\win$ by
+\eqref{eq:combine} and the product of the two classes is defined. For
+every defined product, \eqref{eq:mixed} gives the binary estimate
+\[
+ \norm{v(xy)-v(x)-v(y)}_\infty\le10^{-7}d(x)d(y)\le10^{-6}d(x)d(y),
+\]
+where we have written $x$ for $xI$. We call $\win/I$ with this
+structure the \emph{first chart}.
 
 \begin{lemma}\label{lem:packing}
-The first chart is sharp with packing coefficient $4^E$ and exponent
-$E$. Every ball $\Ball(u)$ with $0<u\le0.1$ is covered by at most
-$P_0$ left translates of $\Ball(u/2)$.
+The first chart is a vector chart. Every ball $\Ball(a)$ with
+$0<a\le1/10$ is covered by at most $P_0$ left translates of
+$\Ball(a/2)$, and the first chart has dyadic packing with parameters
+$(E,P_0)$.
 \end{lemma}
 \begin{proof}
-Let $d(x),d(y)\le u$ and $mu\le0.1$, and put $z=x^{-1}y$. Working
-with representatives, we have
+We first verify the word estimate by induction, the empty word
+being immediate. Let $x_1\cdots x_m$ be a nonempty word of cost
+$c\le1$, let $w$ be the
+product of the last $m-1$ letters, and let $c'=c-d(x_1)$ be its cost.
+By induction $d(w)\le2c'$, so that $d(x_1)+d(w)\le3$ and the product
+$x_1w$ is defined. The binary estimate together with the inductive
+hypothesis bounds the additive error of the full word by
 \[
- (U_x^m-U_y^m)F=\sum_{i=0}^{m-1}U_{x^{m-i}}\partial_z U_{y^i}F ,
+ 10^{-3}c'^2+2\cdot10^{-6}d(x_1)c'\le10^{-3}\big(d(x_1)+c'\big)^2 ,
 \]
-as one sees by using $xz=y$ and expanding into consecutive
-differences. Here the powers lie in $D$, we have
-$t(z)\le2u\rho_0$, and the operations compose on the support of $F$
-because each translated block stays in $A^{12}$. In the term with
-index $i$ we replace $U_{y^i}$ by $1-\partial_{y^i}$ and then compare
-the remaining left translate with $\partial_zF$. By \eqref{eq:mixed},
-the two errors so incurred are bounded by $J_0t(z)u\rho_0$ times $i$
-and $m-i$ respectively. Translating the left-hand side by $x^{-m}$
-and using $J_0mu\rho_0\le0.1J_0\rho_0=10^{-7}$, we obtain
-\begin{equation}\label{eq:pair}
- d(x^{-m}y^m)\ge0.99m\,d(x^{-1}y).
+and consequently its length is at most $c+10^{-3}c^2\le2c$. Every
+block satisfies the same bound. At any split the two block lengths
+sum to at most $2c\le2$, so the product exists. Comparing two splits
+by associativity on three blocks proves agreement, and applying
+the reversal law to the two blocks gives the inverse law by induction.
+The argument places no restriction on the number of letters.
+
+For the commutator bound let $d(x)+d(y)\le0.1$, and put $a=yx$, $b=xy$
+and $z=a^{-1}b=[x,y]$. All of these products are within budget, and
+$d(a)\le1/5$. Subtracting the binary estimates for the two opposite
+orders gives $\norm{v(b)-v(a)}_\infty\le2\cdot10^{-6}d(x)d(y)$, while
+the binary estimate for $b=az$ gives
+$\norm{v(b)-v(a)-v(z)}_\infty\le10^{-6}d(a)d(z)$. Therefore
+\[
+ d(z)\le2\cdot10^{-6}d(x)d(y)+2\cdot10^{-7}d(z),
+\]
+which yields \eqref{eq:bracket} with room to spare. Thus the first
+chart is a vector chart.
+
+We turn to the packing assertions, and begin with a lower bound for
+the size of a small ball. For $0<a\le1$ we want $t\le a/10$,
+to allow for the factor $10$ in $d$. For this purpose we may take
+$N=\lceil10\Lambda r_0/a\rceil+1$ in Proposition~\ref{prop:tests},
+since $q\le r_0/N$ on the cell differences implies
+$t\le\Lambda r_0/N\le a/10$ by \eqref{eq:mixed}.
+At $a=1/1000$ this gives precisely
+\[
+ N=N_{\rm sc}=\lceil10^4\Lambda r_0\rceil+1,\qquad
+ L_N=5pN_{\rm sc}H^{20}=D_{\rm res}.
+\]
+Thus $\ell=HD_{\rm res}^2=\ell_{\rm res}$ in Lemma~\ref{lem:cell}
+and $C(L_N)=C_1$ in \eqref{eq:constants}. Fixing $t'\in\cell$ and
+varying $s\in\cell$, the distinct elements $s(t')^{-1}$ give
+$|D(10^{-4})|\ge n/C_1$. The set
+$D(10^{-4})$ is a union of classes of $I$, and its image in the first
+chart is $\Ball(1/1000)$. Hence
+\begin{equation}\label{eq:smallball}
+ |\Ball(1/1000)|\ge\frac{n}{C_1|I|}.
 \end{equation}
-Taking $x=1$ proves sharpness.
 
-For the covering statement, take a $u/2$-separated family in
-$\Ball(u)$ and raise it to the power
-$m=\max(1,\lfloor0.01/u\rfloor)$. Then $0.005\le mu\le0.1$, and by
-\eqref{eq:pair} the images are separated by at least
-$0.99\cdot0.0025>0.002$. Their translates of $\Ball(1/2000)$ are
-therefore disjoint, since an intersection would give a distance of at
-most $0.001$. These translates lie in the chart, whose size is at most
-$Hn/|I|$, whereas the small ball contains at least $n/(C'|I|)$
-classes by \eqref{eq:fine}. Thus the family has at most $P_0$ points,
-and a maximal such family gives the cover.
+Next let $0<a\le1/10$, and put $m=\lfloor(1/10)/a\rfloor$, so that
+$m\ge1$ and $1/20\le ma\le1/10$. We claim that for $x,y\in\Ball(a)$,
+\begin{equation}\label{eq:pair}
+ \norm{v(x^m)-v(y^m)}_\infty>\frac1{200}\qquad
+ \text{whenever } d(x^{-1}y)\ge\frac a2 .
+\end{equation}
+Suppose on the contrary that the left-hand side is at most $1/200$.
+The word estimate, applied to the $m$th powers, shows that $v(x^m)$
+and $v(y^m)$ differ from $mv(x)$ and $mv(y)$ by at most $10^{-5}$ in
+each coordinate. Dividing by $m\ge1/(20a)$ we obtain
+$\norm{v(x)-v(y)}_\infty\le a/4$. On the other hand, the word estimate
+for the words $x^{-1}x$ and $x^{-1}y$, each of cost at most $2a$,
+gives
+\[
+ \norm{v(x^{-1}y)-v(y)+v(x)}_\infty\le2\cdot10^{-3}(2a)^2\le10^{-3}a ,
+\]
+and therefore $d(x^{-1}y)<a/2$, contrary to hypothesis.
 
-Lastly, to bound an $s$-separated family in $\Ball(u)$ we iterate the
-covering until the radius is strictly below $s/2$, which takes at most
-$\log_2(u/s)+2$ rounds. The successive centres cost at most $2u$ in
-total. Distances are preserved under these left translations, by
-cancellation within budget, and so each final translate contains at
-most one point of the family. The count is therefore at most
-$P_0^{\log_2(u/s)+2}\le4^E(u/s)^E$.
+Now take an $(a/2)$-separated family $x_1,\ldots,x_N$ in $\Ball(a)$
+and put $y_i=x_i^m$. Since $d(y_i)\le2ma\le1/5$, the left
+translates $y_i\Ball(1/1000)$ are defined in the chart, and each has $|\Ball(1/1000)|$ elements by
+cancellation. They are pairwise disjoint: a common point
+$y_iu=y_ju'$ with $u,u'\in\Ball(1/1000)$ would give, by the word
+estimate once more,
+\[
+ \norm{v(y_i)-v(y_j)}_\infty\le\frac2{1000}+2\cdot10^{-3}(0.21)^2<\frac1{200},
+\]
+contradicting \eqref{eq:pair}. Since the chart has at most
+$|A^4|/|I|\le Hn/|I|$ elements, comparison with \eqref{eq:smallball}
+gives $N\le HC_1=P_0$. Thus the first chart has half-scale packing
+with coefficient $P_0$. A maximal $(a/2)$-separated family in
+$\Ball(a)$ then has at most $P_0$ members, and by maximality the
+translates of $\Ball(a/2)$ by its members cover $\Ball(a)$.
+
+Lastly we show, by induction on $m\ge0$, that an $(a/2^m)$-separated
+family $\mathcal F$ in $\Ball(a)$ has at most $P_0(2^m)^E$ members.
+For $m=0$ this is half-scale packing. For the inductive step, let
+$\mathcal F$ be $(a/2^{m+1})$-separated and choose a maximal
+$(a/2)$-separated subfamily $\mathcal F_0$, which has at most $P_0$
+members. Each $x\in\mathcal F$ satisfies $d(c^{-1}x)<a/2$ for some
+$c\in\mathcal F_0$. For a fixed $c$, the map $x\mapsto c^{-1}x$
+carries the corresponding members of $\mathcal F$ into $\Ball(a/2)$,
+and it preserves the quantity $d(x^{-1}x')$, by reversing and cancelling in the word
+$x^{-1}cc^{-1}x'$ of cost at most $4a$. The image is therefore
+$((a/2)/2^m)$-separated, and by induction it has at most
+$P_0(2^m)^E$ members. Since $P_0\le2^E$, we conclude that
+\[
+ |\mathcal F|\le P_0\cdot P_0(2^m)^E\le P_0(2^{m+1})^E .
+\]
+This is dyadic packing with parameters $(E,P_0)$. We recall from
+\eqref{eq:constants} that $P_0\le H^{1212H^{1614}}$, and hence
+$E=\lceil\log_2P_0\rceil\le k^{97\,000}$.
 \end{proof}
 
 \section{Central directions and normal coordinates}\label{sec:coord}
-We shall extract one coordinate at a time from the chart constructed
+It remains to carry out the last step of Figure~\ref{fig:scheme}.
+We shall extract one coordinate at a time from the vector chart constructed
 in Section~\ref{sec:firstchart}. For each quotient it suffices to remove
 a short central segment, and this is important, since the whole cyclic
 subgroup generated by a central element may well extend beyond the chart.
-At each step the packing exponent $D_*$ decreases by one, while the
-packing coefficient $P_*$ is permitted to increase. Throughout this
-section we write $r$ for the number of directions removed.
+The quotient by such a segment is made into a vector chart again by an
+entirely elementary device: we project the coordinate vectors linearly
+along the direction just removed, and rescale. At each step the packing
+exponent decreases by one, while the packing coefficient is permitted to
+increase. Throughout this section we write $r$ for the number of
+directions removed.
+
+We recall the features of a vector chart (Definition~\ref{def:chart})
+that will be used. Each element $x$ carries a coordinate vector
+$v(x)\in\R^{\mathcal J}$, and $d(x)=\norm{v(x)}_\infty$ is symmetric and vanishes
+only at the identity. If a word $x_1,\ldots,x_n$ has cost
+$c=\sum_j d(x_j)\le1$, then it has a value at every split, and
+\begin{equation}\label{eq:wordest}
+ \Big|v(x_1\cdots x_n)_i-\sum_{j=1}^n v(x_j)_i\Big|\le10^{-3}c^2
+ \qquad(i\in\mathcal J).
+\end{equation}
+In particular the length of the value is at most
+$c+10^{-3}c^2\le2c$. Applying \eqref{eq:wordest} to $x,x^{-1}$ when
+$2d(x)\le1$ gives $|v(x^{-1})_i+v(x)_i|\le4\cdot10^{-3}d(x)^2$.
+For an integer $k$, applying the word estimates to $|k|$ copies of
+$x$ or $x^{-1}$ gives
+\[
+ 0.99|k|d(x)\le d(x^k)\le2|k|d(x)\qquad(|k|d(x)\le1).
+\]
+If $(|k|+|l|)d(x)\le1/5$, cancellation in the concatenated word
+gives $x^kx^l=x^{k+l}$. Finally, brackets
+satisfy \eqref{eq:bracket}. Where the product exists we write $\dist(x,y)=d(x^{-1}y)$, and we say
+that a chart has \emph{dyadic packing} $(D_*,P_*)$ if, for every
+$0<a\le1/10$ and every integer $n\ge0$, a subset of $\Ball(a)$ whose
+points are at mutual distance at least $a/2^n$ has at most
+$P_*2^{nD_*}$ elements. By Lemma~\ref{lem:packing} the first chart has
+dyadic packing $(E,P_0)$.
 
 \subsection{Removing a central segment}\label{sec:removal}
-Fix $\rad=10^{-5}$. In a sharp chart we choose a shortest nonidentity
-element $u$, of length $m$ say, and we suppose that $m\le\rad$. If
-$x\in\Ball(\rad)$ then \eqref{eq:bracket} gives $d([u,x])\le m\rad<m$,
-and so by the minimality of $m$ the element $u$ commutes with every
-element of this ball. On $\Ball(\rad)$ we define a relation by
+Fix $\rad=10^{-4}$. Suppose that a vector chart contains a nonidentity
+element in $\Ball(\rad)$, and choose a shortest nonidentity element $u$,
+of length $m=d(u)\le\rad$. For $d(x)\le10\rad=10^{-3}$, \eqref{eq:bracket}
+gives $d([u^{\pm1},x])\le10^{-3}m<m$, so $u^{\pm1}$ commutes with
+$x$. The extra room in the radius is needed for products of
+representatives. For
+$x,y\in\Ball(10\rad)$ put
 \begin{equation}\label{eq:segment}
- x\sim y\quad\Longleftrightarrow\quad x^{-1}y=u^k
- \text{ for some } k\in\Z,\quad |k|m\le0.01 .
+ x\sim y\quad\Longleftrightarrow\quad y=xu^k
+ \text{ for some } k\in\Z,\quad |k|m\le1/100 .
 \end{equation}
 
 \begin{lemma}\label{lem:remove}
-The classes, with length $w/\rad$ where $w$ is the minimum length of
-a representative, form a chart satisfying \eqref{eq:weak}. If $D_*\ge1$, one
-may take new parameters $3\cdot2^{D_*}P_*$ and $D_*-1$.
-If $D_*=0$, already $m>0.01/(2P_*)$ in the original chart.
+The relation \eqref{eq:segment} is an equivalence relation on
+$\Ball(10\rad)$. The exponent is unique and satisfies
+$|k|m\le3(d(x)+d(y))$. On the classes of the smaller ball
+$\Ball(\rad)$, inversion and the rule
+\[
+ \bar x\bar y=\bar z\quad\Longleftrightarrow\quad xy\sim z
+ \qquad(x,y,z\in\Ball(\rad))
+\]
+give a cancellative local group. Every word of cost at most $1/20000$
+in the original chart projects to this quotient at every split.
 \end{lemma}
 \begin{proof}
-We first check that \eqref{eq:segment} is an equivalence relation. If
-$x,y\in\Ball(\rad)$ and $x^{-1}y=u^k$ with $|k|m\le0.01$, then sharpness gives
-$0.99|k|m\le2\rad$, and hence $|k|m\le3\rad$ since $2/0.99<3$; by
-symmetry this covers negative $k$ as well. Adding two such powers
-therefore costs at most $6\rad<0.01$, which gives transitivity, while
-reflexivity and symmetry are immediate. Subtracting two admissible
-exponents and applying sharpness once more shows that the exponent $k$
-is unique. Since $u$ is central in the ball, the inverses of equivalent
-elements are equivalent, and it follows that $w$ is symmetric and
-vanishes only on the identity class.
-
-The product of two classes is defined by multiplying shortest lifts,
-whenever the sum of their lengths is at most $\rad$, and taking the class
-of the result. To see that this prescription is consistent, we compare
-two lists of two or three equivalent lifts, each list having total length
-at most $\rad$. Replacing a lift by an equivalent one multiplies it by a
-central power of cost at most $3\rad$, and commuting these powers to the
-end of the word yields a single power of cost at most $9\rad<0.01$. The
-calculations involved, including multiplying back by the inverse of the
-first product, cost at most $2\rad+9\rad<1$, and so the two products are
-equivalent. In a triple of shortest lifts, replacing a partial product by
-a shortest lift of its class only reduces the cost and makes an
-equivalent change in the resulting pair; both associations therefore give
-the class of the original triple product. The identity, inverses and
-subadditivity descend to the quotient in the same way. Moving the first
-letter out at any split, as in Lemma~\ref{lem:blocks}, gives every
-interval law within the budget, and the same binary comparison shows that
-any word of the old chart of total cost at most $\rad$ projects
-correctly.
-
-We turn to the bracket estimate. Take shortest lifts of two classes with
-$w_1+w_2\le\rad/10$. Their bracket costs at most
-$2(w_1+w_2)\le\rad/5$ as a word, and has length at most $w_1w_2$ in the
-old chart. After rescaling by $1/\rad$ this is \eqref{eq:bracket} for the
-new chart, with a factor of $\rad$ to spare.
-
-Next we verify the power bound. The identity class needs no estimate, so
-let $x$ be a shortest lift with $d(x)=l>0$, and let $\nu$ be a positive
-integer with $\nu l\le\rad/10$. Write $x^\nu=yu^k$, where $y$ is a
-shortest lift of the class of the power. Since $d(y)\le \nu l$, sharpness
-gives $|k|m\le 2\nu l/0.99\le3\nu l$. Let $j$ be an integer nearest to
-$k/\nu$. Then $|j|m\le3l+m/2$, so that $z=xu^{-j}$ remains in the ball
-and is equivalent to $x$. As $m\le l$, the minimality of $l$ within the
-class gives
+Multiplying back gives $u^k=x^{-1}y$. Even for $|k|m\le1/10$,
+the power and word bounds give
 \[
- l\le d(z)\le l+3l+m/2\le4.5l,\qquad \nu\,d(z)\le0.45\rad<0.1 .
+ 0.99|k|m\le d(x^{-1}y)\le2(d(x)+d(y)),
 \]
-The expanded product of $\nu$ copies of $xu^{-j}$ likewise costs at most
-$4.5\nu l$. Commuting the powers of $u$ to the right and applying
-sharpness to $z$, we obtain
-\[
- 0.99\nu l\le d(z^\nu)=d(yu^{k-\nu j})\le d(y)+\nu m/2 .
-\]
-Since $m\le l$ and $0.99-1/2>0.4$, we conclude that
-$d(y)\ge0.49\nu l$, which is more than \eqref{eq:weak} requires after
-rescaling.
+which proves the asserted estimate. Two admissible exponents differ
+by an exponent of cost at most $2/100$ giving the identity, so
+\eqref{eq:weak} proves uniqueness. Reflexivity and symmetry follow by
+taking $k=0$ and by multiplying back. For transitivity, adding two
+exponents costs at most $2/100$. Applying the estimate to the endpoints
+reduces this to at most $6\cdot10^{-3}<1/100$.
 
-For the packing assertion we work in unscaled units
-$0<s\le t\le\rad/10$. If $t<m$ then only the identity class occurs, and
-there is nothing to prove. Otherwise, distinct $s$-separated classes are
-in fact $s'$-separated with $s'=\max(s,m)$, because every lift of a
-nontrivial difference has length at least $m$. We multiply each shortest
-lift $x$ on the right by $u^j$, where $j$ ranges over the multiples of
-$\lceil s'/(0.99m)\rceil$ with $0\le jm\le t$. The stride in length is at
-most $s'/0.99+m\le3s'$, since $1+1/0.99<3$, and so each class contributes
-at least $t/(3s')$ points, all of which lie in $\Ball(2t)$. We claim that
-the points so obtained are $s'$-separated in the old chart. Within a
-single class this follows from cancellation and from sharpness applied to
-the difference of the exponents. Between two classes we project the
-difference word, which costs at most $4t\le\rad$; its old length
-dominates the minimum length of a lift of its class, and this is at
-least $s'$. Dividing the old packing bound $P_*(2t/s')^{D_*}$ by
-$t/(3s')$, and recalling that $s'\ge s$, we obtain the asserted
-parameters when $D_*\ge1$.
+Inversion preserves the relation, since $u^k$ commutes with $x$.
+Likewise $x'=xu^k$ implies $x'y=(xy)u^k$ and $yx'=(yx)u^k$
+for $d(y)\le10\rad$. These identities hold in words of cost at most
+$20\rad+1/100$, by moving the individual letters past $y$. Thus
+multiplication preserves the relation on either side whenever the
+resulting products are in the larger ball.
 
-Finally, suppose that $D_*=0$ and that $m\le0.01/(2P_*)$. The powers
-$u^k$ with $0\le k\le\lfloor0.01/m\rfloor$ lie in $\Ball(0.01)$ and are
-$0.99m$-separated by sharpness. Their number exceeds $P_*$, which
-contradicts the packing bound.
+Products of two or three representatives from the smaller ball have
+length at most $6\rad$. Consequently we can change representatives
+one at a time in the displayed rule, and transitivity gives uniqueness
+of the output class. If both associations of a triple are defined,
+their representatives are each related to the same product $xyz$,
+so they agree in the quotient. The identity and inverse laws descend,
+and $xy\sim z$ gives $x^{-1}z\sim y$, $zy^{-1}\sim x$ and
+$y^{-1}x^{-1}\sim z^{-1}$. This proves cancellation and reversal.
+
+Finally, if the old cost is at most $\rad/2$, every interval product
+has length at most $\rad$. Its class therefore gives the required
+value at every split by the multiplication rule.
 \end{proof}
 
-\subsection{Restoring the power bound}\label{sec:sharpen}
-The rounding in the proof of Lemma~\ref{lem:remove} reduces the power
-constant from $0.99$ to $0.4$, and a second removal at this point would
-lose too much. We therefore first recover sharpness by the convolution
-argument of Section~\ref{sec:mixed}, the only new feature being that
-packing is now used to estimate the squared mass of the cutoff. At every
-stage we take
-\begin{equation}\label{eq:sharpenconstants}
- \cut=10^{-4}<1/120,\qquad \ell_*=10W,\qquad b_*=6\ell_*/\cut,\qquad
- \rho_*=(1000 b_*^2)^{-1}.
-\end{equation}
-That a single choice of these constants serves along the whole chain
-will be justified in Section~\ref{sec:chain}.
+\subsection{Linear projection and rescaling}\label{sec:project}
+The quotient $\Ball(\rad)/{\sim}$ does not yet carry coordinates. To
+supply them we discard, from the coordinate vector of a representative,
+its component along $v(u)$. Since $d(u)=\norm{v(u)}_\infty>0$, there is a
+\emph{pivot} coordinate $i_0\in\mathcal J$ with $|v(u)_{i_0}|>d(u)/2$. We fix one
+and define a linear map $\pi_u\colon\R^{\mathcal J}\to\R^{\mathcal J}$ by
+\[
+ (\pi_u w)_i=w_i-\frac{v(u)_i}{v(u)_{i_0}}\,w_{i_0}.
+\]
+Then $\pi_u(v(u))=0$. Each of the ratios $v(u)_i/v(u)_{i_0}$ has modulus
+at most $2$, and consequently
+$\norm{\pi_u w}_\infty\le3\norm{w}_\infty$ for every bounded $w$.
 
-\begin{lemma}\label{lem:restore}
-If $\log_2(2P_*4^{D_*})\le W$, a restriction containing
-$\Ball(\rho_*/b_*)$ has a sharp length $v/\rho_*$ with
-$d\le v\le b_*d$ there. Its packing parameters can be taken to be
-$P_* b_*^{D_*},D_*$.
+For each class $\bar x\in\Ball(\rad)/{\sim}$ we choose, once and for
+all, a representative $x$ of minimal length; the identity class is
+represented by the identity. Writing $x'$ for the chosen representative
+of $\bar x^{-1}$, we define a coordinate vector indexed by
+$\mathcal J\times\{+,-\}$ by
+\[
+ \tilde v(\bar x)=10^8\big(\pi_u v(x),\,\pi_u v(x')\big),\qquad
+ \tilde d(\bar x)=\norm{\tilde v(\bar x)}_\infty .
+\]
+The second component is included so that $\tilde d$ is exactly
+symmetric: passing from $\bar x$ to $\bar x^{-1}$ merely interchanges
+the two components. Note also that $d(x')=d(x)$, since $x^{-1}$
+represents $\bar x^{-1}$ and inversion preserves lengths.
+
+\begin{lemma}\label{lem:project}
+Let $x$ be the chosen representative of a class $\bar x$. Then
+\begin{equation}\label{eq:rescale}
+ 2.5\cdot10^7\,d(x)\le\tilde d(\bar x)\le3\cdot10^8\,d(x).
+\end{equation}
+Moreover $\Ball(\rad)/{\sim}$, equipped with $(\tilde v,\tilde d)$, is
+again a vector chart: words of cost $c\le1$ have values at every split
+and satisfy \eqref{eq:wordest}, and
+$\tilde d([\bar x,\bar y])\le\tilde d(\bar x)\tilde d(\bar y)$
+when $\tilde d(\bar x)+\tilde d(\bar y)\le1/10$.
 \end{lemma}
 \begin{proof}
-As in Section~\ref{sec:mixed} we set $b=(1-d/\cut)_+$, $f=b^{\ell_*}$,
-$Z=\sum f^2$ and $F=f*f/Z$, where sums involving $f$ are taken over its
-support only. The convolution counts products of two elements of that
-support, so that $F$ is supported in $\Ball(2\cut)$ and satisfies
-$0\le F\le F(1)=1$. A maximal $\cut/4$-separated subset shows that
-$\Ball(\cut)$ is covered by at most $P_*4^{D_*}$ translates of
-$\Ball(\cut/4)$. Writing $N=|\Ball(\cut)|$, we deduce that
+The upper bound in \eqref{eq:rescale} follows from
+$\norm{\pi_u w}_\infty\le3\norm{w}_\infty$ and $d(x')=d(x)$. For the
+lower bound we may suppose that $x\ne1$, so that $m\le d(x)$. Put
+$\lambda=v(x)_{i_0}/v(u)_{i_0}$, and let $k$ be an integer nearest to
+$\lambda$. Since $|\lambda|\le2d(x)/m$ we have
+$|k|m\le2d(x)+m/2\le3d(x)$, and by the definition of $\pi_u$
 \[
- Z\ge\frac{N(3/4)^{2\ell_*}}{P_*4^{D_*}},\qquad
- \frac{N4^{1-\ell_*}}{Z}\le 4P_*4^{D_*}(4/9)^{\ell_*}\le1,
+ v(x)_i-k\,v(u)_i=(\pi_uv(x))_i+(\lambda-k)\,v(u)_i ,
 \]
-the last inequality holding because
-$4P_*4^{D_*}\le2^{W+1}\le 2^{10W}\le(9/4)^{\ell_*}$.
-Splitting the sum according to whether $b\le1/2$ or not then gives
-$\sum b^{2\ell_*-2}\le5Z$.
-
-For $d(g)\le0.01$ we define $v(g)=\norm{\partial_gF}_\infty$, the norm
-being taken on $\Ball(0.1)$. Here the translate of $F$ by $g$ is the
-function on the translated support taking the value $F(x)$ at $gx$ and
-vanishing elsewhere. All the translates appearing in the differences
-below fit strictly inside the window, and consequently a change of
-variables proves that $v$ is symmetric, and subadditive whenever $g$, $h$
-and $gh$ are all in range. Repeating the argument for \eqref{eq:diff}
-gives
-\begin{equation}\label{eq:v}
- v(g)\le b_*d(g),\qquad
- \norm{\partial_h\partial_gF}_\infty\le 2b_*^2d(g)d(h)
- \quad(d(g),d(h)\le0.01).
-\end{equation}
-Indeed, the difference of the first factor costs at most
-$6\ell_*d(g)\sqrt Z/\cut$. The summation variable satisfies
-$d(y)\le0.01+\cut<0.011$, so that $y^{-1}hy=h[h,y]$ has length at most
-$2d(h)$ by \eqref{eq:bracket}; we apply the same bound for differences of
-powers to the second factor with this length, and use the two separate
-injections as before. For $d(x)\le0.1$ the arguments $y^{-1}x$ and
-$y^{-1}h^{-1}x$ cost at most $0.121$, and even with the multiplications
-back and the conjugation the calculation uses less than $0.5$ of the
-budget. Equivalently, one may evaluate all these differences by extending
-the functions by zero beyond their active supports.
-
-We next show that $v\ge d$. If $d(g)\ge6\cut$ and $g$ is in range, then
-evaluation at the identity gives $v(g)=1$. If $0<d(g)<6\cut$, let
-$\nu=\lceil6\cut/d(g)\rceil$. Then $\nu d(g)<12\cut=0.0012<0.1$, and
-\eqref{eq:weak} gives $d(g^\nu)\ge2.4\cut$, so that $F(g^\nu)=0$.
-Summing the successive differences of $F$ along the powers
-$1,g,\ldots,g^\nu$, we find that
-$v(g)\ge1/\nu>d(g)/(12\cut)>d(g)$. Thus $v\ge d$ in both cases.
-
-Now restrict to the set where $d\le0.01$ and $v\le\rho_*$. Every word of
-new total cost at most one has old total cost at most $\rho_*$, and hence
-by subadditivity all its intervals remain in the restriction. For the
-bracket we subtract opposite mixed differences, as in
-Section~\ref{sec:firstchart}. For each positive integer $\nu$ with $\nu v(x)\le0.1\rho_*$ we sum the first $\nu$ translates of
-$\partial_x F$, starting at $i=0$ and comparing the $i$th translate with the original by means
-of \eqref{eq:v}; the $i$th error is at most $2b_*^2i\,d(x)^2$. In the
-respective required ranges this yields
+which has modulus at most $\norm{\pi_uv(x)}_\infty+m/2$. On the other
+hand, the word consisting of $x$ followed by $|k|$ letters spelling $u^{-k}$
+costs at most $4d(x)$, and so \eqref{eq:wordest}, together with the
+comparison of $v(u^{-1})$ with $-v(u)$, gives
 \[
- v([x,y])\le4 b_*^2 d(x)d(y),\qquad
- v(x^\nu)\ge \nu v(x)-2b_*^2(\nu d(x))^2 .
+ \big|v(xu^{-k})_i-v(x)_i+k\,v(u)_i\big|
+ \le16\cdot10^{-3}d(x)^2+4\cdot10^{-3}|k|m^2\le0.03\,d(x)^2 .
 \]
-Using $d\le v$ and dividing by $\rho_*$, we obtain the bracket
-coefficient $4b_*^2\rho_*=0.004$ and a power factor of at least
-$1-2b_*^2(0.1\rho_*)=0.9998$, so that the new length is sharp.
+Hence
+$d(xu^{-k})\le\norm{\pi_uv(x)}_\infty+d(x)/2+0.03\,\rad\,d(x)$. If we
+had $\norm{\pi_uv(x)}_\infty<d(x)/4$, then $xu^{-k}$ would be an element
+of $\Ball(\rad)$ equivalent to $x$ and strictly shorter than $x$,
+contrary to the choice of $x$. This proves \eqref{eq:rescale}; in
+particular $\tilde d$ vanishes only at the identity class.
 
-It remains to prove the packing assertion. The old ball of radius
-$\rho_*/b_*$ is contained in the restriction by the upper bound in
-\eqref{eq:v}. A new $t$-ball lies in the old $\rho_*t$-ball, and new
-$s$-separation implies old $\rho_*s/b_*$-separation, by the upper bound
-for $v$ applied to each difference. The ratio of the two old scales is
-$b_*t/s$, and the claim follows.
+If the sum of two new lengths is at most $5$, the chosen
+representatives have total cost at most $5/(2.5\cdot10^7)<\rad/2$.
+Their product therefore projects, giving the binary domain required
+in Definition~\ref{def:chart}.
+
+Now consider a word $\bar x_1,\ldots,\bar x_n$ of new cost $c\le1$, with
+chosen representatives $x_1,\ldots,x_n$. By \eqref{eq:rescale} the
+lifted word has old cost
+\[
+ c_0=\sum_j d(x_j)\le\frac{c}{2.5\cdot10^7}<\frac1{20000},
+\]
+and so by Lemma~\ref{lem:remove} it projects at every split. Thus the
+word of classes has a value at every split, namely the class of
+$y=x_1\cdots x_n$. Let $z$ be the chosen representative of this class.
+Since $\pi_u$ is linear with norm at most $3$, the estimate
+\eqref{eq:wordest} in the old chart gives
+\[
+ \Big|(\pi_uv(y))_i-\sum_j(\pi_uv(x_j))_i\Big|\le3\cdot10^{-3}c_0^2 .
+\]
+It remains to compare $y$ with $z$. We have $y=zu^k$ with
+$|k|m\le3(d(z)+d(y))\le6d(y)$ by Lemma~\ref{lem:remove} and
+minimality. As in the rounding argument, the word starting at $z$
+costs at most $7d(y)$, and hence
+\[
+ |v(y)_i-v(z)_i-kv(u)_i|
+ \le10^{-3}\big(49d(y)^2+4|k|m^2\big)\le d(y)^2 .
+\]
+Here $m\le d(y)$ if $k\ne0$, since $y=1$ would force $z=1$ and
+$k=0$. The projection annihilates $v(u)$, so
+$\norm{\pi_uv(y)-\pi_uv(z)}_\infty\le 10d(y)^2\le40c_0^2$.
+Thus the first component of
+$\tilde v(\bar z)-\sum_j\tilde v(\bar x_j)$ is bounded in each
+coordinate by
+\[
+ 10^8\cdot41\,c_0^2\le\frac{10^8\cdot41}{(2.5\cdot10^7)^2}c^2
+ \le10^{-3}c^2 .
+\]
+For the second component we apply the same argument to the reversed word
+$x_n',\ldots,x_1'$ of chosen representatives of the inverse classes. It
+has the same old cost $c_0$, its value represents $\bar z^{-1}$, and the
+sum of the projected coordinate vectors does not depend on the order of
+the letters. This establishes \eqref{eq:wordest} for the new chart.
+
+For the bracket, let $x$ and $y$ be the chosen representatives of two
+classes with $\tilde d(\bar x)+\tilde d(\bar y)\le1/10$. The old bracket
+word then costs less than $1/20000$ and projects, so that $[x,y]$
+represents $[\bar x,\bar y]$. Its chosen representative is no longer
+than $[x,y]$, and therefore \eqref{eq:bracket} and \eqref{eq:rescale}
+give
+\[
+ \tilde d([\bar x,\bar y])\le3\cdot10^8\,d(x)d(y)
+ \le\frac{3\cdot10^8}{(2.5\cdot10^7)^2}\,\tilde d(\bar x)\tilde d(\bar y)
+ \le\tilde d(\bar x)\tilde d(\bar y).
+\]
+The new word estimate gives the length bound $c+10^{-3}c^2\le2c$.
+The group laws follow from Lemma~\ref{lem:remove}.
 \end{proof}
 
-\subsection{Uniform estimates along the chain}\label{sec:chain}
-We now verify that the constants \eqref{eq:sharpenconstants} may be used
-at every stage. Initially $\log_2 P_*=2E$ and $D_*=E$. We have
-$b_*=6\cdot10^9(E+1)^3$, and therefore
+We record two consequences for later use. The projection from
+$\Ball(\rad)$ to the new chart respects words of old cost at most
+$1/20000$ at every split, and it multiplies lengths by at most
+$3\cdot10^8$: the chosen representative of the class of $x$ is no longer
+than $x$, and \eqref{eq:rescale} applies. In the other direction, every
+element of the new chart has a representative whose old length is
+at most its new length.
+
+\subsection{Packing drop and the chart tower}\label{sec:chain}
+We next examine the effect of a removal on the packing parameters.
+
+\begin{lemma}\label{lem:drop}
+Suppose that the original chart has dyadic packing $(D_*,P_*)$,
+with $P_*\ge1$. If
+$D_*\ge1$, then the quotient chart of Lemma~\ref{lem:project} has dyadic
+packing $(D_*-1,\,2^{8D_*}P_*)$. If $D_*=0$, then necessarily
+$m>1/(100(P_*+1))$.
+\end{lemma}
+\begin{proof}
+Let $0<a\le1/10$ and $n\ge0$, and consider a family of classes in the
+new ball of radius $a$ at mutual new distance at least $a/2^n$. Put
+$t=a/(2.5\cdot10^7)$. By \eqref{eq:rescale} the chosen representatives
+lie in $\Ball(t)$. For $D_*\ge1$ the claim is immediate if $m>t$,
+since this ball then contains only the identity. Otherwise let $k\le n$ be the largest integer
+with $m\le t/2^k$, so that either $k=n$ or $t/2^k\le2m$. Let
+$M=\lceil 2t/(2^km)\rceil$. Then
 \[
- \log_2 b_*<33+3E\le40(E+1).
+ \frac{2t}{2^k}\le Mm\le\frac{3t}{2^k}.
 \]
-By Lemmas~\ref{lem:remove} and~\ref{lem:restore}, a removal followed by a
-sharpening adds at most $E+2+40E(E+1)$ to $\log_2 P_*$; we count the
-contribution of the removal even at the intermediate stage before
-sharpening. Thus at every intermediate stage through $E$ rounds we have
-\begin{equation}\label{eq:packbudget}
- \log_2(2P_*4^{D_*})
- \le 1+4E+E\big(E+2+40E(E+1)\big)\le W ,
+Over each chosen representative $x$ we stack the $2^k$ points
+$xu^{jM}$, $0\le j<2^k$. The powers involved cost at most $3t$, so
+each point has length at most $2(t+3t)\le16t\le1/10$.
+
+We claim that the points so obtained are at mutual distance at least
+$16t/2^{k+8}=t/(16\cdot2^k)$ in the old chart. Two points over the same
+representative differ by a power $u^{bM}$ with $b\ne0$, of length at
+least $0.99Mm$ by \eqref{eq:weak}, and this suffices. For two points
+over different representatives $x,y$, the difference $w$ is the value of
+a word of cost at most $8t<1/20000$, and hence represents the class
+$\bar x^{-1}\bar y$. This class is not the identity, so $d(w)\ge m$,
+which is enough when $k<n$ because then $m\ge t/2^{k+1}$. When $k=n$ we
+use instead that the new length of $\bar x^{-1}\bar y$ is at least
+$a/2^n$, so that by \eqref{eq:rescale} every representative of it,
+and in particular $w$, has old length at least
+$a/(3\cdot10^8\cdot2^n)=t/(12\cdot2^n)$.
+
+The old packing bound now shows that the number of classes, multiplied
+by $2^k$, is at most $P_*2^{(k+8)D_*}$. When $D_*\ge1$ the number of
+classes is therefore at most
+$2^{8D_*}P_*\,2^{k(D_*-1)}\le2^{8D_*}P_*\,2^{n(D_*-1)}$, as asserted.
+
+Finally, suppose $D_*=0$. If $P_*m\le1/100$, the $P_*+1$
+powers $u^j$, $0\le j\le P_*$, lie in $\Ball(1/50)$ by the
+upper power bound. Their mutual distances are at least $0.99m$,
+which exceeds $(1/50)/2^n$ for large $n$. This contradicts packing
+with exponent zero. Thus $m>1/(100P_*)>1/(100(P_*+1))$.
+\end{proof}
+
+The recursion defining $\operatorname{limit}$ in Section~\ref{sec:params}
+is designed to follow Lemma~\ref{lem:drop}: since
+$\operatorname{limit}(D+1,P)\le\operatorname{limit}(D,2^{8(D+1)}P)$, a
+threshold which is at most $\operatorname{limit}(D_*,P_*)$ in one chart
+is at most the corresponding quantity in the next. We start from the
+first chart, with $(D_*,P_*)=(E,P_0)$, and let $\delta$ be the cutoff of
+Section~\ref{sec:params}. Recall that $P_0\le2^E$ gives
+$\operatorname{limit}(E,P_0)\ge2^{-(E+8E^2+14)}$ and
+$\delta\ge2^{-64(E+1)^2}$, and that the four terms in the definition of
+$\delta$ yield, for every $r\le E$,
+\begin{equation}\label{eq:budget}
+ 10^{10r}\,r\delta\le10^{-7},\qquad rC_0\delta\le1,\qquad
+ 4^{r+1}\delta\le\frac1{10},
 \end{equation}
-the polynomial in the middle being at most $50(E+1)^3<W$. This induction
-supplies the hypothesis of Lemma~\ref{lem:restore} before every use.
-Moreover, \eqref{eq:packbudget} gives $\log_2(200P_*)<8+W<2W$, while
-\[
- \log_2\frac{b_*}{\rad\rho_*}=\log_2(10^8 b_*^3)<27+120(E+1)<2W .
-\]
-Consequently $L>200P_*$ and $L\ge b_*/(\rad\rho_*)$ throughout.
+together with $\delta\le\operatorname{limit}(E,P_0)\le\rad$ and
+$10^{10r}\delta\le10^{-7}$.
 
-The map from one sharp chart to the next respects words of total length
-at most $1/L$, and increases lengths by a factor of at most $L$. Indeed,
-for such a word the projected values satisfy
-$w/\rad\le 1/(L\rad)\le\rho_*/b_*$, and so lie in the restriction of
-Lemma~\ref{lem:restore}. The sum of the new costs is bounded by
-$b_*/(\rad\rho_*)$ times the sum of the old costs, and so the projection
-is valid at every split of the word. Conversely, any point of the next
-chart has a shortest lift of length $w\le\rad v\le v/\rho_*$, which is at
-most its new length. We note also that sharpening only restricts the
-quotient and changes the length function; in particular it identifies no
-further points.
+We now remove a shortest nonidentity direction, as in
+Sections~\ref{sec:removal} and~\ref{sec:project}, for as long as its
+length is at most $\delta$; this is permitted since $\delta\le\rad$. By
+Lemma~\ref{lem:drop} the packing exponent decreases by one at each
+removal, and $\delta$ never exceeds the value of $\operatorname{limit}$
+at the current parameters. When the exponent has reached zero this
+value is at most $1/(100(P_*+1))$, and the lemma excludes a further
+removal. The tower therefore terminates after $r\le E$ removals, in a
+chart with no nonidentity element of length at most $\delta$.
 
-We remove a shortest direction whenever its length is at most $\lambda$,
-which is permitted since $\lambda<1/L<\rad$. When the packing exponent
-has reached zero, Lemma~\ref{lem:remove} excludes a further removal,
-because $\lambda<1/(200P_*)$. The number $r$ of removals therefore
-satisfies $r\le E$. We number the charts $1,\ldots,r+1$, and write $u_i$
-for the element removed from chart $i$ and $m_i$ for its length there.
-Choosing successive shortest lifts of each $u_i$ back to chart one, we
-obtain an element $g_i$, and we fix this chain of lifts once and for all.
-In each chart $h\le i$ the chosen lift costs at most $m_i$; it projects
-to the next chosen lift when $h<i$, and it becomes trivial on passing
-from chart $i$ to chart $i+1$. For $u_i^{-1}$ we use the inverses of
-these same lifts at every stage, and in particular $g_i^{-1}$ in chart
-one. Since symmetry preserves lengths and projection commutes with
-inversion, no new choice of representative is needed for a negative
-power. Put
+We number the charts $1,\ldots,r+1$, and write $u_i$ for the element
+removed from chart $i$ and $m_i\le\delta$ for its length there. Each
+projection from chart $i$ to chart $i+1$ respects words of cost at most
+$1/20000$ and increases lengths by a factor of at most
+$3\cdot10^8<10^{10}$, so that $i$ successive projections increase them
+by at most $(3\cdot10^8)^i\le10^{10i}$. Choosing successive
+representatives of minimal length for each $u_i$ back to chart one, we
+obtain an element $g_i$, and we fix this chain of lifts once and for
+all. In each chart $h\le i$ the chosen lift costs at most $m_i$; it
+projects to the next chosen lift when $h<i$, and it becomes trivial on
+passing from chart $i$ to chart $i+1$. For $u_i^{-1}$ we use the inverses
+of these same lifts at every stage, and in particular $g_i^{-1}$ in
+chart one. Since inversion preserves lengths and commutes with
+projection, no new choice is needed for a negative power. Put
 \begin{equation}\label{eq:sides}
- N_i=\lfloor\lambda/m_i\rfloor\ge1,\qquad
- \lambda/2\le m_iN_i\le\lambda ,
+ N_i=\delta/m_i\ge1,\qquad m_iN_i=\delta ,
 \end{equation}
-the lower bound following from $\lfloor x\rfloor\ge x/2$ for $x\ge1$.
-The final order of the letters will be $g_r,\ldots,g_1$, so that the most
-central letter comes last.
+so that the sides are real numbers, and a letter $g_i^{\pm1}$ may occur
+at most $\lfloor N_i\rfloor$ times in a word of the corresponding box.
+The final order of the letters will be $g_r,\ldots,g_1$, so that the
+most central letter comes last.
 
 \subsection{Backwards expansion}\label{sec:expansion}
 When a word is lifted from one chart to the previous one, the
@@ -1591,61 +1894,71 @@ discrepancy between the prescribed point and the value of the lifted
 word is a power of the direction just removed. The following lemma
 controls the sum of the costs of these corrections.
 \begin{lemma}\label{lem:expansion}
-Let $x$ have length $h\le1/U$ in the first chart. Then $x$ projects
-through the chain. If its image in chart $a+1$ is the identity, $0\le a\le r$,
-then
+Let $x$ have length $h$ in the first chart, where
+$10^{10r}h\le10^{-6}$. Then $x$ projects through the tower. If its image
+in chart $a+1$ is the identity, $0\le a\le r$, then
 \[
  x=g_a^{n_a}\cdots g_1^{n_1},\qquad
- \sum_{i=1}^a |n_i|m_i\le Uh .
+ \sum_{i=1}^a |n_i|m_i\le10^{10a}h .
 \]
 \end{lemma}
 \begin{proof}
-We shall use the inequalities $3^{E+1}L^{E+1}<U$ and $2/L<\rad$. Write
-$x_i$ for the image of $x$ in chart $i$. By the projection estimate of
-Section~\ref{sec:chain}, and since $L^E/U<1/L$, the element $x_i$ is
-defined and has length at most $L^{i-1}h$.
+Write $x_i$ for the image of $x$ in chart $i$. By
+Section~\ref{sec:chain} it is defined and has length at most
+$(3\cdot10^8)^{i-1}h\le10^{-6}<\rad$.
 
-We construct the expansion by descending induction on $i$, starting with
-the empty word in chart $a+1$. Suppose that $x_{i+1}$ has been expanded
-as a word of weight $\omega_{i+1}$ in the chosen lifts, and that
+We construct the expansion by descending induction, starting with the
+empty word in chart $a+1$. Put $b_i=10^{10(a+1-i)}d(x_i)$ for
+$1\le i\le a+1$. The projection bound gives
 \begin{equation}\label{eq:recurrence}
- \omega_{a+1}=0,\qquad \omega_i\le3\omega_{i+1}+2L^{i-1}h,\qquad
- \omega_i\le 2\sum_{k=i}^a 3^{k-i}L^{k-1}h\le3^{E+1}L^E h
+ b_{i+1}\le\frac{3\cdot10^8}{10^{10}}b_i\le b_i/30,\qquad
+ b_1=10^{10a}h\le10^{-6}.
 \end{equation}
-hold for the weights constructed so far. In particular
-$\omega_{i+1}\le3^{E+1}L^Eh<1/L$, since $h\le1/U$. We lift each letter of the
-word to its chosen lift in chart $i$, using the inverse of the fixed lift
-for each negative occurrence. Every power thus remains a power of a
-single letter, and the resulting word has cost at most $\omega_{i+1}$; let $y$
-denote its value. The lifted word and $x_i$ together cost at most
-$2/L\le\rad$, which suffices for projection to the unsharpened segment
-quotient. There the word projects to the prescribed expression for
-$x_{i+1}$, and equality of points in the sharp restriction implies
-equality in that quotient, so that $y^{-1}x_i$ has trivial image. Hence
-$y^{-1}x_i=u_i^{n_i}$ for some exponent $n_i$ as in \eqref{eq:segment}.
-This power costs at most $0.01$, so that multiplication back is
-legitimate, and sharpness then gives
-$|n_i|m_i\le2(\omega_{i+1}+L^{i-1}h)$. Appending the power on the right
-produces an expansion of $x_i$ whose weight $\omega_i$ satisfies the second
-relation in \eqref{eq:recurrence}, and the third follows by iteration.
-This closes the induction, and the lemma follows from the case $i=1$,
-since $3^{E+1}L^E\le U$.
+Suppose $x_{i+1}$ has an ordered expansion of weight
+$\omega_{i+1}=\sum_{k=i+1}^a|n_k|m_k\le b_{i+1}$. Replace each
+letter by its chosen lift in chart $i$, using the inverse of that
+lift for a negative occurrence. The lifted word costs at most
+$\omega_{i+1}$, so its value $y$ has length at most $2\omega_{i+1}$
+and projects to $x_{i+1}$. By Lemma~\ref{lem:remove},
+$x_i=yu_i^{n_i}$ for an integer $n_i$ satisfying
+\[
+ |n_i|m_i\le3(d(y)+d(x_i))\le6\omega_{i+1}+3d(x_i).
+\]
+Appending this power on the right gives weight
+$\omega_i\le7\omega_{i+1}+3d(x_i)\le b_i$ by
+\eqref{eq:recurrence} and $d(x_i)\le10^{-10}b_i$. In particular
+the whole word is within budget, so its value is $x_i$ at every
+split. This closes the induction, including the empty expansion
+when $a=0$.
 \end{proof}
 
-\subsection{The word box and ordered products}\label{sec:proper}
-Let $Q=P(g_r,\ldots,g_1;N_r,\ldots,N_1)$, formed in the first chart.
-Every word of the box costs at most $E\lambda\le1/U$, and its terminal
-image is the identity, since every letter eventually dies. The cost
-bound persists at every split and in every chart, because at each stage
-the surviving letters still cost at most their original removal lengths.
-By Lemma~\ref{lem:expansion}, every value of such a word has an ordered
+\subsection{The word box, properness and ball containment}\label{sec:proper}
+In the first chart we form the box
+\[
+ Q=P(g_r,\ldots,g_1;N_r,\ldots,N_1),\qquad
+ V_N=\prod_i(2\lfloor N_i\rfloor+1).
+\]
+If $r=0$ the only word is empty, so $Q=\{1\}$ and $V_N=1$. By \eqref{eq:sides} every word of
+the box costs at most $r\delta$, so it is defined at every split.
+In each chart the surviving letters still cost at most their removal
+lengths. Since $r\delta\le10^{-7}<1/20000$, the word projects
+at every stage, and its terminal
+image is the identity. Its value $x$ satisfies
+\[
+ d(x)\le2r\delta,\qquad 10^{10r}d(x)\le2\cdot10^{-7}<10^{-6}
+\]
+by \eqref{eq:budget}. Lemma~\ref{lem:expansion} gives an ordered
 expression $g_r^{n_r}\cdots g_1^{n_1}$ with
 \[
- |n_i|\le UE\lambda/m_i\le2UE N_i .
+ |n_i|\le 2r\cdot10^{10r}N_i
+ \le4r\cdot10^{10r}\lfloor N_i\rfloor\le J\lfloor N_i\rfloor ,
 \]
-Counting the integer choices, with repetitions allowed, in the enlarged
-box of radii $2UEN_i$, we obtain the upper volume bound
-$|Q|\le(1+4UE)^E\prod_i(2N_i+1)$.
+since $N_i\ge1$ and $J=4E\cdot10^{10E}+1$.
+Counting the integer vectors in the enlarged box,
+with repetitions allowed, we obtain the upper volume bound
+\[
+ |Q|\le\prod_i\big(2J\lfloor N_i\rfloor+1\big)\le J^rV_N\le C_0V_N .
+\]
 
 For the lower bound we show that the ordered words are distinct. Suppose
 that two ordered words with $|n_i|,|n'_i|\le N_i$ agree. We descend from
@@ -1653,79 +1966,85 @@ $a=r$ to $a=1$, maintaining in chart one the equality
 \[
  g_a^{n_a}\cdots g_1^{n_1}=g_a^{n'_a}\cdots g_1^{n'_1}.
 \]
-Project this to chart $a$, immediately before the removal of $u_a$. At
-each intermediate stage the projected words cost at most
-$a\lambda\le1/L$, by the properties of the chosen lifts. All the letters
-of lower index have died, and so $u_a^{n_a}=u_a^{n'_a}$. Multiplying by
-$u_a^{-n'_a}$ and cancelling costs at most $2N_am_a\le2\lambda<0.1$, so
-that with $b=n_a-n'_a$ sharpness gives $0=d(u_a^b)\ge0.99|b|m_a$, whence
-$b=0$. Returning to chart one, we multiply both words on the left by
-$g_a^{-n_a}$; each calculation costs at most $(a+1)\lambda\le1/U$ and
-yields the equality for $a-1$. All the exponents therefore agree. This
-proves that $Q$ is proper on the whole ordered box, and that
-$|Q|\ge\prod_i(2N_i+1)$.
+Project this to chart $a$, immediately before the removal of $u_a$; at
+each intermediate stage the projected words cost at most $a\delta$. All
+the letters of lower index have died, and so $u_a^{n_a}=u_a^{n'_a}$.
+Multiplying by $u_a^{-n'_a}$ and cancelling costs at most
+$2N_am_a=2\delta<0.1$, so that with $b=n_a-n'_a$ the estimate
+\eqref{eq:weak} gives $0=d(u_a^b)\ge0.99|b|m_a$, whence $b=0$. Returning
+to chart one, we multiply both words on the left by $g_a^{-n_a}$; each
+calculation costs at most $(a+1)\delta$ and yields the equality for
+$a-1$. All the exponents therefore agree. This proves that $Q$ is proper
+on the whole ordered box, and that $|Q|\ge V_N$.
 
-Finally, let $x$ have length $h\le\tau$ in the first chart. Its terminal
-image has length at most $L^E h\le U\tau=\lambda/10<\lambda$, and is therefore
-trivial by the stopping rule. The expansion of
-Lemma~\ref{lem:expansion} costs at most $\lambda/10$, which by
-\eqref{eq:sides} is within the range $|n_i|\le N_i$ in each coordinate.
-Thus
+Finally, put $a_{\rm box}=\delta/10^{10E}$ and let $x$ have length at
+most $a_{\rm box}$ in the first chart. Its terminal image has length at
+most $(3\cdot10^8)^ra_{\rm box}\le\delta$, and is therefore trivial by the
+stopping rule. The expansion of Lemma~\ref{lem:expansion} has weight at
+most $10^{10r}a_{\rm box}\le\delta$, so that $|n_i|m_i\le\delta$, that
+is, $|n_i|\le N_i$ in each coordinate. Thus
 \begin{equation}\label{eq:ballin}
- \Ball(\tau)\subseteq Q .
+ \Ball(a_{\rm box})\subseteq Q .
 \end{equation}
 
 \subsection{Signed triangularity}\label{sec:signs}
 Let $i<j$ in the order of removal. By \eqref{eq:bracket}, the bracket of
 $g_i^{\pm1}$ and $g_j^{\pm1}$, with any signs and in either order, has
-length at most $m_i m_j$. As a word it costs at most $4\lambda$, and it
+length at most $m_im_j$. As a word it costs at most $4\delta$, and it
 projects to the identity already in chart $i$, since $u_i$ commutes with
-the lift of $u_j$ there. We may therefore apply
+the lift of $u_j$ there. Since $10^{10r}m_im_j\le10^{10r}\delta
+\le10^{-7}$, we may apply
 Lemma~\ref{lem:expansion} to the first $i-1$ removals alone, that is,
 with $a=i-1$. Only letters $g_k$ with $k<i$ occur in the resulting
 expansion, and for every such $k$ we have
 \begin{equation}\label{eq:tri}
- |n_k|\le U m_i m_j/m_k
- \le 2U\lambda\,\frac{N_k}{N_i N_j}
- \le C_0\,\frac{N_k}{N_i N_j},
+ |n_k|\le10^{10E}\,\frac{m_im_j}{m_k}
+ =10^{10E}\delta\,\frac{N_k}{N_iN_j}
+ \le C_0\,\frac{N_k}{N_iN_j},
 \end{equation}
-where we have used $m_i\le\lambda/N_i$, $m_j\le\lambda/N_j$ and
-$1/m_k\le2N_k/\lambda$ from \eqref{eq:sides}, together with
-$2U\lambda<1<C_0$. In the final order these letters follow both inputs,
-as triangularity requires, and whenever the permitted bound is below one
-integrality forces the exponent to vanish. Moreover, since
-$E+1\le2^{E+1}$ we have $(E+1)C_0\lambda\le1/(100U^2)$, and so every
-auxiliary word in \eqref{eq:upper} at the constant $C_0$ has cost at most
-$C_0 E\lambda\le1/U$. This verifies the full domain condition as well as
+by \eqref{eq:sides} and $10^{10E}\delta\le1\le C_0$. In the final order
+the letters in \eqref{eq:tri} follow both inputs, as triangularity requires, and
+whenever the permitted bound is below one integrality forces the
+exponent to vanish. Moreover, every auxiliary word in \eqref{eq:upper}
+at the constant $C_0$ costs at most
+\[
+ \sum_{k<i}\frac{C_0N_k}{N_iN_j}m_k\le rC_0\delta\le1,
+\]
+since $N_i,N_j\ge1$ and \eqref{eq:budget} holds. This verifies the full domain condition as well as
 membership.
 
 \subsection{Step and the Hall--Witt identity}\label{sec:step}
 As we remarked after the definition of normal form, in a global group
 the triangular relations would yield a central series at once. In the
-present setting even the existence of a nested commutator
-requires proof, since its expanded word might extend beyond the box. We
-shall prove that every bracket tree of degree $r+1$ on the generators is
+present setting even the existence of a nested commutator requires
+proof, since its expanded word might extend beyond the box. We shall
+prove that every bracket tree of degree $r+1$ on the generators is
 defined and trivial, where inversion is permitted at any vertex.
 
-We begin by bounding the lengths of the words involved. A tree of degree
-$j$ expands into at most $3\cdot2^{j-1}-2$ letters. Indeed, the bound is
-one when $j=1$, and a bracket doubles the sum of the lengths of its two
-inputs; among the splits $a+b=j$ the sum $2^{a-1}+2^{b-1}$ is largest
-when $a=1$ or $b=1$, and the bound follows by induction. In the
-Hall--Witt identity below, the three trees of degree $r+1$ use at most
-$9\cdot2^r$ letters together, and each of the three conjugators has
-degree at most $r-1$, which adds at most $18\cdot2^{r-2}$ letters in all.
-Even four copies of this word fit within $30\cdot2^{r+1}$ letters, and
+A tree of degree $j$ expands into at most $4^j$ letters. This holds
+for a leaf, and at a bracket of degrees $a,b\ge1$ it follows from
+$2(4^a+4^b)\le4^{a+b}$. Thus the word of any tree under consideration
+has cost at most
 \begin{equation}\label{eq:hallbudget}
- 30\cdot2^{r+1}\lambda\le\frac{0.3}{U^2C_0}<1/U .
+ 4^{r+1}\delta\le1/10 .
 \end{equation}
-By the properties of the chosen lifts, this bound holds afresh at every
-stage of the chain. It covers all the interval products and projections
-that we shall need, including the multiplications back used to cancel
-conjugators or to pass between $[a,b]=1$ and $ab=ba$.
+By \eqref{eq:hallbudget} it can be evaluated from the leaves upwards. Indeed, at
+each bracket the two input words together cost at most $1/20$, so
+their values have combined length at most $1/10$, and reversal and
+\eqref{eq:bracket} apply. Inversion at an internal vertex can equally
+be effected by interchanging the two inputs.
+
+In fact every subtree value has length at most $\delta\le10^{-6}$,
+by induction using \eqref{eq:bracket}. Hence each bracket of such
+values costs at most $4\delta<1/20000$ and projects to the bracket of
+their images. This argument applies afresh in every chart, since the
+surviving letters still have length at most $\delta$. It also lets us
+apply Hall--Witt directly to three subtree values. In these three
+letters the identity has length $36$, so all its cancellations take
+place within the word budget.
 
 We argue by induction on the number of removals, the statement being
-applied both to the chain and to each of its tails. When there are no
+applied both to the tower and to each of its tails. When there are no
 removals there are no letters, and nothing to prove. Suppose then that
 $r>0$, and induct further on the smaller of the two root degrees.
 
@@ -1734,13 +2053,13 @@ a letter and the other has degree $r$. The image of the latter after the
 first removal is trivial: either one of its leaves dies, and this
 propagates through the tree, or else the induction hypothesis for $r-1$
 directions applies, since the surviving letters in chart two are exactly
-the chosen lifts for the corresponding tail of the chain, with the same
-$\lambda$. This includes the case $r=1$, in which both letters die. The
-image was already trivial before sharpening, and so by
-\eqref{eq:segment} the input of degree $r$ equals $u_1^k$ with
-$|k|m_1\le0.01$. The remaining letter lies in $\Ball(\rad)$ and so
-commutes with $u_1^{\pm1}$; moving these factors past it one at a time
-costs at most $0.01+\lambda$ per word, and the tree is trivial.
+the chosen lifts for the corresponding tail of the tower, with the same
+$\delta$. This includes the case $r=1$, in which both letters die. By
+\eqref{eq:segment} and Lemma~\ref{lem:remove}, the input of degree $r$
+therefore equals $u_1^k$ with $|k|m_1\le3\rad$. The remaining letter
+lies in $\Ball(\rad)$ and so commutes with $u_1^{\pm1}$; moving these
+factors past it one at a time costs at most $3\rad+\delta$ per word, and
+the tree is trivial.
 
 Otherwise we write the smaller input, up to inversion, as $[x,y^{-1}]$,
 and the other as $z$. This is legitimate, since inversion is allowed at
@@ -1771,38 +2090,73 @@ It remains to pass from the charts back to the original local group and
 to collect the bounds.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Every word evaluated within the length budget of the first chart has the
-same value in $\win/I$ at every split. By Sections~\ref{sec:proper},
+Recall that the first chart is a quotient of the window
+$\win=D\subseteq A^4$, with projection $\pi$, and that every word
+evaluated within the length budget of the chart has the same value in
+this quotient at every split. By Sections~\ref{sec:proper},
 \ref{sec:signs} and~\ref{sec:step}, the set $Q$ is therefore a
-nilprogression in this quotient, of rank and step at most $E$ and in
-$C_0$-normal form; when $r=0$ we take $Q=\{1\}$. The full preimage $P$
-of $Q$ stays in $D\subseteq A^4$ by saturation. For a global input the
-same classes embed in the quotient of the full normalizer of $I$; all the
-prescribed words already exist locally, and so their values and full
-fibres are unchanged.
+nilprogression in the quotient, of rank and step at most $r\le E$ and in
+$C_0$-normal form; when $r=0$ we take $Q=\{1\}$. Let $P$ be the full
+preimage of $Q$ under $\pi$. It is a union of whole fibres, it
+contains the identity, and it lies in $\win\subseteq A^4$.
 
-By Lemma~\ref{lem:packing}, $j$ successive covers of the $1/2000$-ball
-give at most $P_0^j$ translates of the $\tau$-ball. Since the former
-contains at least $n/(C'|I|)$ points, \eqref{eq:ballin} gives
-$|P|\ge n/(C'P_0^j)$. One more halving yields \eqref{eq:inner}, on taking
-$Y$ to be the full preimage of $\Ball(\tau/2)$: the product of two lifts
-then lies in $D^2$, and its class lies in $\Ball(\tau)$.
+For the size of $P$ we cover balls by balls of half the radius, keeping
+track of entire fibres. Let $0<a\le1/10$, and write $B(a)$ for the full
+preimage of $\Ball(a)$, so $B(a)=D(a/10)$. Choose one lift in
+$B(a)$ of each member of a
+maximal $(a/2)$-separated family in $\Ball(a)$. By
+Lemma~\ref{lem:packing} it has at most $P_0$ elements. Every
+$x\in B(a)$ has a point $c$ of this subset with
+$\dist(\pi(c),\pi(x))<a/2$, and then $c^{-1}x$ is defined, lies in
+the window, and belongs to $B(a/2)$. The map $x\mapsto(c,c^{-1}x)$ is
+injective by cancellation, and so
+\[
+ |B(a)|\le P_0\,|B(a/2)| .
+\]
+By the density estimate of Section~\ref{sec:firstchart} we have
+$|A|\le C_1|B(1/1000)|$. Let $j=128(E+1)^2$. Since
+$\delta\ge2^{-64(E+1)^2}$ and $10^{10E}\le2^{34E}$, we have
+$a_{\rm box}\ge2^{-j}$, and $j$ successive halvings
+together with \eqref{eq:ballin} give
+\[
+ |A|\le C_1P_0^{\,j}\,\big|B\big(2^{-j}/1000\big)\big|
+ \le C_1P_0^{\,j}\,|P|=F_K\,|P| .
+\]
+For \eqref{eq:inner} put $b=2^{-j}/1000$ and take $Y=B(b/2)$,
+a symmetric set containing $1$. One more halving gives
+$|Y|\ge|B(b)|/P_0\ge |A|/(F_KP_0)$. The product of two elements of
+$Y$ lies in the window by \eqref{eq:combine}. The corresponding word
+of classes costs at most $b$, so its value has length at most
+$2b\le a_{\rm box}$. Thus $Y^2\subseteq P$ by \eqref{eq:ballin}.
 
-Finally we examine the dependence on $K$. Recall that
-$E=H^{20010}+\lceil\log_2 H\rceil$. Since
-$\log_2 U=(E+2)(2W+\log_2 10)$, we have
-$\log_2 C_0,\log_2(1/\tau)=O((E+2)^2W)$. Thus
-$j\le 1+\log_2(1/\tau)$ and $\log_2 F_K=O((E+2)^3W)$. The explicit
-estimates in Section~\ref{sec:params} now give all the bounds of
+Finally we examine the dependence on $K$. By Section~\ref{sec:params} we
+have $r\le E\le k^{97\,000}$, which bounds both the rank and the step.
+Moreover $\log_2C_0\le(3+35E)E\le j$, while $C_1\le P_0\le2^E$ gives
+$F_K\le2^{E(j+1)}$. Both logarithms are therefore at most
+$(E+1)(j+1)\le k^{291\,011}$, and this completes the proof of
 Theorem~\ref{thm:main}.
 \end{proof}
 
 \section{Global consequences and applications}\label{sec:apps}
 
-We now return to global groups and establish the consequences of Theorem~\ref{thm:main} announced in the introduction, namely Corollaries~\ref{cor:subgroup}, \ref{cor:freiman} and~\ref{cor:gap}. The second uses the symmetric inner set $Y$ of \eqref{eq:inner}, and the third rests on the first. At the end of the section we record how the same bounds enter the geometric applications of \cite[\S11]{BGT}.
+We now return to global groups and establish
+Corollaries~\ref{cor:subgroup}, \ref{cor:freiman} and~\ref{cor:gap}
+using the progression constructed in Theorem~\ref{thm:main}. The second uses the symmetric inner set $Y$ of \eqref{eq:inner}, and the third rests on the first. At the end of the section we record how the same bounds enter the geometric applications of \cite[\S11]{BGT}.
 
 \begin{proof}[Proof of Corollary~\ref{cor:subgroup}]
-Let $G_0=\langle P\rangle$, and let $I$ be the finite subgroup associated to $P$. Since the side lengths in our construction are positive integers, the letters of the progression generate $G_0/I$. We claim that each final segment of the ordered letters generates a normal subgroup which is central modulo the subgroup generated by the next segment. Indeed, conjugation by any signed generator changes a letter by a commutator lying in the next segment; this follows from \eqref{eq:upper}, together with inversion of the bracket when the indices occur in reverse order. The final segments therefore furnish the required central series, and $G_0/I$ is nilpotent of class at most $E$ and generated by at most $E$ elements. To see that $G_0$ itself is virtually nilpotent, observe that the centralizer of $I$ has finite index in $G_0$, since conjugation acts on the finite set $I$, and that this centralizer is itself a central extension of a subgroup of $G_0/I$.
+Let $G_0=\langle P\rangle$ and let $I$ be the finite subgroup of
+the construction. Since $1\in Q$, we have $I\subseteq P\subseteq A^4$.
+Every element of the window normalizes $I$, so $I$ is normal in $G_0$.
+To pass from the local quotient to the global one, send $xI$ in the
+window to the corresponding coset in the normalizer of $I$ modulo $I$.
+This is injective by the description of the fibres, and preserves
+every defined product and inverse. In particular it preserves the word
+box, its properness and volume, the triangular relations and the
+bracket identities. All sides are real numbers at least one, so every
+letter occurs in $Q$. Their images thus belong to $G_0/I$ and generate
+it. By saturation $P$ is the full preimage of this box in $G_0$.
+
+We claim that each final segment of the ordered letters generates a normal subgroup which is central modulo the subgroup generated by the next segment. Indeed, conjugation by any signed generator changes a letter by a commutator in the subgroup generated by the next segment. This follows from \eqref{eq:upper}, together with inversion of the bracket when the indices occur in reverse order. The final segments therefore furnish the required central series, and $G_0/I$ is nilpotent of class at most $E$ and generated by at most $E$ elements. To see that $G_0$ itself is virtually nilpotent, observe that the centralizer of $I$ has finite index in $G_0$, since conjugation acts on the finite set $I$, and that this centralizer is itself a central extension of a subgroup of $G_0/I$.
 
 It remains to count cosets. Choosing in $A$ one representative $a$ of each left coset of $G_0$ met by $A$, we obtain disjoint translates $aP$, all of which lie in $A^5$. There are consequently at most $|A^5|/|P|\le K^4 F_K$ of them.
 \end{proof}
@@ -1831,7 +2185,11 @@ Its product recovers the element, and then its entries recover all the choices s
 \]
 In particular $|S^m|$, $|AS^m|$ and $|S^mA^{-1}|$ are each at most $K^2R_0^mn$, as one sees by fixing the unused endpoints.
 
-These estimates show that $S^2$ is an approximate group. Indeed, a maximal family of disjoint translates $xS$ with $x\in S^4$ has at most $|S^5|/|S|\le R_0^7$ centres, and the translates of $S^2$ by these centres cover $S^4$. Adjoining inverses and $1$ gives at most $1+2R_0^7\le K_1$ centres in $S^4$, and thus $S^2$ is a $K_1$-approximate group. Applying Theorem~\ref{thm:main} and \eqref{eq:inner} to $S^2$, which has size at least $n/R_0$, we obtain a coset nilprogression $P\subseteq S^8$ with the asserted size bounds, together with a symmetric set $Y$ with $Y^2\subseteq P$ and $|Y|\ge |S^2|/(F_{K_1}P_0(K_1))$.
+These estimates show that $S^2$ is an approximate group. Indeed, a maximal family of disjoint translates $xS$ with $x\in S^4$ has at most $|S^5|/|S|\le R_0^7$ centres, and the translates of $S^2$ by these centres cover $S^4$. Adjoining inverses and $1$ gives at most $1+2R_0^7\le K_1$ centres in $S^4$, and thus $S^2$ is a $K_1$-approximate group. Applying Theorem~\ref{thm:main} and \eqref{eq:inner} to $S^2$, which has size at least $n/R_0$, we obtain a coset nilprogression $P\subseteq S^8$ with
+\[
+ n/(R_0 F_{K_1})\le |S^2|/F_{K_1}\le |P|\le |S^8|\le R_0^9n,
+\]
+together with a symmetric set $Y$ satisfying $1\in Y\subseteq Y^2\subseteq P$ and $|Y|\ge |S^2|/(F_{K_1}P_0(K_1))$.
 
 Finally we cover $A$ and $B$. From the above we have $|AS^8|\le R_0^9n$, while the same injection, now with middle set $A^{-1}$, gives
 \[
@@ -1845,11 +2203,14 @@ It remains to prove the growth gap, which rests on the dependence on $K$ in Coro
 \begin{proof}[Proof of Corollary~\ref{cor:gap}]
 Write $d=10^{-8}\log\log R$. We first dispose of the case $d\le1/2$. Finite groups are virtually nilpotent, so we may suppose that $G$ is infinite, and take a geodesic of length $R-1$ starting from $1$ in its Cayley graph. The vertices at distances $0,3,6,\ldots$ along this geodesic give disjoint left translates of $S$ inside $S^R$. There are $\lceil R/3\rceil>\sqrt R$ of them, which contradicts the hypothesis.
 
-Suppose then that $d>1/2$, and set $K=e^{5d}=(\log R)^{1/(2\cdot10^7)}>9$. We look for a scale at which the balls grow slowly. Take $t_0=\lceil\sqrt R\rceil$ and $q=\lfloor\log_5(R/t_0)\rfloor$. Since $t_0\le2\sqrt R$ and $R>10^6$, we have
+Suppose then that $d>1/2$, and set $K=e^{5d}=(\log R)^{1/(2\cdot10^7)}>9$. We look for a scale at which the balls grow slowly. Write $L=\log R$, so that $L=e^{10^8d}>30$, and take
+$t_0=\lceil\sqrt R\rceil$, $q=\lceil L/5\rceil$. Since
+$t_0\le2\sqrt R$ and $\log 5<2$,
 \[
- q\ge\frac{\frac12\log R-\log 10}{\log 5}\ge\frac{\log R}{3\log 5}.
+ \log(5^qt_0)\le2(L/5+1)+1+L/2\le L,\qquad K^q\ge R^d.
 \]
-We claim that some $t=5^it_0$ with $0\le i<q$ satisfies $|S^{5t}|\le K|S^t|$. Otherwise we would have $|S^R|>K^q|S^{t_0}|\ge R^d|S|$, since $5>3\log 5$, contrary to hypothesis.
+Thus some $t=5^it_0$ with $0\le i<q$ satisfies $|S^{5t}|\le K|S^t|$.
+Otherwise $|S^R|>K^q|S^{t_0}|\ge R^d|S|$, contrary to hypothesis.
 
 Fix such a $t$ and put $A=S^t$. A maximal disjoint family of translates $xA$ with $x\in A^4$ lies in $A^5$ and so has at most $\lfloor K\rfloor$ members, and their centres give a cover of $A^4$ by translates of $A^2$. Adjoining inverses and $1$ makes $A^2$ a $k'$-approximate group with
 \[
@@ -1860,7 +2221,9 @@ By Corollary~\ref{cor:subgroup} and \eqref{eq:coset}, the set $S^{2t}$ meets at 
  (k')^4 F_{k'}\le 2^{(k')^{10^7}}
  \le 2^{(\log R)^{3/4}}<\sqrt R\le t
 \]
-left cosets of a virtually nilpotent subgroup. On the other hand, the number of cosets met by $S^i$ increases strictly with $i$ until the coset space is exhausted, since equality at one step means that the set of cosets met is invariant under left multiplication by $S$. Were the subgroup of infinite index, $S^{2t}$ would therefore meet at least $2t+1$ cosets. The index is thus finite, and $G$ is virtually nilpotent.
+left cosets of a virtually nilpotent subgroup. Here
+$(k')^{10^7}\le K^{(3/2)10^7}=L^{3/4}$ and
+$L^{1/4}>2\log 2$. On the other hand, the number of cosets met by $S^i$ increases strictly with $i$ until the coset space is exhausted, since equality at one step means that the set of cosets met is invariant under left multiplication by $S$. Were the subgroup of infinite index, $S^{2t}$ would therefore meet at least $2t+1$ cosets. The index is thus finite, and $G$ is virtually nilpotent.
 \end{proof}
 
 \subsection{Doubling, the Margulis lemma and Ricci curvature}
@@ -1869,9 +2232,12 @@ We begin with the doubling criterion, which takes the following quantitative for
 \[
  [\langle S\rangle:\langle S\rangle\cap\langle P\rangle]\le M_K.
 \]
-Since $\langle P\rangle$ is virtually nilpotent by the proof of Corollary~\ref{cor:subgroup}, so is $\langle S\rangle$.
+Here we have enlarged the translates of $P$ to cosets of
+$\langle P\rangle$. This subgroup is virtually nilpotent by the
+proof of Corollary~\ref{cor:subgroup}, so $\langle S\rangle$ is
+virtually nilpotent as well.
 
-As a first illustration, we recover polynomial growth at a single scale. Suppose that $|S^R|\le R^d$, and set $K=2^{2d+2}$. If $R\ge(2M_K)^2$, there are at least $(\log_2R)/2$ doublings among the radii $2^iM_K\le R$. One of them has ratio at most $K$, since otherwise the total growth would exceed $R^{d+1}$. The criterion then applies to the smaller ball at this doubling, and $\langle S\rangle$ is virtually nilpotent. For a finitary Gromov theorem with quantitative control of the nilpotency degree we refer to Shalom and Tao \cite{ST}.
+As a first illustration, consider a polynomial bound at a single scale. Suppose that $|S^R|\le R^d$ for an integer $R\ge1$ and $d\ge0$, and set $K=2^{2d+2}$. If $R\ge(2M_K)^2$, there are at least $(\log_2R)/2$ doublings among the radii $2^iM_K\le R$. One of them has ratio at most $K$, since otherwise the total growth would exceed $R^{d+1}$. The criterion then applies to the smaller ball at this doubling, and $\langle S\rangle$ is virtually nilpotent. For a finitary Gromov theorem with quantitative control of the nilpotency degree we refer to Shalom and Tao \cite{ST}.
 
 The generalized Margulis lemma follows in much the same way. Suppose that a group acts by isometries on a metric space in which each open ball of radius four is covered by $K$ open unit balls. Fix a point $x$, and assume that the sets
 \[
@@ -1879,16 +2245,39 @@ The generalized Margulis lemma follows in much the same way. Suppose that a grou
 \]
 are finite for every $t>0$. Choosing one orbit point in each occupied unit ball of a cover of the radius-four ball about $x$ gives a cover of $S_4$ by at most $K$ left translates of $S_2$; indeed, if $\gamma_ix$ and $\gamma x$ lie in one such ball then $\gamma_i^{-1}\gamma\in S_2$. Thus $S_2^2\subseteq S_4$ has size at most $K|S_2|$. As $S_{2/M_K}^{M_K}\subseteq S_2$, the doubling criterion shows that the subgroup $\langle S_{2/M_K}\rangle$ is virtually nilpotent.
 
-Finally we consider the Ricci gap. The geometric input of \cite[Corollary~11.13]{BGT} on a compact $d$-manifold of diameter at most one is a finite symmetric generating set $S$ of the fundamental group, containing $1$, with
+Finally we consider the Ricci gap. We recall the volume argument
+of \cite[Corollary~11.13]{BGT}. Consider a closed connected
+Riemannian manifold of dimension $d\ge2$ and diameter at most
+one; in dimension one the conclusion follows from the classification
+of closed connected curves. Choose a
+point $x$ in the universal cover and let $S$ consist of the deck
+transformations moving $x$ by at most three. The orbit of $x$ is
+$1$-dense, and so $S$ generates the fundamental group: one subdivides
+a geodesic between orbit points into pieces of length at most one and
+replaces each subdivision point by a nearest orbit point. The set $S$ is finite,
+symmetric and contains $1$.
+
+A Dirichlet domain about $x$ lies in the closed unit ball, and the
+translates meeting the open unit ball have centres within distance
+two of $x$. Thus, writing $V$ for the volume of the manifold and
+$V_x(t)$ for the volume of a ball in the cover,
 \[
- |S^m|/|S|\le 2(3m+1)^d
+ V_x(1)\le |S|V,\qquad |S^m|V\le V_x(3m+1).
 \]
-for all integers $1\le m\le R$ with $R$ prescribed, provided that the negative lower bound on the Ricci curvature is sufficiently small. To make the threshold explicit, note that in the Bishop--Gromov comparison for curvature $-\epsilon$ the radial volume factor relative to the Euclidean one is
+Here the domains have disjoint interiors and boundaries of measure
+zero. For a prescribed integer $R\ge1$ it therefore suffices to bound
+$V_x(3m+1)/V_x(1)$ by $2(3m+1)^d$ for $1\le m\le R$.
+
+To make the threshold explicit, note that in the Bishop--Gromov comparison for curvature $-\epsilon$ the radial volume factor relative to the Euclidean one is
 \[
  \Bigl(\frac{\sinh(\sqrt\epsilon\, t)}{\sqrt\epsilon\, t}\Bigr)^{d-1}\le
  e^{(d-1)\sqrt\epsilon\, t}
 \]
-for $t$ up to $3R+1$. It therefore suffices to have $d\sqrt\epsilon(3R+1)\le\log 2$ for this comparison, using $\operatorname{Ric}\ge-(d-1)\epsilon$ for $d\ge2$. Now choose $R=2^iM_K$ with $K^i>2(3R+1)^d$, for the same $K=2^{2d+2}$ as above; such an $i$ exists since $K>2^d$. The doublings at the radii $2^jM_K$, $0\le j<i$, cannot all have ratio exceeding $K$, and applying the doubling criterion at one of these radii gives virtual nilpotence of the fundamental group.
+for $0<t\le3R+1$, with the limiting value at $\epsilon=0$.
+For $\epsilon\ge0$ with $\operatorname{Ric}\ge-(d-1)\epsilon$ and
+$d\sqrt\epsilon(3R+1)\le\log 2$, the model numerator is at most
+twice the Euclidean volume and the denominator at least the Euclidean
+unit volume. Bishop--Gromov therefore gives the desired ratio. Now choose $R=2^iM_K$ with $K^i>2(3R+1)^d$, for the same $K=2^{2d+2}$ as above; such an $i$ exists since $K>2^d$. The doublings at the radii $2^jM_K$, $0\le j<i$, cannot all have ratio exceeding $K$, and applying the doubling criterion at one of these radii gives virtual nilpotence of the fundamental group.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}
