@@ -5,14 +5,14 @@ public import Fibers
 noncomputable section
 namespace BGT.Local.Paths
 open Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
-theorem cancellative_four (h : L.Approximate K A) {V : Set G} (sub : V ⊆ L.power A 4) :
+theorem cancellative_four (h : L.Covered K A) {V : Set G} (sub : V ⊆ L.power A 4) :
     L.Cancellative V := by
   constructor
   · intro a ha b _ c _ z hz p q
     have a12 := pad h (sub ha) (n := 12) (by decide) (by decide)
-    have z60 := pad h (sub hz) (n := 60) (by decide) (by decide)
+    have z60 := pad h (sub hz) (n := 72) (by decide) (by decide)
     exact L.unique (cancel_shift h a12 z60 p) (cancel_shift h a12 z60 q)
   constructor
   · intro a ha b _ c _ z hz p q
@@ -23,7 +23,7 @@ theorem cancellative_four (h : L.Approximate K A) {V : Set G} (sub : V ⊆ L.pow
   exact L.unique (inv_mul_four h (sub ha) (sub hb) m) n
 
 namespace Regular
-variable (h : L.Approximate K A) (R : Regular L A K)
+variable (h : L.Covered K A) (R : Regular L A K)
 
 def Class := {c : R.I → ℝ // ∃ g ∈ R.inner 1, R.v g = c}
 

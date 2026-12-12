@@ -8,22 +8,22 @@ open Classical Finset
 variable {G : Type} {L : Local G} {C : Chart L} {r D P : ℕ} {δ : ℝ}
 
 /-- The enlargement used to count ordered coordinate vectors for arbitrary words. -/
-def factor (D : ℕ) : ℕ := 4 * D * 10000000000^D + 1
+def factor (_ : ℕ) : ℕ := 4
 def normalC (D : ℕ) : ℝ := ((factor D ^ D : ℕ) : ℝ)
 
-theorem factor_one (D : ℕ) : 1 ≤ factor D := Nat.succ_pos _
+theorem factor_one (D : ℕ) : 1 ≤ factor D := by unfold factor; decide
 theorem normalC_one (D : ℕ) : 1 ≤ normalC D := by
   unfold normalC
   exact_mod_cast one_le_pow₀ (factor_one D)
 
-def cutoff (D P : ℕ) :=
-  min (limit D P) (min ((1/10000000) / (growth D * ((D:ℝ)+1)))
-    (min (1 / (((D:ℝ)+1)*normalC D)) ((1/10) / (4:ℝ)^(D+1))))
+def cutoff (D P : ℕ) := min (limit D P) (linearRadius D)
 
-theorem cutoff_pos (D P : ℕ) : 0 < cutoff D P := by
-  have := growth_pos D
-  have : 0 < normalC D := zero_lt_one.trans_le (normalC_one _)
-  exact lt_min (limit_pos D P) (lt_min (by positivity) (lt_min (by positivity) (by positivity)))
+theorem cutoff_pos (D P : ℕ) : 0 < cutoff D P :=
+  lt_min (limit_pos D P) (linearRadius_pos D)
+
+theorem normalC_eq (D : ℕ) : normalC D = (2:ℝ)^(2*D) := by
+  rw [normalC,factor,Nat.cast_pow,Nat.cast_ofNat,pow_mul]
+  norm_num
 
 /-- All the local product domains are fixed before the choice of chart. -/
 structure Budget (r D : ℕ) (δ : ℝ) : Prop where
@@ -34,31 +34,44 @@ structure Budget (r D : ℕ) (δ : ℝ) : Prop where
   aux : (r:ℝ)*(normalC D * δ) ≤ 1
   tree : (4:ℝ)^(r+1)*δ ≤ 1/10
 
-theorem cutoff_budget (P : ℕ) (h : r ≤ D) : Budget r D (cutoff D P) := by
-  set δ := cutoff D P
-  have p := cutoff_pos D P
-  have g := growth_pos D
-  have c := zero_lt_one.trans_le (normalC_one D)
-  have a : (r:ℝ) ≤ D := by exact_mod_cast h
-  have b : (r:ℝ) ≤ D + 1 := by linarith
-  have e := (min_le_right (limit D P) (min ((1/10000000) / (growth D * ((D:ℝ)+1)))
-    (min (1 / (((D:ℝ)+1)*normalC D)) ((1/10) / (4:ℝ)^(D+1)))))
-  rw [le_min_iff,le_min_iff] at e
-  have s := (le_div_iff₀ (by positivity)).mp e.1
-  have t := (le_div_iff₀ (by positivity)).mp e.2.1
-  have u := (le_div_iff₀ (by positivity)).mp e.2.2
-  rw [mul_comm] at s t u
-  refine ⟨h,p,?_,?_,?_,?_⟩
-  · have l := (growth_mono h).trans (le_mul_of_one_le_right g.le
-      (show 1 ≤ (D:ℝ)+1 by simp))
-    exact (mul_le_mul_of_nonneg_right l p.le).trans (s.trans (by norm_num))
+  slack : (growth r)^3 * ((r:ℝ)+1)^2 * δ ≤ 1/10000000
+
+theorem growth_le_pow (D : ℕ) : growth D ≤ (2:ℝ)^(34*D) := by
+  rw [growth,pow_mul]
+  exact pow_le_pow_left₀ (by norm_num) (by norm_num) _
+
+theorem succ_le_pow (D : ℕ) : (D:ℝ)+1 ≤ 2^D := by
+  exact_mod_cast (show D+1 ≤ 2^D from Nat.lt_two_pow_self)
+
+theorem radius_budget (h : r ≤ D) (pos : 0 < δ) (le : δ ≤ linearRadius D) :
+    Budget r D δ := by
+  have g := growth_pos r
+  have sub {b : ℝ} {n : ℕ} (_p : 0 ≤ b) (bnd : b ≤ 2^n) (hn : n+24 ≤ 128*(D+1)) :
+      b*δ ≤ 1/10000000 := by
+    apply (mul_le_mul bnd le pos.le (by positivity)).trans
+    rw [linearRadius,← mul_div_assoc,mul_one,div_le_div_iff₀ (by positivity) (by norm_num),one_mul]
+    exact (mul_le_mul_of_nonneg_left (by norm_num : (10000000:ℝ) ≤ 2^24) (by positivity)).trans
+      (by rw [← pow_add]; exact pow_le_pow_right₀ (by norm_num) hn)
+  have gr := growth_le_pow r
+  have z := succ_le_pow r
+  have v : (r:ℝ) ≤ 2^r := by linarith
+  refine ⟨h,pos,?_,?_,?_,?_,?_⟩
+  · exact (sub g.le gr (by omega)).trans (by norm_num)
   · rw [← mul_assoc]
-    exact (mul_le_mul_of_nonneg_right (mul_le_mul (growth_mono h) b (by positivity) g.le)
-      p.le).trans s
-  · rw [← mul_assoc]
-    exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right b c.le) p.le).trans t
-  exact (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 4)
-    (Nat.succ_le_succ h)) p.le).trans u
+    exact sub (by positivity) ((mul_le_mul gr v (by positivity) (by positivity)).trans_eq
+      (pow_add _ _ _).symm) (by omega)
+  · rw [← mul_assoc,normalC_eq]
+    exact (sub (by positivity) ((mul_le_mul_of_nonneg_right v (by positivity)).trans_eq
+      (pow_add _ _ _).symm) (by omega)).trans (by norm_num)
+  · rw [show (4:ℝ) = 2^2 by norm_num,← pow_mul]
+    exact (sub (by positivity) le_rfl (by omega)).trans (by norm_num)
+  · have u := mul_le_mul (pow_le_pow_left₀ g.le gr 3)
+      (pow_le_pow_left₀ (by positivity) z 2) (by positivity) (by positivity)
+    rw [← pow_mul,← pow_mul,← pow_add] at u
+    exact sub (by positivity) u (by omega)
+
+theorem cutoff_budget (P : ℕ) (h : r ≤ D) : Budget r D (cutoff D P) :=
+  radius_budget h (cutoff_pos _ _) (min_le_right _ _)
 
 theorem Budget.small (b : Budget r D δ) : δ ≤ 1/1000000 :=
   (le_mul_of_one_le_left b.pos.le (growth_one r)).trans b.tiny

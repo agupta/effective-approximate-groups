@@ -1,6 +1,5 @@
 module
-public import Cells
-public import Exit
+public import Stages
 
 @[expose] public section
 noncomputable section
@@ -31,134 +30,95 @@ theorem shift_mass (σ : Equiv.Perm ι) (J : Matrix ι ι ℝ) :
   simp only [mass,e]
   exact Equiv.sum_comp σ.symm (fun i => ∑ j, J i j ^ 2)
 
-theorem projection_contract {J : Matrix ι ι ℝ} (h : J.IsHermitian) (t : ℝ) :
-    OpSq (projection h t) (1^2) := by
-  apply op_back
-  intro i
-  split <;> simp
-
-theorem projection_commutes {J : Matrix ι ι ℝ} (h : J.IsHermitian) (t : ℝ) :
-    J * (1-projection h t) = (1-projection h t) * J := by
-  apply (Function.LeftInverse.injective (back_change h.eigenvectorUnitary))
-  simp only [projection,change_mul,change_sub,change_back,diag_change h,
-    cut,mul_sub,sub_mul,mul_one,one_mul,diagonal_mul_diagonal,mul_comm]
-
-/-- On each input where the translation commutes with J, truncating
-the shifted operator on both sides costs at most twice the threshold. -/
-theorem truncate_shift {J : Matrix ι ι ℝ} (h : J.IsHermitian) {t : ℝ} (ht : 0 ≤ t)
-    (σ : Equiv.Perm ι) (x : ι → ℝ) (comm : shift σ *ᵥ J *ᵥ x = J *ᵥ shift σ *ᵥ x) :
-    let P := projection h t
+/-- Use the column and row spaces of the same low-rank approximation.
+Only the left-hand residual requires commutation on the input. -/
+theorem truncate_shift {J N : Matrix ι ι ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (res : OpSq (J-N) (t^2)) (σ : Equiv.Perm ι) (x : ι → ℝ)
+    (comm : shift σ *ᵥ J *ᵥ x = J *ᵥ shift σ *ᵥ x) :
+    let P := projection (isHermitian_mul_conjTranspose_self N) 0
+    let Q := projection (isHermitian_conjTranspose_mul_self N) 0
     let M := shift σ * J
-    normSq (M *ᵥ x - (P*M*P) *ᵥ x) ≤ (t+t)^2 * normSq x := by
-  let P := projection h t
+    normSq (M *ᵥ x - (P*M*Q) *ᵥ x) ≤ (t+t)^2 * normSq x := by
+  let h := isHermitian_mul_conjTranspose_self N
+  let g := isHermitian_conjTranspose_mul_self N
+  let P := projection h 0
+  let Q := projection g 0
   let M := shift σ * J
-  have res := projection_residual h ht
   apply triangle (y := P *ᵥ M *ᵥ x) ht ht (normSq_nonneg x)
-  · have e := res (shift σ *ᵥ x)
-    rw [shift_norm,← mulVec_mulVec,← comm,sub_mulVec,one_mulVec,mulVec_mulVec x] at e
+  · have e := ((complement_contract h 0).mul res (sq_nonneg _)) (shift σ *ᵥ x)
+    rw [shift_norm,Matrix.mul_sub,gram_left,sub_zero,← mulVec_mulVec,← comm,
+      sub_mulVec,one_mulVec,mulVec_mulVec x,one_pow,one_mul] at e
     exact e
-  · have e : P *ᵥ M *ᵥ x - (P*M*P) *ᵥ x =
-        P *ᵥ shift σ *ᵥ ((1-P)*J) *ᵥ x := by
-      rw [← projection_commutes h t]
-      simp only [M,P,← mulVec_mulVec,sub_mulVec,one_mulVec,mulVec_sub]
-    rw [e]
-    have b := projection_contract h t (shift σ *ᵥ ((1-P)*J) *ᵥ x)
+  · have e := res.mul (complement_contract g 0) (sq_nonneg _)
+    rw [sub_mul,gram_right N g rfl,sub_zero,one_pow,mul_one] at e
+    have eq : P *ᵥ M *ᵥ x - (P*M*Q) *ᵥ x =
+        P *ᵥ shift σ *ᵥ (J*(1-Q)) *ᵥ x := by
+      simp only [M,← mulVec_mulVec,sub_mulVec,one_mulVec,mulVec_sub]
+    rw [eq]
+    have b := projection_contract h 0 (shift σ *ᵥ (J*(1-Q)) *ᵥ x)
     rw [one_pow,one_mul,shift_norm] at b
-    exact b.trans (res x)
+    exact b.trans (e x)
 
-theorem close_shifts {J : Matrix ι ι ℝ} (h : J.IsHermitian) {t : ℝ} (ht : 0 ≤ t)
-    (σ τ : Equiv.Perm ι) (x : ι → ℝ)
+theorem close_shifts {J N : Matrix ι ι ℝ} {t : ℝ} (ht : 0 ≤ t)
+    (res : OpSq (J-N) (t^2)) (σ τ : Equiv.Perm ι) (x : ι → ℝ)
     (cs : shift σ *ᵥ J *ᵥ x = J *ᵥ shift σ *ᵥ x)
     (ct : shift τ *ᵥ J *ᵥ x = J *ᵥ shift τ *ᵥ x)
-    (bd : let P := projection h t
-          OpSq (P*(shift σ*J)*P - P*(shift τ*J)*P) (t^2)) :
+    (bd : let P := projection (isHermitian_mul_conjTranspose_self N) 0
+          let Q := projection (isHermitian_conjTranspose_mul_self N) 0
+          OpSq (P*(shift σ*J)*Q - P*(shift τ*J)*Q) (t^2)) :
     normSq (shift σ *ᵥ J *ᵥ x - shift τ *ᵥ J *ᵥ x) ≤ (5*t)^2 * normSq x := by
-  have a := truncate_shift h ht σ x cs
-  have b := truncate_shift h ht τ x ct
+  have a := truncate_shift ht res σ x cs
+  have b := truncate_shift ht res τ x ct
   have m := bd x
   rw [sub_mulVec] at m
-  have p := triangle (add_nonneg ht ht) ht (normSq_nonneg x) a m
+  have p := triangle (by positivity) ht (normSq_nonneg x) a m
   dsimp only at b
   rw [normSq_comm] at b
   rw [mulVec_mulVec,mulVec_mulVec,show 5*t = t+t+t+(t+t) by ring]
   exact triangle (by positivity) (by positivity) (normSq_nonneg x) p b
 
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
-theorem kernel_commute_wide (ext : Extends g σ)
-    (x : Window L A → ℝ) (supp : Supported 40 x) :
-    shift σ *ᵥ L.kernel A *ᵥ x = L.kernel A *ᵥ shift σ *ᵥ x := by
-  funext i
-  rw [shift_apply]
-  change ∑ j, L.kernel A (σ.symm i) j * x j = ∑ j, L.kernel A i j * (shift σ *ᵥ x) j
-  rw [← Equiv.sum_comp σ (fun j => L.kernel A i j * (shift σ *ᵥ x) j)]
-  apply sum_congr rfl
-  intro j _
-  rw [shift_apply,Equiv.symm_apply_apply]
-  by_cases z : x j = 0
-  · simp [z]
-  have hj := supp j z
-  have sj := ext j (pad h hj (by decide) (by decide))
-  have same : L.Edge A (σ.symm i) j ↔ L.Edge A i (σ j) := by
-    constructor
-    · intro e
-      obtain ⟨a,ha,q⟩ := reverse_edge h (x := σ.symm i) (y := j) e
-      have u := ext _ (pad h (joined h hj (letter ha h) (by decide) q) (by decide) (by decide))
-      rw [Equiv.apply_symm_apply] at u
-      obtain ⟨v,_,r⟩ := join h (σ j).property (letter ha h) (by decide)
-      exact reverse_edge h (x := σ j) (y := i) ⟨a,ha,L.assoc sj q r u ▸ r⟩
-    · intro e
-      obtain ⟨a,ha,q⟩ := reverse_edge h (x := i) (y := σ j) e
-      obtain ⟨v,hv,r⟩ := join h hj (letter ha h) (by decide)
-      let y : Window L A := ⟨v,pad h hv (by decide) (by decide)⟩
-      have u := ext y (pad h hv (by decide) (by decide))
-      have eq : σ.symm i = y := (Equiv.symm_apply_eq _).mpr (Subtype.ext (L.assoc sj r q u))
-      rw [eq]
-      exact reverse_edge h (x := j) (y := y) ⟨a,ha,r⟩
-  simp only [kernel,of_apply,same]
-
-theorem kernel_supported {n : ℕ} (hn : n+1 ≤ 200)
-    {b : Window L A → ℝ} (sb : Supported n b) : Supported (n+1) (L.kernel A *ᵥ b) := by
-  intro i nz
-  by_contra bad
-  apply nz
-  unfold mulVec dotProduct
-  apply sum_eq_zero
-  intro j _
-  by_cases z : b j = 0
-  · simp [z]
-  have no : ¬ L.Edge A i j := by
-    intro e
-    obtain ⟨a,ha,q⟩ := reverse_edge h (x := i) (y := j) e
-    exact bad (joined h (sb j z) (letter ha h) hn q)
-  simp [kernel,no]
-
+theorem stages_commute {s : G} (hs : s ∈ A) (ext : Extends s σ)
+    (x : Window L A → ℝ) (sx : Supported 25 x) :
+    shift σ *ᵥ stages L A 16 *ᵥ x =
+      stages L A 16 *ᵥ shift σ *ᵥ x := by
+  have sy : Supported 26 (shift σ *ᵥ x) := by
+    intro i nz
+    rw [shift_apply] at nz
+    have q := sx _ nz
+    have a := ext _ (pad h q (by decide) (by decide))
+    rw [Equiv.apply_symm_apply] at a
+    exact joined h (letter hs h) q (by decide) a
+  have q : Supported 26 x := fun i nz => pad h (sx i nz) (by decide) (by decide)
+  rw [stages_exact h (by decide) q,stages_exact h (by decide) sy]
+  exact power_commute h ext (by decide) sx
 
 theorem translated_cell {s t : G} {τ π : Equiv.Perm (Window L A)}
     (et : Extends t τ) (es : Extends s σ) (ht : t ∈ A)
     (m : L.mul s (L.inv t) g) (eg : Extends g π)
-    {c : ℝ} (close : ∀ y, Supported 40 y →
-      normSq (shift σ *ᵥ L.kernel A *ᵥ y - shift τ *ᵥ L.kernel A *ᵥ y) ≤ c * normSq y)
-    (x : Window L A → ℝ) (sx : Supported 36 x) :
-    normSq (delta π (L.kernel A *ᵥ x)) ≤ c * normSq x := by
+    {c : ℝ} (close : ∀ y, Supported 25 y →
+      normSq (shift σ *ᵥ L.kernel A ^ 32 *ᵥ y - shift τ *ᵥ L.kernel A ^ 32 *ᵥ y) ≤ c * normSq y)
+    (x : Window L A → ℝ) (sx : Supported 24 x) :
+    normSq (delta π (L.kernel A ^ 32 *ᵥ x)) ≤ c * normSq x := by
   let y := shift τ.symm *ᵥ x
   have ty : shift τ *ᵥ y = x := by funext i; simp [y,shift_apply]
-  have sy : Supported 40 y := by
+  have sy : Supported 25 y := by
     intro i nz
     have b := sx (τ i) (by simpa [y,shift_apply] using nz)
     have t12 := pad h (letter ht h) (n := 12) (by decide) (by decide)
-    have q := cancel_shift h t12 (τ i).property (et i (back_active h t12 et b))
+    have q := cancel_shift h t12 (τ i).property (et i (back_active h t12 et (pad h b (by decide) (by decide))))
     exact pad h (joined h (letter (h.1.2 t ht) h) b (by decide) q) (by decide) (by decide)
-  have kt : shift τ *ᵥ L.kernel A *ᵥ y = L.kernel A *ᵥ x := by
-    rw [kernel_commute_wide h et y sy,ty]
-  have ks : shift σ *ᵥ L.kernel A *ᵥ y = shift π *ᵥ L.kernel A *ᵥ x := by
-    have e : delta σ (L.kernel A *ᵥ y) = delta (π*τ) (L.kernel A *ᵥ y) := by
+  have kt : shift τ *ᵥ L.kernel A ^ 32 *ᵥ y = L.kernel A ^ 32 *ᵥ x := by
+    rw [power_commute h et (by decide) sy,ty]
+  have ks : shift σ *ᵥ L.kernel A ^ 32 *ᵥ y = shift π *ᵥ L.kernel A ^ 32 *ᵥ x := by
+    have e : delta σ (L.kernel A ^ 32 *ᵥ y) = delta (π*τ) (L.kernel A ^ 32 *ᵥ y) := by
       apply delta_congr
       intro i nz
-      have hi := kernel_supported h (by decide) sy i nz
+      have hi := power_supported h (m := 32) (by decide) sy i nz
       have t1 := letter ht h
       have ti := et i (pad h hi (by decide) (by decide))
       have pti := joined h t1 hi (by decide) ti
@@ -176,26 +136,27 @@ theorem translated_cell {s t : G} {τ π : Equiv.Perm (Window L A)}
   simpa only [y,shift_norm] using b
 
 /-- All the ratios in a single large cell have small displacement on
-J applied to inputs supported on A³⁶, including both cutoff weights. -/
-theorem kernel_cell (hK : 1 ≤ K) {D : ℕ} (hd : 0 < D) :
-    ∃ F ⊆ A, A.card ≤ cellCount (H K) D * F.card ∧
+J³² applied to inputs supported on A²⁴, including both cutoff weights. -/
+theorem kernel_cell (hK : 1 ≤ K.base) {D : ℕ} (hd : 0 < D) :
+    ∃ F ⊆ A, A.card ≤ cellCount (stageMass K) (branch K) D * F.card ∧
       ∀ s ∈ F, ∀ t ∈ F, ∀ g, L.mul s (L.inv t) g →
         ∀ π : Equiv.Perm (Window L A), Extends g π →
-        ∀ x, Supported 36 x →
-          normSq (delta π (L.kernel A *ᵥ x)) ≤ (5*(D:ℝ)⁻¹)^2 * normSq x := by
+        ∀ x, Supported 24 x →
+          normSq (delta π (L.kernel A ^ 32 *ᵥ x)) ≤ (5*(precision (branch K) D:ℝ)⁻¹)^2 * normSq x := by
   have ex (s : G) (hs : s ∈ A) := extend_shift h
     (pad h (letter hs h) (n := 12) (by decide) (by decide))
   choose! σ ext using ex
-  have hj : (L.kernel A).IsHermitian := by simpa [weighted] using hermitian h (fun _ => 1)
-  have bound : mass (L.kernel A) ≤ (H K:ℝ) := by
-    simpa [weighted,mass] using ((energy h (fun _ => 1) (by intro; simp)).trans (bound_H hK))
-  obtain ⟨F,sub,size,close⟩ := spectral_cell hj (H_pos K) hd bound A ⟨_,h.1.1⟩
-    (fun s => shift (σ s) * L.kernel A) (fun s => (shift_mass _ _).le.trans bound)
+  let J := stages L A 16
+  obtain ⟨N,r,a⟩ := stages_rank h hK hd (le_refl 16)
+  obtain ⟨F,sub,size,close⟩ := spectral_cell (stageMass_pos K) (branch_pos K) hd N r A ⟨_,h.1.1⟩
+    (fun s => shift (σ s) * J) (fun s => (shift_mass _ _).le.trans (stages_mass h hK 15))
   refine ⟨F,sub,size,?_⟩
   intro s hs t ht v m π ep
   apply translated_cell h (ext t (sub ht)) (ext s (sub hs)) (sub ht) m ep
   intro y sy
-  exact close_shifts hj (by positivity) _ _ y (kernel_commute_wide h (ext s (sub hs)) y sy)
-    (kernel_commute_wide h (ext t (sub ht)) y sy) (close s hs t ht)
+  have q : Supported 26 y := fun i nz => pad h (sy i nz) (by decide) (by decide)
+  rw [show 32 = 2*16 from rfl,← stages_exact h (le_refl 16) q]
+  exact close_shifts (by positivity) a _ _ y (stages_commute h (sub hs) (ext s (sub hs)) y sy)
+    (stages_commute h (sub ht) (ext t (sub ht)) y sy) (close s hs t ht)
 
 end BGT.Local.Paths

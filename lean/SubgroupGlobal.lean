@@ -41,65 +41,70 @@ theorem cosets_times_progression (U : Subgroup G) (sub : P ⊆ A^4)
     exact Prod.ext rfl (Subtype.ext (mul_left_cancel e))
   simpa only [Fintype.card_prod,Fintype.card_coe] using Fintype.card_le_of_injective f inj
 
-theorem extra_factor {k F : ℕ} (hk : 2 ≤ k) (cost : F ≤ 2^(k^291011)) :
-    k^4 * F ≤ 2^(k^10000000) := by
-  have kp : 0 < k := lt_of_lt_of_le (by decide : 0 < 2) hk
-  have a : 4*k ≤ k^291011 := by
-    have b : 4 ≤ k^2 := Nat.pow_le_pow_left hk 2
-    apply (Nat.mul_le_mul_right k b).trans
-    rw [← pow_succ]
-    apply pow_le_pow_right₀ (show 1 ≤ k from kp)
-    decide
-  apply (Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.lt_two_pow_self.le : k ≤ 2^k) 4) cost).trans
-  rw [← pow_mul,← pow_add,mul_comm k 4]
-  apply pow_le_pow_right₀ (by decide : (1:ℕ) ≤ 2)
-  apply (Nat.add_le_add_right a _).trans
-  rw [← two_mul]
-  apply (Nat.mul_le_mul_right _ hk).trans
-  rw [← pow_succ']
-  apply pow_le_pow_right₀ (show 1 ≤ k from kp)
-  decide
-
-theorem coset_bound {k F : ℕ} (hk : 2 ≤ k) (cx : X.card ≤ k) (cover : A^2 ⊆ X*A)
+theorem coset_bound {k F n m : ℕ} (growth : (A^5).card ≤ k^6 * A.card)
     (ne : P.Nonempty) (sub : P ⊆ A^4) (large : A.card ≤ F * P.card)
-    (cost : F ≤ 2^(k^291011)) :
-    (A.image (QuotientGroup.mk (s := Subgroup.closure (P:Set G)))).card ≤ 2^(k^10000000) := by
+    (cost : F ≤ 2^n) (budget : 6*k+n ≤ m) :
+    (A.image (QuotientGroup.mk (s := Subgroup.closure (P:Set G)))).card ≤ 2^m := by
   apply Nat.le_of_mul_le_mul_right _ (Finset.card_pos.mpr ne)
   apply (cosets_times_progression _ sub Subgroup.subset_closure).trans
-  apply (growth_bound cover 4).trans
-  apply (Nat.mul_le_mul (Nat.pow_le_pow_left cx 4) large).trans
+  apply growth.trans
+  apply (Nat.mul_le_mul_left _ large).trans
   rw [← mul_assoc]
-  exact Nat.mul_le_mul_right _ (extra_factor hk cost)
+  apply Nat.mul_le_mul_right
+  apply (Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.lt_two_pow_self.le : k ≤ 2^k) 6) cost).trans
+  rw [← pow_mul,← pow_add,mul_comm k 6]
+  exact Nat.pow_le_pow_right (by decide) budget
 
 end BGT.Global
 
 namespace BGT
+set_option exponentiation.threshold 600
 open Classical Global Local.Paths Local.Chart
 open scoped Pointwise
 
-/-- Global structure, retaining the numerical slack from the chart construction. -/
-theorem corollary12 : Corollary12 := by
-  intro K hK k G inst dec A one inv cover
-  have h := approx one inv cover (K := K)
-  obtain ⟨X,_,_,_,cx,cov⟩ := cover
-  have hk : 2 ≤ k := le_max_left _ _
-  have kp : 1 ≤ k := (by decide : 1 ≤ 2).trans hk
-  have xle : X.card ≤ k := (Nat.cast_le.mp (cx.trans (Nat.le_ceil K))).trans
-    (le_max_right _ _)
+/-- Only the growth profile is needed to extract the subgroup from the chart. -/
+theorem structure_profile {K : Local.Budget} (hK : 1 ≤ K.base)
+    {G : Type} [Group G] [DecidableEq G] {A : Finset G} (h : (total G).Covered K A)
+    {rank costBound : ℕ}
+    (rk : 2*bits (Local.param K) (Local.branch K) ≤ rank)
+    (cb : 512*bits (Local.param K) (Local.branch K)^2 ≤ costBound) :
+      ∃ (G₀ : Subgroup G) (I : Subgroup G₀) (_ : I.Normal),
+        Finite I ∧
+        (∃ H : Subgroup G₀, H.FiniteIndex ∧ Group.IsNilpotent H) ∧
+        (I.map G₀.subtype : Set G) ⊆ (↑(A ^ 4) : Set G) ∧
+        (∃ T : Finset G, (T : Set G) ⊆ (↑(A ^ 4) : Set G) ∧
+          Subgroup.closure (T : Set G) = G₀) ∧
+        (∃ _ : Group.IsNilpotent (G₀ ⧸ I),
+          Group.nilpotencyClass (G₀ ⧸ I) ≤ rank) ∧
+        (∃ U : Finset (G₀ ⧸ I), U.card ≤ rank ∧
+          Subgroup.closure (U : Set (G₀ ⧸ I)) = ⊤) ∧
+        (A.image (QuotientGroup.mk (s := G₀))).card ≤ 2 ^ costBound := by
+  let k := Local.param K
+  have hk := Local.param_two K
+  have ga : (A^5).card ≤ k^6 * A.card := by
+    obtain ⟨W,sub,limit⟩ := Local.growth h 4 (by decide)
+    rw [power] at sub
+    apply (Finset.card_le_card (show A^5 ⊆ W from sub)).trans
+    have le : W.card ≤ k^3 * Local.branch K^3 * A.card := by
+      change (W.card:ℝ) ≤ ((k^3 * Local.branch K^3:ℕ):ℝ) * A.card at limit
+      exact_mod_cast limit
+    apply le.trans
+    apply Nat.mul_le_mul_right
+    exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Local.branch_le K) _)).trans_eq
+      (pow_add k 3 3).symm
   let p := packingCount K
   let E := Nat.clog 2 p
-  let a := cutoff E p / growth E
-  have pos : 0 < a := div_pos (cutoff_pos _ _) (growth_pos _)
-  have le : a ≤ 1 := (div_le_self (cutoff_pos E p).le (growth_one E)).trans
-    ((min_le_left _ _).trans ((limit_small E p).trans (by norm_num)))
+  let a := linearRadius (2*E) / growth (2*E)
+  have pos : 0 < a := div_pos (linearRadius_pos _) (growth_pos _)
+  have le : a ≤ 1 := (div_le_self (linearRadius_pos (2*E)).le (growth_one _)).trans
+    ((linearRadius_small _).trans (by norm_num))
   have hp : p ≤ 2^E := Nat.le_pow_clog (by decide) p
   obtain ⟨R⟩ := regular_exists hK h
   have half := R.packing h hK
-  obtain ⟨r,hr,u,m,S,T⟩ := Tower.construct (packingCount_pos K)
-    ((R.chart h).dyadic_clog half) (show cutoff E p ≤ limit E p from min_le_left _ _)
-  have budget := cutoff_budget p hr
+  obtain ⟨r,hr,u,m,S,T⟩ := Tower.construct_linear hp ((R.chart h).dyadic_clog half)
+  have budget := radius_budget hr (linearRadius_pos _) le_rfl
   let D := R.quotientData h
-  let B := (R.chart h).progression u (sides (cutoff E p) m)
+  let B := (R.chart h).progression u (sides (linearRadius (2*E)) m)
   let P := (R.inner_finite h 1).toFinset.filter (fun x => R.pi h x ∈ B)
   have mem (x : G) : x ∈ P ↔ x ∈ R.inner 1 ∧ R.pi h x ∈ B := by
     simp only [P,Finset.mem_filter,Set.Finite.mem_toFinset]
@@ -108,7 +113,7 @@ theorem corollary12 : Corollary12 := by
     have q := (R.mem_ballFin h).mpr hx
     exact (mem x).mpr ⟨R.ball_window h le q,T.contains_ball budget (R.ball_size_le h le q)⟩
   have ne : P.Nonempty := ⟨1,sub (R.unit h (by positivity))⟩
-  have large := R.covered_density h half (halvings E) (scale_reached hp) sub
+  have large := R.covered_density h half (halvings (2*E)) (scale_reached (2*E)) sub
   have inside : P ⊆ A^4 := by
     intro x hx
     have t := ((mem x).mp hx).1.1.1
@@ -118,17 +123,62 @@ theorem corollary12 : Corollary12 := by
   obtain ⟨I,hn,fin,sm,series,g,gen⟩ := Global.Window.structure_of_box
     (show Subgroup.closure (P:Set G) = U from rfl) dm (T.main_box budget) T.side_one (T.triangular budget)
   letI : Group.IsNilpotent (U ⧸ I) := ⟨r,series⟩
-  have rank := packing_exponent K
-  rw [show max 2 ⌈K⌉₊ = k from rfl] at rank
-  have bound : r ≤ k^1300000 := by
-    apply (hr.trans rank).trans
-    apply pow_le_pow_right₀ kp
-    decide
-  have cost := (costs hp (density_le_packing K) (total_exponent hk rank)).2
+  have limit := packing_exponent K
+  have bound := hr.trans ((Nat.mul_le_mul_left _ limit).trans rk)
+  have cost := costs hp (density_le_packing K)
   refine ⟨U,I,hn,fin,virtually I inferInstance,fun _ hx => inside (sm hx),⟨P,inside,rfl⟩,
     ⟨inferInstance,(upperCentralSeries_eq_top_iff_nilpotencyClass_le.mp series).trans bound⟩,
-    ⟨Finset.univ.image g,?_,?_⟩,coset_bound hk xle cov ne inside large cost⟩
+    ⟨Finset.univ.image g,?_,?_⟩,coset_bound ga ne inside large cost
+      ((total_exponent hk (Local.branch_pos K) limit).trans cb)⟩
   · exact Finset.card_image_le.trans (by simpa using bound)
   simpa only [Finset.coe_image,Finset.coe_univ,Set.image_univ] using gen
+
+theorem covered_structure : CoveredStructure := by
+  intro K hK k G inst dec A one inv cover
+  obtain ⟨X,s,cx,cov⟩ := cover
+  have h : (total G).Covered K A := by
+    refine ⟨⟨one,inv⟩,fun w _ => ⟨_,product w⟩,.inl ⟨Local.branch_real K,X,?_,cx,?_⟩⟩
+    · rw [power]; exact s
+    rw [sq] at cov
+    intro x hx
+    exact Finset.mem_mul.mp (cov (Finset.mem_mul.mpr hx))
+  have hk : 2 ≤ k := le_max_left _ _
+  have bound : bits (Local.param K) (Local.branch K) ≤ k^260 := by
+    rw [Local.branch_real]
+    have a : 768*2^99 ≤ k^131 := (by decide : 768*2^99 ≤ 2^131).trans (Nat.pow_le_pow_left hk _)
+    change 768*2^99*k^40*k^89 ≤ k^260
+    exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ a)).trans_eq (by ring)
+  apply structure_profile hK h
+  · exact (Nat.mul_le_mul hk bound).trans_eq (pow_succ' _ 260).symm
+  exact (Nat.mul_le_mul (Nat.pow_le_pow_left hk 9) (Nat.pow_le_pow_left bound 2)).trans_eq
+    (by ring)
+
+theorem corollary12Ultra : Corollary12Ultra := by
+  intro K hK k G inst dec A one inv cover
+  have hk : 2 ≤ k := le_max_left _ _
+  have c := reduced_bounds hk
+  apply structure_profile hK (approx one inv cover).controlled
+  · rw [Local.reduced_rate]
+    exact (Nat.mul_le_mul_right _ (by decide : 2 ≤ 4)).trans c.1
+  rw [Local.reduced_rate]
+  exact c.2
+
+theorem corollary12Sharp : Corollary12Sharp := by
+  intro K hK k G inst dec A one inv cover
+  obtain ⟨X,_,_,s,c,b⟩ := cover
+  exact covered_structure K hK G A one inv ⟨X,s,c,b⟩
+
+theorem corollary12 : Corollary12 := by
+  intro K hK k G inst dec A one inv cover
+  obtain ⟨U,I,hn,fin,virt,sm,gen,⟨nil,cls⟩,⟨T,sz,span⟩,c⟩ :=
+    corollary12Sharp K hK G A one inv cover
+  have hk : 1 ≤ k := (by decide : 1 ≤ 2).trans (le_max_left _ _)
+  have up : k^261 ≤ k^1300000 := by
+    apply pow_le_pow_right₀ hk
+    decide
+  refine ⟨U,I,hn,fin,virt,sm,gen,⟨nil,cls.trans up⟩,⟨T,sz.trans up,span⟩,c.trans ?_⟩
+  apply pow_le_pow_right₀ (by decide : (1:ℕ) ≤ 2)
+  apply pow_le_pow_right₀ hk
+  decide
 
 end BGT

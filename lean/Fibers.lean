@@ -5,8 +5,8 @@ public import Chain
 noncomputable section
 namespace BGT.Local.Paths.Regular
 open Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
-variable (h : L.Approximate K A) (R : Regular L A K)
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
+variable (h : L.Covered K A) (R : Regular L A K)
 include h
 
 theorem inner_finite (a : ℝ) : (R.inner a).Finite :=

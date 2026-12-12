@@ -1,5 +1,5 @@
 module
-public import Boxes
+public import Linear
 
 @[expose] public section
 noncomputable section
@@ -57,20 +57,11 @@ theorem rounded_side {a : ℝ} (le : 1 ≤ a) : a ≤ 2*(⌊a⌋₊ : ℝ) := by
   have w : 1 ≤ (⌊a⌋₊ : ℝ) := by exact_mod_cast b
   linarith [Nat.lt_floor_add_one a]
 
-theorem scale_bound {a : ℝ} (le : 1 ≤ a) (hr : r ≤ D) :
-    2 * growth r * r * a ≤ ((factor D * ⌊a⌋₊ : ℕ) : ℝ) := by
-  have g := growth_pos r
-  have t := growth_pos D
-  have h := growth_mono hr
-  have u : (r:ℝ) ≤ D := by exact_mod_cast hr
-  have z : 0 ≤ a := by linarith
-  calc
-    _ ≤ 2 * growth D * D * (2*(⌊a⌋₊ : ℝ)) := by gcongr; exact rounded_side le
-    _ = 4 * (D:ℝ) * growth D * (⌊a⌋₊ : ℝ) := by ring
-    _ ≤ _ := by
-      unfold factor growth
-      push_cast
-      exact mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)
+theorem scale_bound {a : ℝ} (le : 1 ≤ a) (D : ℕ) :
+    2 * a ≤ ((factor D * ⌊a⌋₊ : ℕ) : ℝ) := by
+  unfold factor
+  push_cast
+  linarith [rounded_side le]
 
 namespace Tower
 variable {g : Fin r → G} {m : Fin r → ℝ} {S : ℕ → G → Prop}
@@ -106,11 +97,10 @@ theorem coordinates (b : Budget r D δ) {z : G} (hz : z ∈ C.progression g (sid
   have l := mul_le_mul_of_nonneg_left d (growth_pos r).le
   obtain ⟨n,cost,_,eq⟩ := T.expand 0 _ mem (by linarith only [l,up])
   have bound (i : Fin r) : |(n i:ℝ)| ≤ ((factor D * ⌊sides δ m i⌋₊ : ℕ) : ℝ) := by
-    apply le_trans _ (scale_bound (T.side_one i) b.rank)
-    rw [sides,← mul_div_assoc,le_div_iff₀ (T.pos i)]
-    apply (expCost_entry T.pos n i).trans
-    apply cost.trans
-    linarith only [l,mul_le_mul_of_nonneg_left sw (growth_pos r).le]
+    apply le_trans _ (scale_bound (T.side_one i) D)
+    apply T.ordered_bound b fit (n := n) _ eq i
+    exact cost.trans (mul_le_mul_of_nonneg_left
+      (d.trans (mul_le_mul_of_nonneg_left sw (by norm_num))) (growth_pos r).le)
   obtain ⟨p,hp⟩ := raw_exists (f := fun i => factor D * ⌊sides δ m i⌋₊) bound
   exact ⟨p,by rw [hp,eq]; exact Paths.product_val prod⟩
 
@@ -143,6 +133,13 @@ theorem normal_exists (hp : 0 < P) (pack : C.Packing D P) :
       ∀ x, C.d x ≤ cutoff D P / growth D → x ∈ B := by
   obtain ⟨r,h,g,m,S,T⟩ := Tower.construct hp pack (show cutoff D P ≤ limit D P from min_le_left _ _)
   have b := cutoff_budget P h
+  exact ⟨r,h,_,T.normal b,fun _ => T.contains_ball b⟩
+
+theorem normal_linear {E : ℕ} (p : P ≤ 2^E) (pack : C.Packing E P) :
+    ∃ r ≤ 2*E, ∃ B : Finset G, L.Normal B r r (normalC (2*E)) ∧
+      ∀ x, C.d x ≤ linearRadius (2*E) / growth (2*E) → x ∈ B := by
+  obtain ⟨r,h,g,m,S,T⟩ := Tower.construct_linear p pack
+  have b := radius_budget h (linearRadius_pos _) le_rfl
   exact ⟨r,h,_,T.normal b,fun _ => T.contains_ball b⟩
 
 end BGT.Local.Chart

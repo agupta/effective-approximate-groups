@@ -5,11 +5,11 @@ public import Second
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
 def conjugate (L : Local G) (u x : G) := L.total (L.total u x) (L.inv u)
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem near_assoc {a b c : G} (ha : a ∈ L.power A 4) (hb : b ∈ L.power A 4)
@@ -174,13 +174,13 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Classical Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
-theorem Tests.ball_finite (h : L.Approximate K A) (T : Tests L A K) (r : ℝ) :
+theorem Tests.ball_finite (h : L.Covered K A) (T : Tests L A K) (r : ℝ) :
     (T.ball r).Finite :=
   (finite_window h).subset (fun _ hx => pad h hx.1 (by decide) (by decide))
 
-theorem Tests.ball_size (h : L.Approximate K A) (T : Tests L A K) {n : ℕ} (hn : 0 < n)
+theorem Tests.ball_size (h : L.Covered K A) (T : Tests L A K) {n : ℕ} (hn : 0 < n)
     {B : Finset G} (sub : T.ball (n:ℝ)⁻¹ ⊆ B) :
     A.card ≤ coverCount K n * B.card := by
   obtain ⟨F,small,size,close⟩ := T.dense n hn
@@ -211,7 +211,7 @@ theorem Tests.ball_size (h : L.Approximate K A) (T : Tests L A K) {n : ℕ} (hn 
 
 /-- Both power tests, with a large finite symmetric witness obtained
 directly from the approximate group and a uniform covering constant. -/
-theorem power_tests (hK : 1 ≤ K) (h : L.Approximate K A) :
+theorem power_tests (hK : 1 ≤ K.base) (h : L.Covered K A) :
     ∃ B : Finset G, L.Symmetric B ∧ A.card ≤ coverCount K 1 * B.card ∧
       L.Domain B 200 ∧ L.power B 200 ⊆ L.power A 4 ∧
       (∀ g, Run L (L.power B 100) g (testLength K) → g ∈ B) ∧

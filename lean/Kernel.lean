@@ -11,19 +11,22 @@ public import Mathlib.Tactic.GCongr
 noncomputable section
 namespace BGT.Local
 open Classical Matrix
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
-theorem finite_window : (L.power A 60).Finite := by
-  obtain ⟨B,sub,_⟩ := sixty h
+theorem finite_window : (L.power A 72).Finite := by
+  obtain ⟨B,sub,_⟩ := growth h 71 (by decide)
   exact B.finite_toSet.subset sub
 
 theorem window_size [Fintype (Window L A)] :
-    (Fintype.card (Window L A) : ℝ) ≤ K^59 * A.card := by
-  obtain ⟨B,sub,size⟩ := sixty h
+    (Fintype.card (Window L A) : ℝ) ≤ (param K:ℝ)^71 * A.card := by
+  obtain ⟨B,sub,size⟩ := growth h 71 (by decide)
+  simp only [multiplier,show ¬ 71 = 0 by decide,show ¬ 71 = 1 by decide,
+    show ¬ 71 ≤ 6 by decide,show ¬ 71 ≤ 23 by decide,show ¬ 71 ≤ 57 by decide,
+    if_false,Nat.cast_pow] at size
   let f : Window L A → ↥B := fun x => ⟨x.val,sub x.property⟩
   have inj : Function.Injective f := fun x y eq => Subtype.ext (congrArg (fun t : ↥B => (t.val : G)) eq)
   have b := Fintype.card_le_of_injective f inj
@@ -93,13 +96,13 @@ theorem row_energy [Fintype (Window L A)] (u : Window L A → ℝ)
 
 theorem energy [Fintype (Window L A)] (u : Window L A → ℝ)
     (hu : ∀ x, u x ∈ Set.Icc (0 : ℝ) 1) :
-    ∑ x, ∑ y, weighted u x y ^ 2 ≤ K^59 := by
+    ∑ x, ∑ y, weighted u x y ^ 2 ≤ (param K:ℝ)^71 := by
   have pos := card_pos h
   calc
     _ ≤ ∑ _x : Window L A, (A.card : ℝ)⁻¹ :=
       Finset.sum_le_sum (fun i _ => row_energy h u hu i)
     _ = (Fintype.card (Window L A) : ℝ) * (A.card : ℝ)⁻¹ := by simp
-    _ ≤ K^59 * A.card * (A.card : ℝ)⁻¹ :=
+    _ ≤ (param K:ℝ)^71 * A.card * (A.card : ℝ)⁻¹ :=
       mul_le_mul_of_nonneg_right (window_size h) (by positivity)
     _ = _ := by field_simp
 end BGT.Local

@@ -7,7 +7,7 @@ public import Mathlib.Tactic.Linarith
 noncomputable section
 namespace BGT.Local
 open Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
 /-- Left paths in A²⁴. A common denominator clears finite-cap prices. -/
 inductive Walk (L : Local G) (A : Finset G) (V : Set G) (w : G → ℕ)
@@ -20,7 +20,7 @@ namespace Paths
 variable {V : Set G} {w : G → ℕ} {cap : ℕ}
 
 def Exit (L : Local G) (A : Finset G) (V : Set G) (w : G → ℕ) (n : ℕ) :=
-  ∃ x, L.Walk A V w L.e x n ∧ x ∉ L.power A 8
+  ∃ x, L.Walk A V w L.e x n ∧ x ∉ L.power A 4
 
 def least (cap : ℕ) (P : ℕ → Prop) : ℕ :=
   Nat.find (show ∃ n, n = cap ∨ P n from ⟨cap,Or.inl rfl⟩)
@@ -35,14 +35,14 @@ abbrev radius (L : Local G) (A : Finset G) (V : Set G) (w : G → ℕ) (cap : �
   least cap (Exit L A V w)
 
 abbrev dist (L : Local G) (A : Finset G) (V : Set G) (w : G → ℕ) (cap : ℕ) (x : G) :=
-  least cap (fun n => ∃ a ∈ L.power A 5, L.Walk A V w a x n)
+  least cap (fun n => ∃ a ∈ L.power A 3, L.Walk A V w a x n)
 
 theorem safe {x : G} {n : ℕ} (p : L.Walk A V w L.e x n)
-    (l : n < radius L A V w cap) : x ∈ L.power A 8 := by
+    (l : n < radius L A V w cap) : x ∈ L.power A 4 := by
   by_contra bad
   exact Nat.not_le_of_lt l (least_le (.inr ⟨x,p,bad⟩))
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem identity_mem (n : ℕ) (lo : 1 ≤ n) (hi : n ≤ 200) : L.e ∈ L.power A n :=
@@ -59,20 +59,20 @@ theorem radius_pos (pos : 0 < cap) (hw : ∀ v ∈ V, 0 < w v) :
   · omega
   · generalize eq : 0 = n at p
     cases p with
-    | nil => exact bad (identity_mem h 8 (by decide) (by decide))
+    | nil => exact bad (identity_mem h 4 (by decide) (by decide))
     | @step x y v k _ hv _ _ =>
       have := hw v hv
       omega
 
-/-- A cheap path from a ∈ A⁵ lifts one edge at a time. No product
+/-- A cheap path from a ∈ A³ lifts one edge at a time. No product
 with a number of letters proportional to the path length is formed. -/
 theorem copy {a x : G} {n : ℕ} (small : V ⊆ L.power A 4)
-    (ha : a ∈ L.power A 5) (p : L.Walk A V w a x n)
+    (ha : a ∈ L.power A 3) (p : L.Walk A V w a x n)
     (l : n < radius L A V w cap) :
-    ∃ z ∈ L.power A 8, L.Walk A V w L.e z n ∧ L.mul z a x := by
+    ∃ z ∈ L.power A 4, L.Walk A V w L.e z n ∧ L.mul z a x := by
   induction p with
   | nil =>
-    exact ⟨_,identity_mem h 8 (by decide) (by decide),
+    exact ⟨_,identity_mem h 4 (by decide) (by decide),
       .nil (identity_mem h 24 (by decide) (by decide)), L.left a⟩
   | @step x y v n _ hv m _ ih =>
     obtain ⟨z,hz,pz,q⟩ := ih (by omega)
@@ -82,9 +82,9 @@ theorem copy {a x : G} {n : ℕ} (small : V ⊆ L.power A 4)
     exact ⟨t,safe pt l,pt,L.assoc u q r m ▸ r⟩
 
 theorem support {x : G} (small : V ⊆ L.power A 4)
-    (l : dist L A V w cap x < radius L A V w cap) : x ∈ L.power A 13 := by
+    (l : dist L A V w cap x < radius L A V w cap) : x ∈ L.power A 7 := by
   have rc : radius L A V w cap ≤ cap := least_le (.inl rfl)
-  have p := least_spec cap (fun n => ∃ a ∈ L.power A 5, L.Walk A V w a x n)
+  have p := least_spec cap (fun n => ∃ a ∈ L.power A 3, L.Walk A V w a x n)
   rcases p with e|⟨a,ha,path⟩
   · exact False.elim ((Nat.ne_of_lt (lt_of_lt_of_le l rc)) e)
   obtain ⟨z,hz,_,q⟩ := copy h small ha path l
@@ -99,14 +99,14 @@ theorem weight_mem (pos : 0 < cap) (hw : ∀ v ∈ V, 0 < w v) (x : G) :
   have hr := radius_pos h pos hw
   exact ⟨le_max_left _ _,max_le zero_le_one (sub_le_self _ (by positivity))⟩
 
-theorem weight_one {x : G} (hx : x ∈ L.power A 5) : weight L A V w cap x = 1 := by
+theorem weight_one {x : G} (hx : x ∈ L.power A 3) : weight L A V w cap x = 1 := by
   have z : dist L A V w cap x ≤ 0 :=
     least_le (.inr ⟨x,hx,.nil (pad h hx (by decide) (by decide))⟩)
   simp [weight,Nat.eq_zero_of_le_zero z]
 
 theorem weight_support (pos : 0 < cap) (hw : ∀ v ∈ V, 0 < w v)
     (small : V ⊆ L.power A 4) (x : G) (nonzero : weight L A V w cap x ≠ 0) :
-    x ∈ L.power A 13 := by
+    x ∈ L.power A 7 := by
   have hr : 0 < (radius L A V w cap : ℝ) := Nat.cast_pos.mpr (radius_pos h pos hw)
   apply support h small (cap := cap) (w := w)
   by_contra! le
@@ -119,20 +119,20 @@ end BGT.Local
 
 namespace BGT.Local.Paths
 open Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable {V : Set G} {w : G → ℕ} {cap : ℕ}
 
 theorem edge_cost {x y v : G} (hv : v ∈ V) (m : L.mul v x y)
     (hy : y ∈ L.power A 24) :
     dist L A V w cap y ≤ dist L A V w cap x + w v := by
-  have hd := least_spec cap (fun n => ∃ a ∈ L.power A 5, L.Walk A V w a x n)
+  have hd := least_spec cap (fun n => ∃ a ∈ L.power A 3, L.Walk A V w a x n)
   rcases hd with hc | ⟨a,ha,p⟩
   · unfold dist
     rw [hc]
     exact Nat.le_trans (least_le (.inl rfl)) (Nat.le_add_right _ _)
   · exact least_le (.inr ⟨a,ha,p.step hv m hy⟩)
 
-theorem weight_edge (h : L.Approximate K A) (pos : 0 < cap)
+theorem weight_edge (h : L.Covered K A) (pos : 0 < cap)
     (hw : ∀ v ∈ V, 0 < w v) (small : V ⊆ L.power A 4)
     {x y v : G} (hv : v ∈ V) (m : L.mul v x y) :
     weight L A V w cap x - weight L A V w cap y ≤
@@ -156,6 +156,6 @@ theorem weight_edge (h : L.Approximate K A) (pos : 0 < cap)
 
 theorem radius_dichotomy :
     radius L A V w cap = cap ∨
-    ∃ x, L.Walk A V w L.e x (radius L A V w cap) ∧ x ∉ L.power A 8 :=
+    ∃ x, L.Walk A V w L.e x (radius L A V w cap) ∧ x ∉ L.power A 4 :=
   least_spec cap (Exit L A V w)
 end BGT.Local.Paths

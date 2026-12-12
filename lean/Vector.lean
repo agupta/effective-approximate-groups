@@ -5,8 +5,8 @@ public import Coeff
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ} [Fintype (Window L A)]
-variable (h : L.Approximate K A)
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget} [Fintype (Window L A)]
+variable (h : L.Covered K A)
 
 def action (g : G) : Equiv.Perm (Window L A) :=
   if hg : g ∈ L.power A 12 then (extend_shift h hg).choose else 1
@@ -23,10 +23,10 @@ theorem action_mul {x y z : G} (hx : x ∈ L.power A 12)
   apply shift_agree
   intro i hi
   have si := sv i hi
-  have p := pad h si (n := 48) (by decide) (by decide)
+  have p := pad h si (n := 60) (by decide) (by decide)
   have a := action_ext h hy i p
   exact Subtype.ext (L.assoc m a (action_ext h hz i p)
-    (action_ext h hx _ (joined h hy si (by decide) a)))
+    (action_ext h hx _ (pad h (joined h hy si (by decide) a) (by decide) (by decide))))
 
 theorem action_zero {v : Window L A → ℝ} (sv : Supported 36 v) :
     shift (action h L.e) *ᵥ v = v := by
@@ -69,7 +69,7 @@ theorem move_probe {g y : G} (hg : g ∈ L.power A 4) (hy : y ∈ L.power A 4)
   have si := sv i hi
   have e := action_ext h (pad h hg (by decide) (by decide))
   have f := action_ext h (pad h hy (by decide) (by decide))
-  have si' := pad h si (n := 48) (by decide) (by decide)
+  have si' := pad h si (n := 60) (by decide) (by decide)
   have u := e i si'
   have r := f i si'
   have q := total_mul h p si (by decide)

@@ -20,4 +20,13 @@ def Corollary14 : Prop :=
       (R : ℝ) ^ (((10 : ℝ) ^ (-8 : ℤ)) * Real.log (Real.log (R : ℝ))) * (S.card : ℝ) →
     ∃ H : Subgroup G, H.FiniteIndex ∧ Group.IsNilpotent H
 
+def Corollary14Sharp : Prop :=
+  ∀ (G : Type) [Group G] [DecidableEq G]
+    (S : Finset G), (1 : G) ∈ S → (∀ x ∈ S, x⁻¹ ∈ S) →
+    Subgroup.closure (S : Set G) = ⊤ →
+    ∀ R : ℕ, 16 ≤ R →
+    ((S ^ R).card : ℝ) ≤
+      (R : ℝ) ^ (((1 : ℝ) / 866) * Real.log (Real.log (R : ℝ))) * (S.card : ℝ) →
+    ∃ H : Subgroup G, H.FiniteIndex ∧ Group.IsNilpotent H
+
 end BGT

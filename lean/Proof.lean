@@ -18,7 +18,7 @@ theorem packingCount_pos (K : ℝ) : 0 < packingCount K :=
   Nat.mul_pos (H_pos K) (densityCount_pos _ _)
 
 theorem Regular.preimage {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
-    (h : L.Approximate K A) (R : Regular L A K)
+    (h : L.Covered K A) (R : Regular L A K)
     {r : ℕ} {c a : ℝ} (pos : 0 < a) (le : a ≤ 1) {B : Finset R.Class}
     (norm : (R.quotient h).Normal B r r c)
     (ball : ∀ q, (R.chart h).d q ≤ a → q ∈ B) :
@@ -52,6 +52,7 @@ theorem theorem210 : BGT.Theorem210 := by
     exact_mod_cast (show 1 ≤ densityCount K a from densityCount_pos _ _)
   refine ⟨D,D,normalC D,densityCount K a,normalC_one D,count,?_⟩
   intro G L A h
+  have h := h.covered
   obtain ⟨R⟩ := regular_exists hK h
   have pack := (R.chart h).dyadic (R.packing h hK)
   obtain ⟨r,hr,B,norm,ball⟩ := normal_exists (packingCount_pos K) pack

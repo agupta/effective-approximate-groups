@@ -24,13 +24,13 @@ end BGT.Spectral
 
 namespace BGT.Local
 open Spectral Classical
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
 /-- §1 leakage in operator form, with the normalisation written out.
 The cutoff is simultaneous over the 12-fold domain. -/
-theorem operator_leakage (hK : 1 ≤ K) (h : L.Approximate K A)
+theorem operator_leakage (hK : 1 ≤ K.base) (h : L.Covered K A)
     (u : Window L A → ℝ) (hu : ∀ x, u x ∈ Set.Icc (0 : ℝ) 1)
-    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 36)
+    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 24)
     (D : ℕ) (hD : 0 < D) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     ∃ t : ℝ, (D:ℝ)⁻¹ ≤ t ∧ t ≤ 2*(D:ℝ)⁻¹ ∧

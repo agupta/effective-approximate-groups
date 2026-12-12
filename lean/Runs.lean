@@ -5,7 +5,7 @@ public import Probe
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ} {S : Set G}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget} {S : Set G}
 
 theorem product_val {w : List G} {z : G} (p : L.Product w z) : L.val w = z := by
   induction w generalizing z with
@@ -15,7 +15,7 @@ theorem product_val {w : List G} {z : G} (p : L.Product w z) : L.val w = z := by
     rw [hb.single L,← ih hc] at m
     exact L.total_eq m
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem total_mul {x y : G} {i j : ℕ} (hx : x ∈ L.power A i)
@@ -79,45 +79,64 @@ theorem run_of_values {g : G} {j : ℕ} (small : S ⊆ L.power A 4)
 
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
 
-/-- Telescope a single probe along the right folds. Detection at each
-stage keeps every intermediate point in the fourfold domain. -/
-theorem probe_run (hK : 1 ≤ K) (hg : g ∈ L.power A 4) (ext : Extends g σ)
-    {c : ℝ} (hc : 0 ≤ c) (p : Probe σ c)
-    {j : ℕ} (cost : (j:ℝ)*c ≤ ((H K:ℝ)^20)⁻¹) : Run L (shifts L A K) g j := by
-  apply run_of_values h (fun _ hz => hz.1)
+def Monitored (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
+    (g : G) (j : ℕ) :=
+  Run L (shifts L A K) g j ∧
+  ∀ i ≤ j, ∃ z, L.Product (List.replicate i g) z ∧ ∃ τ : Equiv.Perm (Window L A),
+    Extends z τ ∧ Probe τ (8*(cutoffD K:ℝ))⁻¹
+
+/-- Each prefix is tested on the high power and then interpolated. -/
+theorem probe_run (hK : 1 ≤ K.base) (hg : g ∈ L.power A 4) (ext : Extends g σ)
+    {c : ℝ} (hc : 0 ≤ c) (p : PowerProbe σ c)
+    {j : ℕ} (cost : (j:ℝ)*c ≤ ((16*(cutoffD K:ℝ))⁻¹)^32) : Monitored L A K g j := by
+  have sm : (8*(cutoffD K:ℝ))⁻¹ ≤ (272*(unitCost K:ℝ))⁻¹ :=
+    inv_anti₀ (by have := unit_pos K; positivity)
+      (by rw [cutoffD,Nat.cast_mul]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) (unitCost K)])
   have aux (i : ℕ) (le : i ≤ j) :
       let z := L.val (List.replicate i g)
-      z ∈ shifts L A K ∧ ∃ τ : Equiv.Perm (Window L A), Extends z τ ∧ Probe τ (i*c) := by
+      z ∈ shifts L A K ∧ ∃ τ : Equiv.Perm (Window L A), Extends z τ ∧ PowerProbe τ (i*c) := by
     induction i with
     | zero =>
       have e : Extends (L.e) (1 : Equiv.Perm (Window L A)) := fun _ _ => L.left _
-      have b : Probe (1 : Equiv.Perm (Window L A)) (0*c) := by
+      have b : PowerProbe (1 : Equiv.Perm (Window L A)) (0*c) := by
         intro x _
         simp [normSq,delta]
       simp only [List.replicate_zero,Nat.cast_zero]
-      exact ⟨probe_shift h hK e (by positivity) (by rw [zero_mul]; positivity) b,1,e,b⟩
+      exact ⟨probe_shift h hK e (by positivity) sm (interpolate h e (by positivity) (by rw [zero_mul]; positivity) b),1,e,b⟩
     | succ i ih =>
       obtain ⟨hz,τ,et,q⟩ := ih (by omega)
       have m := total_mul h hg hz.1 (by decide)
       have sy := joined h hg hz.1 (by decide) m
       obtain ⟨π,ep⟩ := extend_shift h (pad h sy (n := 12) (by decide) (by decide))
-      have r := probe_mul h (pad h hz.1 (by decide) (by decide)) ext et ep m hc
+      have r := probe_mul h hz.1 ext et ep m hc
         (by positivity) p q
       rw [show c+(i:ℝ)*c = (↑(i+1:ℕ):ℝ)*c by push_cast; ring] at r
-      have b : (↑(i+1:ℕ):ℝ)*c ≤ ((H K:ℝ)^20)⁻¹ :=
+      have b : (↑(i+1:ℕ):ℝ)*c ≤ ((16*(cutoffD K:ℝ))⁻¹)^32 :=
         (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr le) hc).trans cost
       rw [List.replicate_succ]
-      exact ⟨probe_shift h hK ep (by positivity) b r,π,ep,r⟩
-  exact fun i _ le => (aux i le).1
+      exact ⟨probe_shift h hK ep (by positivity) sm (interpolate h ep (by positivity) b r),π,ep,r⟩
+  have mem (i : ℕ) (hi : i ≤ j) := (aux i hi).1
+  refine ⟨run_of_values h (fun _ hz => hz.1) (fun i _ le => mem i le),?_⟩
+  intro i hi
+  obtain ⟨_,τ,et,q⟩ := aux i hi
+  refine ⟨_,controlled_product h (S := {g}) (n := i) ?_ (by simp) ?_,τ,et,
+    interpolate h et (by positivity)
+      ((mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hi) hc).trans cost) q⟩
+  · intro w len all
+    rw [show w = List.replicate w.length g from by
+      apply List.ext_getElem
+      · simp
+      intro k hk _
+      simpa using all w[k] (List.getElem_mem hk)]
+    exact (mem _ (len.trans hi)).1
+  · intro x hx
+    exact (List.mem_replicate.mp hx).2
 
-theorem cell_runs (hK : 1 ≤ K) {D j : ℕ} (hd : 0 < D)
-    (cost : (j:ℝ)*(5*(D:ℝ)⁻¹) ≤ ((H K:ℝ)^20)⁻¹) :
-    ∃ F ⊆ A, A.card ≤ cellCount (H K) D * F.card ∧
+theorem cell_runs (hK : 1 ≤ K.base) {D j : ℕ} (hd : 0 < D)
+    (cost : (j:ℝ)*(5*(precision (branch K) D:ℝ)⁻¹) ≤ ((16*(cutoffD K:ℝ))⁻¹)^32) :
+    ∃ F ⊆ A, A.card ≤ cellCount (stageMass K) (branch K) D * F.card ∧
       ∀ s ∈ F, ∀ t ∈ F, ∀ g, L.mul s (L.inv t) g →
-        Run L (shifts L A K) g j ∧
-        ∀ π : Equiv.Perm (Window L A), Extends g π →
-        ∀ x, Supported 36 x →
-          normSq (delta π (L.kernel A *ᵥ x)) ≤ (5*(D:ℝ)⁻¹)^2 * normSq x := by
+        Monitored L A K g j := by
   obtain ⟨F,sub,size,close⟩ := kernel_cell h hK hd
   refine ⟨F,sub,size,?_⟩
   intro s hs t ht v m
@@ -125,7 +144,6 @@ theorem cell_runs (hK : 1 ≤ K) {D j : ℕ} (hd : 0 < D)
     (by decide) m) (n := 4) (by decide) (by decide)
   obtain ⟨τ,et⟩ := extend_shift h (pad h hv (n := 12) (by decide) (by decide))
   have b := close s hs t ht v m
-  exact ⟨probe_run h hK hv et (by positivity) (fun x sx => b τ et x
-    (fun i nz => pad h (sx i nz) (by decide) (by decide))) cost,b⟩
+  exact probe_run h hK hv et (by positivity) (b τ et) cost
 
 end BGT.Local.Paths

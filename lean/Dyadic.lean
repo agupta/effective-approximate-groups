@@ -38,11 +38,11 @@ theorem left_isometry {x y z : G} (le : 3*C.d x + 2*C.d y + 2*C.d z ≤ 1) :
   rw [C.inv_total (by linarith),C.assoc (by rw [C.inv,C.inv]; linarith),
     C.left_undo (by linarith)]
 
-theorem cover {a : ℝ} (pos : 0 < a) (le : a ≤ 1/10) {α : Type} [Fintype α]
+theorem cover_at {a s : ℝ} (pos : 0 < s) (le : a ≤ 1/10) {α : Type} [Fintype α]
     (f : α → G) (small : ∀ i, C.d (f i) ≤ a) :
-    ∃ B : Finset α, C.Packed a (a/2) (fun i : ↥B => f i.val) ∧
-      ∀ i, ∃ j ∈ B, C.dist (f j) (f i) < a/2 := by
-  let ok := fun B : Finset α => ∀ i ∈ B, ∀ j ∈ B, C.dist (f i) (f j) < a/2 → i = j
+    ∃ B : Finset α, C.Packed a s (fun i : ↥B => f i.val) ∧
+      ∀ i, ∃ j ∈ B, C.dist (f j) (f i) < s := by
+  let ok := fun B : Finset α => ∀ i ∈ B, ∀ j ∈ B, C.dist (f i) (f j) < s → i = j
   let S := univ.filter ok
   have emp : ∅ ∈ S := mem_filter.mpr ⟨mem_univ _,by simp [ok]⟩
   obtain ⟨B,hB,maximal⟩ := exists_max_image S Finset.card ⟨_,emp⟩
@@ -67,6 +67,12 @@ theorem cover {a : ℝ} (pos : 0 < a) (le : a ≤ 1/10) {α : Type} [Fintype α]
   have b := maximal _ add
   rw [card_insert_of_notMem out] at b
   omega
+
+theorem cover {a : ℝ} (pos : 0 < a) (le : a ≤ 1/10) {α : Type} [Fintype α]
+    (f : α → G) (small : ∀ i, C.d (f i) ≤ a) :
+    ∃ B : Finset α, C.Packed a (a/2) (fun i : ↥B => f i.val) ∧
+      ∀ i, ∃ j ∈ B, C.dist (f j) (f i) < a/2 := by
+  exact C.cover_at (by positivity) le f small
 
 theorem dyadic_of_le_pow {P D : ℕ} (p : C.HalfPacking P) (hD : P ≤ 2^D) :
     C.Packing D P := by

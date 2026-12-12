@@ -6,82 +6,101 @@ noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
 
-section
-variable {b t : ℝ} (big : 4096 ≤ b)
-include big
+def scale (K : Budget) := (131072*(unitCost K:ℝ))⁻¹
 
-theorem test_cost (ht : 0 ≤ t) (hi : t ≤ 2*(b^30)⁻¹) :
-    2*(200*(b^22)⁻¹)^2*b + 8*t^2 ≤ ((b^20)⁻¹)^2 := by
-  have hp : 0 < b := by linarith
-  have h1 : 1 ≤ b := by linarith
+def testLength (K : Budget) := 32*H K*(cutoffD K)^3*spread K*(131072*unitCost K)
+
+theorem testLength_pos (K : Budget) : 0 < testLength K := by
+  have := H_pos K
+  have := cutoffD_pos K
+  have := spread_pos K
+  have := unit_pos K
+  unfold testLength
+  positivity
+
+theorem scale_pos (K : Budget) : 0 < scale K := by
+  have := unit_pos K
+  unfold scale
+  positivity
+
+theorem test_cost (K : Budget) {t : ℝ} (ht : 0 ≤ t) (hi : t ≤ 2*(cutoffD K:ℝ)⁻¹) :
+    2*(200*scale K)^2*1 + 8*t^2 ≤ ((272*(unitCost K:ℝ))⁻¹)^2 := by
+  have hp := unit_pos K
   calc
-    _ ≤ 2*(200*(b^22)⁻¹)^2*b + 8*(2*(b^22)⁻¹)^2 := by
-      have e := hi.trans (mul_le_mul_of_nonneg_left (inv_anti₀ (pow_pos hp _)
-        (pow_le_pow_right₀ h1 (show 22 ≤ 30 by decide))) (by norm_num))
-      gcongr
+    _ ≤ 2*(200*scale K)^2*1 + 8*(2*(cutoffD K:ℝ)⁻¹)^2 := by gcongr
     _ ≤ _ := by
+      unfold scale cutoffD
+      push_cast
       field_simp
-      have p := mul_le_mul_of_nonneg_right (show 80032 ≤ b^2 by nlinarith) hp.le
-      nlinarith [pow_le_pow_right₀ h1 (show 3 ≤ 4 by decide)]
+      norm_num
 
-theorem test_small : b*((b^20)⁻¹)^2 < 1 := by
-  have hp : 0 < b := by linarith
+theorem run_small (K : Budget) : (100*scale K)^2 ≤ 1/8 := by
+  have hp : 1 ≤ (unitCost K:ℝ) := by exact_mod_cast unit_pos K
+  unfold scale
   field_simp
-  exact one_lt_pow₀ (by linarith) (by decide)
+  nlinarith
 
-theorem run_small : (100*(b^22)⁻¹)^2 ≤ 1/8 := by
-  have hp : 0 < b := by linarith
+theorem sharp_cost (K : Budget) {j : ℝ} (hj : 0 < j) :
+    4*(1/8) + 32*j^2*((4*(H K:ℝ)*(cutoffD K:ℝ)^3)^2*((spread K:ℝ)^2*(j⁻¹)^2)) ≤
+      j^2*(((testLength K:ℝ)/j)*scale K)^2 := by
+  have hp := unit_pos K
+  have high : 1 ≤ (H K:ℝ)^2*(cutoffD K:ℝ)^6*(spread K:ℝ)^2 := by
+    have a : 1 ≤ (H K:ℝ) := by exact_mod_cast H_pos K
+    have b : 1 ≤ (cutoffD K:ℝ) := by exact_mod_cast cutoffD_pos K
+    have c : 1 ≤ (spread K:ℝ) := by exact_mod_cast spread_pos K
+    exact one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (one_le_pow₀ a) (one_le_pow₀ b)) (one_le_pow₀ c)
+  unfold testLength scale
+  push_cast
   field_simp
-  nlinarith [pow_le_pow_right₀ (show 1 ≤ b by linarith) (show 2 ≤ 44 by decide)]
+  linarith only [high]
 
-theorem sharp_cost {j : ℝ} (hj : 0 < j) :
-    4*(100*(b^22)⁻¹)^2 + 32*j^2*((4*b*(b^30)^3)^2*(b*(j⁻¹)^2)) ≤
-      j^2*((b^120/j)*(b^22)⁻¹)^2 := by
-  have hp : 0 < b := by linarith
-  have h1 : 1 ≤ b := by linarith
+theorem dense_cost (K : Budget) :
+    (2*((8*(cutoffD K:ℝ))⁻¹)^2 + 2*((spread K:ℝ)^2*((extra K:ℝ)⁻¹)^2))*
+      (((cutoffD K:ℝ)⁻¹)⁻¹)^2 ≤ 1/8 := by
+  have hp := cutoffD_pos K
+  have sp := spread_pos K
+  rw [inv_inv,extra]
+  push_cast
   field_simp
-  have e := pow_le_pow_right₀ h1 (show 228 ≤ 240 by decide)
-  have f := mul_le_mul_of_nonneg_right big (show 0 ≤ b^227 by positivity)
-  have g := le_self_pow₀ h1 (show 227 ≠ 0 by decide)
-  linarith
+  norm_num
 
-theorem dense_cost {n j d : ℝ} (hn : 0 < n) (ej : j = b^120*n) (ed : d = 5*j*b^20) :
-    j * (5*d⁻¹) ≤ (b^20)⁻¹ ∧
-    (2*(5*d⁻¹)^2 + 2*(b*(j⁻¹)^2))*(((b^30)⁻¹)⁻¹)^2 ≤ (n⁻¹*(b^22)⁻¹)^2 := by
-  have hp : 0 < b := by linarith
-  have h1 : 1 ≤ b := by linarith
-  have hj : 0 < j := by rw [ej]; positivity
-  have hd : 5*d⁻¹ ≤ j⁻¹ := by
-    rw [ed]
-    field_simp
-    exact one_le_pow₀ h1
-  constructor
-  · rw [ed]
-    exact le_of_eq (by field_simp)
-  calc
-    _ ≤ (2*(j⁻¹)^2 + 2*(b*(j⁻¹)^2))*(((b^30)⁻¹)⁻¹)^2 := by
-      have : 0 < d := by rw [ed]; positivity
-      gcongr
-    _ ≤ _ := by
-      rw [ej,inv_inv]
-      field_simp
-      nlinarith [pow_le_pow_right₀ h1 (show 2 ≤ 136 by decide)]
+def demand (K : Budget) (n : ℕ) :=
+  5 * (extra K * (testLength K * n)) * (16*cutoffD K)^32
 
-end
+theorem resolution_exists (K : Budget) (n : ℕ) : ∃ d : ℕ, 0 < d ∧ demand K n ≤ precision (branch K) d :=
+  ⟨demand K n + 1, Nat.succ_pos _,(Nat.le_succ _).trans
+    ((le_self_pow₀ (Nat.succ_pos _) (by decide : 32 ≠ 0)).trans
+      (Nat.le_mul_of_pos_left _ (pow_pos (branch_pos K) 240)))⟩
 
-def testLength (K : ℝ) := H K ^ 120
-def resolution (K : ℝ) (n : ℕ) := 5 * (testLength K * n) * H K ^ 20
-def coverCount (K : ℝ) (n : ℕ) := cellCount (H K) (resolution K n)
-def scale (K : ℝ) := ((H K:ℝ)^22)⁻¹
+/-- Only the 32nd root of the demand enters the rank estimate. -/
+def resolution (K : Budget) (n : ℕ) := Nat.find (resolution_exists K n)
 
-theorem testLength_pos (K : ℝ) : 0 < testLength K := pow_pos (H_pos K) _
-theorem scale_pos (K : ℝ) : 0 < scale K := inv_pos.mpr (pow_pos (Nat.cast_pos.mpr (H_pos K)) _)
+theorem resolution_spec (K : Budget) (n : ℕ) :
+    0 < resolution K n ∧ demand K n ≤ precision (branch K) (resolution K n) :=
+  Nat.find_spec (resolution_exists K n)
 
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+theorem resolution_cost (K : Budget) (n : ℕ) :
+    ((extra K * (testLength K * n) : ℕ):ℝ) * (5*(precision (branch K) (resolution K n):ℝ)⁻¹)
+      ≤ ((16*(cutoffD K:ℝ))⁻¹)^32 := by
+  have hp := branch_pos K
+  have cp := cutoffD_pos K
+  have hd : 0 < (resolution K n:ℝ) := Nat.cast_pos.mpr (resolution_spec K n).1
+  have pd : 0 < (precision (branch K) (resolution K n):ℝ) := by
+    unfold precision
+    push_cast
+    positivity
+  rw [inv_pow,← mul_assoc,mul_comm _ (5:ℝ),← div_eq_mul_inv,
+    div_le_iff₀ (by positivity),inv_mul_eq_div,le_div_iff₀ (by positivity)]
+  exact_mod_cast (resolution_spec K n).2
+
+def coverCount (K : Budget) (n : ℕ) := cellCount (stageMass K) (branch K) (resolution K n)
+
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
 /-- The output of the second spectral cut. The same length function is
 used for the power tests and for cells at every finer scale. -/
-structure Tests (L : Local G) (A : Finset G) (K : ℝ) where
+structure Tests (L : Local G) (A : Finset G) (K : Budget) where
   q : G → ℝ
   nonneg : ∀ g, 0 ≤ q g
   zero : q L.e = 0

@@ -7,28 +7,64 @@ public import Commutator
 noncomputable section
 namespace BGT.Local
 open Spectral Matrix Classical
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
-def H (K : ℝ) : ℕ := (max 2 ⌈K⌉₊)^60
+def H (K : Budget) : ℕ := param K ^ 5 * branch K ^ 18
+theorem H_pos (K : Budget) : 0 < H K := Nat.mul_pos (pow_pos (param_pos K) _) (pow_pos (branch_pos K) _)
 
-theorem H_pos (K : ℝ) : 0 < H K := by
-  unfold H
-  exact pow_pos (by omega) _
+def unitCost (K : Budget) := param K ^ 4 * branch K
+def spread (K : Budget) := param K ^ 3 * branch K ^ 9
+def cutoffD (K : Budget) := 2048 * unitCost K
+def extra (K : Budget) := 8 * cutoffD K * spread K
 
-theorem bound_H (hK : 1 ≤ K) : K^59 ≤ (H K : ℝ) := by
-  unfold H
-  rw [Nat.cast_pow]
-  have le : K ≤ ((max 2 ⌈K⌉₊ : ℕ) : ℝ) :=
-    (Nat.le_ceil K).trans (Nat.cast_le.mpr (le_max_right _ _))
-  exact (pow_le_pow_left₀ (zero_le_one.trans hK) le 59).trans
-    (pow_le_pow_right₀ (hK.trans le) (by decide))
+theorem unit_pos (K : Budget) : 0 < unitCost K :=
+  Nat.mul_pos (pow_pos (param_pos K) _) (branch_pos K)
+theorem spread_pos (K : Budget) : 0 < spread K :=
+  Nat.mul_pos (pow_pos (param_pos K) _) (pow_pos (branch_pos K) _)
+theorem cutoffD_pos (K : Budget) : 0 < cutoffD K := Nat.mul_pos (by decide) (unit_pos K)
+theorem extra_pos (K : Budget) : 0 < extra K :=
+  Nat.mul_pos (Nat.mul_pos (by decide) (cutoffD_pos K)) (spread_pos K)
+
+open Finset
+
+def patch (L : Local G) (A : Finset G) [Fintype (Window L A)] (i : ℕ) :=
+  univ.filter fun x : Window L A => x.val ∈ L.power A (i+1)
+
+theorem patch_size [Fintype (Window L A)] (h : L.Covered K A) (_hK : 1 ≤ K.base)
+    {i : ℕ} (hi : i+3 ≤ 200) :
+    ((patch L A i).card:ℝ) ≤ (multiplier (param K) (branch K) i:ℝ) * A.card := by
+  obtain ⟨B,hB,b⟩ := growth h i hi
+  have sub : (patch L A i).image Subtype.val ⊆ B :=
+    fun _ hx => by
+      obtain ⟨x,hm,rfl⟩ := mem_image.mp hx
+      exact hB (mem_filter.mp hm).2
+  have le := card_le_card sub
+  rw [card_image_of_injective _ Subtype.val_injective] at le
+  exact (Nat.cast_le.mpr le).trans b
+
+theorem patch_energy [Fintype (Window L A)] (h : L.Covered K A) (hK : 1 ≤ K.base)
+    {i : ℕ} (hi : i+3 ≤ 200) (u : Window L A → ℝ)
+    (hu : ∀ x, u x ∈ Set.Icc (0:ℝ) 1)
+    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A (i+1)) :
+    mass (weighted u) ≤ (multiplier (param K) (branch K) i:ℝ) := by
+  have pos := card_pos h
+  unfold mass
+  rw [← sum_subset (subset_univ (patch L A i)) (by
+    intro x _ hx
+    have z : u x = 0 := Classical.byContradiction fun e => hx (mem_filter.mpr ⟨mem_univ _,supp x e⟩)
+    simp [weighted,z])]
+  apply (sum_le_sum (s := patch L A i) (fun x _ => row_energy h u hu x)).trans
+  rw [sum_const,nsmul_eq_mul]
+  exact (mul_le_mul_of_nonneg_right (patch_size h hK hi)
+    (by positivity : 0 ≤ (A.card:ℝ)⁻¹)).trans_eq (by field_simp)
 
 /-- From the original local hypothesis, for each diagonal weight and
 each reciprocal cutoff, construct the actual spectral projection.
 The final inequality is the squared Frobenius form, before the
 commutator is estimated by the translation of the weight. -/
-theorem cutoff (hK : 1 ≤ K) (h : L.Approximate K A)
+theorem cutoff (hK : 1 ≤ K.base) (h : L.Covered K A)
     (u : Window L A → ℝ) (hu : ∀ x, u x ∈ Set.Icc (0 : ℝ) 1)
+    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 24)
     (D : ℕ) (hD : 0 < D) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let T := weighted u
@@ -42,7 +78,7 @@ theorem cutoff (hK : 1 ≤ K) (h : L.Approximate K A)
         d^2 * mass ((1-P)*U*P) ≤ mass (U*T - T*U) := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   have ht := hermitian h u
-  have bound := (spectral_mass ht).le.trans ((energy h u hu).trans (bound_H hK))
+  have bound : ∑ i, ht.eigenvalues i ^ 2 ≤ (H K:ℝ) := (spectral_mass ht).le.trans ((patch_energy h hK (i := 23) (by decide) u hu supp).trans_eq rfl)
   obtain ⟨t,lo,hi,sep⟩ := gap ht.eigenvalues (H K) D (H_pos K) hD bound
   have hp := projection_laws ht t
   exact ⟨t,lo,hi,sep,hp.1,hp.2,fun U => sylvester ht t _ (by positivity) sep U⟩
@@ -51,13 +87,13 @@ end BGT.Local
 
 namespace BGT.Local
 open Spectral Matrix Classical
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
 /-- Every allowed local shift has a permutation extension. For any one
 of them the squared commutator bound uses only the weight displacement. -/
-theorem comm_bound [Fintype (Window L A)] (h : L.Approximate K A)
+theorem comm_bound [Fintype (Window L A)] (h : L.Covered K A)
     (u : Window L A → ℝ) (hu : ∀ x, u x ∈ Set.Icc (0 : ℝ) 1)
-    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 36)
+    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 24)
     {g : G} (hg : g ∈ L.power A 12) {σ : Equiv.Perm (Window L A)}
     (ext : Extends g σ) :
     mass (shift σ * weighted u - weighted u * shift σ) ≤
@@ -68,15 +104,16 @@ theorem comm_bound [Fintype (Window L A)] (h : L.Approximate K A)
       ⟨fun p => reverse_edge h (x := i) (y := j) p,fun p => reverse_edge h (x := j) (y := i) p⟩
     simp only [kernel,of_apply,e]
   · intro i j a b
-    simp only [kernel,of_apply,edge_shift h hg ext i j (supp _ a) (supp _ b)]
+    simp only [kernel,of_apply,edge_shift h hg ext i j (pad h (supp _ a) (by decide) (by decide))
+      (pad h (supp _ b) (by decide) (by decide))]
   · intro i
     simpa [weighted] using row_energy h (fun _ => 1) (by intro; simp) i
 
 /-- The same projection works for all g in A¹². No abstract spectral,
 commutator, gap or local extension assumptions. -/
-theorem leakage (hK : 1 ≤ K) (h : L.Approximate K A)
+theorem leakage (hK : 1 ≤ K.base) (h : L.Covered K A)
     (u : Window L A → ℝ) (hu : ∀ x, u x ∈ Set.Icc (0 : ℝ) 1)
-    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 36)
+    (supp : ∀ x, u x ≠ 0 → x.val ∈ L.power A 24)
     (D : ℕ) (hD : 0 < D) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     ∃ t : ℝ, (D:ℝ)⁻¹ ≤ t ∧ t ≤ 2*(D:ℝ)⁻¹ ∧
@@ -86,7 +123,7 @@ theorem leakage (hK : 1 ≤ K) (h : L.Approximate K A)
         mass ((1-P)*shift σ*P) ≤ (4*(H K:ℝ)*(D:ℝ)^3)^2 *
           ((∑ i, (u i - u (σ i))^2) * (A.card : ℝ)⁻¹) := by
   letI : Fintype (Window L A) := (finite_window h).fintype
-  obtain ⟨t,lo,hi,_,p,s,b⟩ := cutoff hK h u hu D hD
+  obtain ⟨t,lo,hi,_,p,s,b⟩ := cutoff hK h u hu supp D hD
   have hp : 0 < (H K:ℝ) := Nat.cast_pos.mpr (H_pos K)
   refine ⟨t,lo,(le_add_of_nonneg_right (by positivity)).trans hi,p,s,?_⟩
   intro g hg

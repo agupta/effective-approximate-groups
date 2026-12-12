@@ -5,12 +5,12 @@ public import Telescope
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ} [Fintype (Window L A)]
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget} [Fintype (Window L A)]
 
-def defect (K : ℝ) := (slope K * scale K)^2
+def defect (K : Budget) := (slope K * scale K)^2
 
 namespace Model
-variable (h : L.Approximate K A) (M : Model L A K)
+variable (h : L.Covered K A) (M : Model L A K)
 variable {g y z : G}
 
 theorem mixed_identity (hg : g ∈ L.power A 4) (hy : y ∈ L.power A 4) (m : L.mul g y z)

@@ -5,7 +5,7 @@ public import Plateau
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ} [Fintype (Window L A)]
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget} [Fintype (Window L A)]
 variable {g : G} {σ : Equiv.Perm (Window L A)}
 
 def rates (P : Matrix (Window L A) (Window L A) ℝ) (g : G) : Set ℝ :=
@@ -52,7 +52,7 @@ theorem gauge_op (ext : Extends g σ) {a : ℝ} (b : gauge P g ≤ a) :
     OpSq ((1-shift σ)*P) (a^2) :=
   (gauge_bound ext).mono (pow_le_pow_left₀ (gauge_nonneg _ _) b _)
 
-variable (h : L.Approximate K A) (supp : ∀ x, Supported 36 (P *ᵥ x))
+variable (h : L.Covered K A) (supp : ∀ x, Supported 36 (P *ᵥ x))
 include h supp
 
 theorem gauge_of_op (ext : Extends g σ) {a : ℝ} (ha : 0 ≤ a)
@@ -64,7 +64,7 @@ theorem gauge_of_op (ext : Extends g σ) {a : ℝ} (ha : 0 ≤ a)
   have e : delta τ (P *ᵥ x) = delta σ (P *ᵥ x) := by
     apply delta_congr
     intro i nz
-    have hi := pad h (supp x i nz) (n := 48) (by decide) (by decide)
+    have hi := pad h (supp x i nz) (n := 60) (by decide) (by decide)
     exact Subtype.ext (L.unique (et i hi) (ext i hi))
   rw [e]
   exact op_delta.mp op x
@@ -96,7 +96,7 @@ theorem gauge_inv_le (hg : g ∈ L.power A 12) : gauge P (L.inv g) ≤ gauge P g
     intro i nz
     have hi := supp x i nz
     have q := ep _ (pad h hi (by decide) (by decide))
-    have s := et _ (joined h (inverse_power h hg (by decide)) hi (by decide) q)
+    have s := et _ (pad h (joined h (inverse_power h hg (by decide)) hi (by decide) q) (by decide) (by decide))
     exact (Equiv.eq_symm_apply _).mpr (Subtype.ext (L.assoc (L.rightInv g) q (L.left _) s).symm)
   rw [eq]
   refine le_trans (le_of_eq ?_) (op_delta.mp (gauge_bound et) x)

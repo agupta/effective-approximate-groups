@@ -111,7 +111,7 @@ def chart : Chart L where
 end Initial
 
 namespace Paths.Regular
-variable {A : Finset G} {K : ℝ} (h : L.Approximate K A) (R : Regular L A K)
+variable {A : Finset G} {K : Budget} (h : L.Covered K A) (R : Regular L A K)
 
 def size (x : R.Class) := 10 * R.t (R.rep x)
 

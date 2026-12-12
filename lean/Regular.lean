@@ -5,11 +5,11 @@ public import Defect
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
-def stretch (K : ℝ) : ℝ := 1000000 * (1 + slope K + defect K)
+def stretch (K : Budget) : ℝ := 1000000 * (1 + slope K + defect K)
 
-theorem stretch_spec (K : ℝ) :
+theorem stretch_spec (K : Budget) :
     0 < stretch K ∧ 1000*slope K ≤ stretch K ∧ 1000000*defect K ≤ stretch K := by
   have a := slope_pos K
   have b : 0 ≤ defect K := sq_nonneg _
@@ -20,7 +20,7 @@ theorem stretch_spec (K : ℝ) :
 
 /-- Coefficient lengths normalized so that words of cost at most 200
 remain in the unit ball of the first power tests. -/
-structure Regular (L : Local G) (A : Finset G) (K : ℝ) extends Tests L A K where
+structure Regular (L : Local G) (A : Finset G) (K : Budget) extends Tests L A K where
   I : Type
   v : G → I → ℝ
   t : G → ℝ
@@ -35,9 +35,11 @@ structure Regular (L : Local G) (A : Finset G) (K : ℝ) extends Tests L A K whe
   normal : ∀ {g y}, g ∈ toTests.ball 4 → y ∈ toTests.ball 4 → t g = 0 →
     q (conjugate L y g) = 0
 
-def Model.regular [Fintype (Window L A)] (h : L.Approximate K A) (M : Model L A K) :
+def Model.regular [Fintype (Window L A)] (h : L.Covered K A) (M : Model L A K) :
     Regular L A K := by
-  obtain ⟨hp,sl,df⟩ := stretch_spec K
+  have hp := (stretch_spec K).1
+  have sl := (stretch_spec K).2.1
+  have df := (stretch_spec K).2.2
   refine ⟨M.toTests,Bool × M.Index,fun g i => stretch K * M.vector h g i,
     fun g => stretch K * M.length h g,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · exact fun hg => mul_nonneg hp.le (M.length_nn h hg)
@@ -73,13 +75,13 @@ def Model.regular [Fintype (Window L A)] (h : L.Approximate K A) (M : Model L A 
     rw [eq,mul_zero] at a
     exact le_antisymm a (M.nonneg _)
 
-theorem regular_exists (hK : 1 ≤ K) (h : L.Approximate K A) : Nonempty (Regular L A K) := by
+theorem regular_exists (hK : 1 ≤ K.base) (h : L.Covered K A) : Nonempty (Regular L A K) := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   obtain ⟨M⟩ := model_exists hK h
   exact ⟨M.regular h⟩
 
 namespace Regular
-variable (h : L.Approximate K A) (R : Regular L A K)
+variable (h : L.Covered K A) (R : Regular L A K)
 
 def inner (a : ℝ) : Set G := {g | g ∈ R.toTests.ball 1 ∧ R.t g ≤ a}
 

@@ -3,10 +3,10 @@ public import Subgroup
 
 @[expose] public section
 namespace BGT.Local
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
-variable (h : L.Approximate K A)
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
+variable (h : L.Covered K A)
 
-theorem letter {x : G} (hx : x ∈ A) (h : L.Approximate K A) :
+theorem letter {x : G} (hx : x ∈ A) (h : L.Covered K A) :
     x ∈ L.power A 1 := by
   obtain ⟨z,p⟩ := L.shorter h [x] (by simp) (by simp [hx])
   exact ⟨[x],⟨rfl,by simp [hx]⟩,p.single L ▸ p⟩
@@ -72,12 +72,12 @@ theorem restricted_shift {s x y sx sy : G} (hs : s ∈ A)
 end BGT.Local
 
 namespace BGT.Local
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
 theorem inverse_of_left {x y : G} (m : L.mul y x L.e) : L.inv x = y :=
   L.assoc m (L.rightInv x) (L.left _) (L.right _)
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem inverse_power {n : ℕ} {x : G} (hx : x ∈ L.power A n) (l : n ≤ 100) :

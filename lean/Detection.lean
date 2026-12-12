@@ -5,8 +5,8 @@ public import Prices
 noncomputable section
 namespace BGT.Local
 open Matrix Finset Classical Spectral
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
-variable (h : L.Approximate K A)
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
+variable (h : L.Covered K A)
 include h
 
 /-- If translated A² intersects A², cancel on the 200-fold window. -/
@@ -16,17 +16,17 @@ theorem overlap {x y g : G} (hx : x ∈ L.power A 2) (hy : y ∈ L.power A 2)
   rwa [← L.assoc m (L.rightInv x) t (L.right g)]
 
 variable [Fintype (Window L A)] (u : Window L A → ℝ)
-  (one : ∀ x : Window L A, x.val ∈ L.power A 4 → u x = 1)
+  (one : ∀ x : Window L A, x.val ∈ L.power A 2 → u x = 1)
 
 include one in
 theorem row_full (x : Window L A) (hx : x.val ∈ A) :
     ∑ y, weighted u x y = 1 := by
-  have hx4 := pad h (letter hx h) (n := 4) (by decide) (by decide)
-  rw [← Paths.smooth_one (V := ∅) (w := fun _ => 1) (cap := 1) h x hx4]
+  have hx2 := pad h (letter hx h) (n := 2) (by decide) (by decide)
+  rw [← Paths.smooth_one (V := ∅) (w := fun _ => 1) (cap := 1) h x hx2]
   unfold Paths.smooth mulVec dotProduct
   apply sum_congr rfl
   intro y _
-  simp only [weighted,of_apply,one x hx4,one_mul]
+  simp only [weighted,of_apply,one x hx2,one_mul]
   by_cases e : L.Edge A x y
   · obtain ⟨a,ha,m⟩ := e
     have hy := joined h (letter hx h) (letter ha h) (by decide) m
@@ -90,31 +90,38 @@ theorem output_mass :
   · simp [indicator,hy]
 
 include one in
-theorem test_lower (hK : 1 ≤ K) :
-    (A.card:ℝ) ≤ (H K:ℝ) * normSq (weighted u *ᵥ L.indicator A) := by
+theorem test_lower (hK : 1 ≤ K.base) :
+    (A.card:ℝ) ≤ (param K:ℝ) * normSq (weighted u *ᵥ L.indicator A) := by
   let f := weighted u *ᵥ L.indicator A
-  have cs := sum_mul_sq_le_sq_mul_sq univ (fun _ : Window L A => (1:ℝ)) f
-  have mass : ∑ i, f i = (A.card:ℝ) := output_mass h u one
-  simp only [one_mul,one_pow,sum_const,card_univ,nsmul_eq_mul,mul_one,mass] at cs
-  have b := (window_size h).trans (mul_le_mul_of_nonneg_right (bound_H hK) (Nat.cast_nonneg _))
-  have c := cs.trans (mul_le_mul_of_nonneg_right b (by positivity))
+  let B := patch L A 1
+  have cs := sum_mul_sq_le_sq_mul_sq B (fun _ : Window L A => (1:ℝ)) f
+  have mass : ∑ i ∈ B, f i = (A.card:ℝ) := by
+    refine (sum_subset (subset_univ B) ?_).trans (output_mass h u one)
+    intro i _ hi
+    exact Classical.byContradiction fun e => hi (mem_filter.mpr ⟨mem_univ _,test_support h u e⟩)
+  simp only [one_mul,one_pow,sum_const,nsmul_eq_mul,mul_one,mass] at cs
+  have b : (B.card:ℝ) ≤ (param K:ℝ) * A.card := by
+    simpa [B,multiplier] using patch_size h hK (i := 1) (by decide)
+  have c := cs.trans (mul_le_mul b
+    (sum_le_sum_of_subset_of_nonneg (f := fun i => f i ^ 2)
+      (subset_univ B) (by intros; positivity)) (by positivity) (by positivity))
   apply le_of_mul_le_mul_left _ (card_pos h)
-  change (A.card:ℝ)*A.card ≤ (A.card:ℝ)*((H K:ℝ)*(∑ i, f i ^ 2))
+  change (A.card:ℝ)*A.card ≤ (A.card:ℝ)*((param K:ℝ)*(∑ i, f i ^ 2))
   exact (pow_two _).ge.trans (c.trans_eq (by ring))
 
 end BGT.Local
 
 namespace BGT.Local
 open Matrix Finset Classical Spectral
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 variable [Fintype (Window L A)]
 
 /-- The first detection step. A displacement with squared operator
-norm strictly below 1/H forces membership in A⁴. -/
-theorem detect (hK : 1 ≤ K) (h : L.Approximate K A)
-    (u : Window L A → ℝ) (one : ∀ x : Window L A, x.val ∈ L.power A 4 → u x = 1)
+norm strictly below 1/k forces membership in A⁴. -/
+theorem detect (hK : 1 ≤ K.base) (h : L.Covered K A)
+    (u : Window L A → ℝ) (one : ∀ x : Window L A, x.val ∈ L.power A 2 → u x = 1)
     {g : G} {σ : Equiv.Perm (Window L A)} (ext : Extends g σ) {c : ℝ}
-    (small : (H K:ℝ)*c < 1) (op : OpSq ((1-shift σ)*weighted u) c) :
+    (small : (param K:ℝ)*c < 1) (op : OpSq ((1-shift σ)*weighted u) c) :
     g ∈ L.power A 4 := by
   by_contra bad
   let a := L.indicator A
@@ -147,21 +154,21 @@ end BGT.Local
 
 namespace BGT.Local.Paths
 open Spectral Classical
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
 
 /-- Any strict saving forces a *specific* large-displacement endpoint
 in A¹². The displacement lower bound applies to every allowed extension. -/
-theorem exit_obstruction (hK : 1 ≤ K) (h : L.Approximate K A) (N : ℕ) (pos : 0 < N) :
+theorem exit_obstruction (hK : 1 ≤ K.base) (h : L.Covered K A) (N : ℕ) (pos : 0 < N) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let V := shifts L A K
     let w := price L V N
     let R := radius L A V w N.factorial
     let u := smooth L A V w N.factorial
     R = N.factorial ∨
-      ∃ g ∈ L.power A 12, L.Walk A V w L.e g R ∧ g ∉ L.power A 8 ∧
+      ∃ g ∈ L.power A 12, L.Walk A V w L.e g R ∧ g ∉ L.power A 4 ∧
         (∃ σ : Equiv.Perm (Window L A), Extends g σ) ∧
         ∀ σ : Equiv.Perm (Window L A), Extends g σ →
-          ∀ c : ℝ, OpSq ((1-shift σ)*weighted u) c → 1 ≤ (H K:ℝ)*c := by
+          ∀ c : ℝ, OpSq ((1-shift σ)*weighted u) c → 1 ≤ (param K:ℝ)*c := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   let V := shifts L A K
   let w := price L V N
@@ -177,7 +184,7 @@ theorem exit_obstruction (hK : 1 ≤ K) (h : L.Approximate K A) (N : ℕ) (pos :
       | @step a b v k prev hv m _ =>
         have pv : 0 < w v := (price_spec L pos v hv).2.2
         have short := safe (cap := N.factorial) prev (by omega)
-        exact joined h (show v ∈ L.power A 4 from hv.1) short (by decide) m
+        exact pad h (joined h (show v ∈ L.power A 4 from hv.1) short (by decide) m) (by decide) (by decide)
     exact ends _ _ p rfl
   refine .inr ⟨g,hg,p,bad,extend_shift h hg,?_⟩
   intro σ ext c op

@@ -113,3 +113,82 @@ theorem tiny (T : Tower δ C g m S) (cut : δ ≤ 1/10000) :
 
 end Tower
 end BGT.Local.Chart
+
+namespace BGT.Local.Chart
+open Classical
+variable {G : Type} {L : Local G} {C : Chart L} {δ : ℝ}
+
+/-- The slack of a second block of E directions pays for the packing losses. -/
+def linearRadius (D : ℕ) := 1 / (2:ℝ)^(128*(D+1))
+
+theorem linearRadius_pos (D : ℕ) : 0 < linearRadius D := by unfold linearRadius; positivity
+
+theorem linearRadius_small (D : ℕ) : linearRadius D ≤ 1/10000 := by
+  apply one_div_le_one_div_of_le (by norm_num)
+  exact (by norm_num : (10000:ℝ) ≤ 2^14).trans
+    (pow_le_pow_right₀ (by norm_num) (by omega))
+
+namespace Tower
+
+/-- Fail to stop m times and one can stack full strings all the way back.
+The scale at which the packed family is produced depends only on m. -/
+theorem stack_or_stop (m n : ℕ) (sm : δ ≤ 1/10000)
+    (room : δ ≤ 1 / (2:ℝ)^(4+33*m+n)) :
+    (∃ r < m, ∃ g : Fin r → G, ∃ b S, Tower δ C g b S) ∨
+    (∃ a : ℝ, 1/(2:ℝ)^(4+25*m) ≤ a ∧ a ≤ 1/10 ∧
+      ∃ (α : Type) (_ : Fintype α) (f : α → G),
+        C.Packed a (a/2^(n+8*m)) f ∧ 2^(n*m) ≤ Fintype.card α) := by
+  induction m generalizing G with
+  | zero =>
+    right
+    refine ⟨1/10,by norm_num,le_rfl,Unit,inferInstance,fun _ => L.e,
+      ⟨fun _ => by rw [C.unit]; norm_num,fun _ _ _ => Subsingleton.elim _ _⟩,by simp⟩
+  | succ m ih =>
+    by_cases done : ∀ x, C.d x ≤ δ → x = L.e
+    · exact .inl ⟨0,by omega,_,_,_,Tower.stop C done⟩
+    push Not at done
+    obtain ⟨x,hx,ne⟩ := done
+    obtain ⟨U,hu⟩ := direction_of_small C ne (hx.trans sm)
+    have cut := hu.trans hx
+    have old := room.trans (one_div_le_one_div_of_le (by positivity)
+      (pow_le_pow_right₀ (by norm_num) (show 4+33*m+n ≤ 4+33*(m+1)+n by omega)))
+    rcases ih (C := U.nextChart) old with ⟨r,lt,g,b,S,T⟩ | ⟨a,lo,hi,α,inst,f,p,large⟩
+    · exact .inl ⟨r+1,by omega,_,_,_,Tower.step U cut T⟩
+    have pos : 0 < a := lt_of_lt_of_le (by positivity) lo
+    have next : 1 / (2:ℝ)^(4+25*(m+1)) ≤ a/25000000 := by
+      apply le_trans _ (div_le_div_of_nonneg_right lo (by norm_num : (0:ℝ) ≤ 25000000))
+      rw [div_div,show 4+25*(m+1) = 4+25*m+25 by omega,pow_add]
+      exact one_div_le_one_div_of_le (by positivity)
+        (mul_le_mul_of_nonneg_left (by norm_num) (by positivity))
+    have step : C.d U.u ≤ (a/25000000)/2^(n+8*m) := by
+      apply (cut.trans room).trans
+      apply le_trans _ (div_le_div_of_nonneg_right next (show (0:ℝ) ≤ 2^(n+8*m) by positivity))
+      rw [div_div,← pow_add]
+      exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by omega))
+    obtain ⟨g,pg⟩ := U.enlarge pos hi p step (.inl rfl)
+    rw [show n+8*m+8 = n+8*(m+1) by omega] at pg
+    right
+    refine ⟨_,next.trans (by linarith),by linarith,_,inferInstance,g,pg,?_⟩
+    rw [Fintype.card_prod,Fintype.card_fin,Nat.mul_succ n m,pow_add]
+    exact Nat.mul_le_mul large (Nat.pow_le_pow_right (by decide) (by omega))
+
+theorem construct_at {E P : ℕ} (sm : δ ≤ linearRadius (2*E)) (p : P ≤ 2^E) (pack : C.Packing E P) :
+    ∃ r ≤ 2*E, ∃ g : Fin r → G, ∃ m S, Tower δ C g m S := by
+  let d := 2*E+1
+  have room : linearRadius (2*E) ≤ 1/(2:ℝ)^(4+33*d+16*d) :=
+    one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by unfold d; omega))
+  rcases stack_or_stop (C := C) d (16*d) (sm.trans (linearRadius_small _)) (sm.trans room) with
+    ⟨r,lt,g,m,S,T⟩ | ⟨a,lo,hi,α,inst,f,q,large⟩
+  · exact ⟨r,Nat.le_of_lt_succ lt,g,m,S,T⟩
+  have b := large.trans ((pack _ a (lt_of_lt_of_le (by positivity) lo) hi f q).trans
+    (Nat.mul_le_mul_right _ p))
+  rw [← pow_mul,← pow_add] at b
+  have e : E + (16*d+8*d)*E < 16*d*d := by unfold d; nlinarith
+  exact False.elim ((Nat.not_lt_of_ge b) (Nat.pow_lt_pow_right (by decide) e))
+
+theorem construct_linear {E P : ℕ} (p : P ≤ 2^E) (pack : C.Packing E P) :
+    ∃ r ≤ 2*E, ∃ g : Fin r → G, ∃ m S, Tower (linearRadius (2*E)) C g m S := by
+  exact construct_at le_rfl p pack
+
+end Tower
+end BGT.Local.Chart

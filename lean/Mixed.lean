@@ -5,7 +5,7 @@ public import Prices
 noncomputable section
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
 
 def Supported (n : ℕ) (b : Window L A → ℝ) : Prop :=
@@ -14,12 +14,12 @@ def Supported (n : ℕ) (b : Window L A → ℝ) : Prop :=
 def delta {ι : Type} (σ : Equiv.Perm ι) (b : ι → ℝ) : ι → ℝ :=
   fun x => b x - b (σ.symm x)
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 omit [Fintype (Window L A)] in
 theorem delta_support (hg : g ∈ L.power A 4) (ext : Extends g σ)
-    {b : Window L A → ℝ} (hb : Supported 13 b) : Supported 17 (delta σ b) := by
+    {b : Window L A → ℝ} (hb : Supported 7 b) : Supported 11 (delta σ b) := by
   intro x nz
   by_cases eq : b x = 0
   · have p := hb (σ.symm x) (by intro e; exact nz (by simp [delta,eq,e]))
@@ -30,7 +30,7 @@ theorem delta_support (hg : g ∈ L.power A 4) (ext : Extends g σ)
 
 omit [Fintype (Window L A)] in
 theorem kernel_move (hg : g ∈ L.power A 4) (ext : Extends g σ)
-    (x y : Window L A) (hy : y.val ∈ L.power A 17) :
+    (x y : Window L A) (hy : y.val ∈ L.power A 11) :
     L.kernel A (σ.symm x) y = L.kernel A x (σ y) := by
   have py := ext y (pad h hy (by decide) (by decide))
   have eq : L.Edge A (σ.symm x) y ↔ L.Edge A x (σ y) := by
@@ -51,7 +51,7 @@ theorem kernel_move (hg : g ∈ L.power A 4) (ext : Extends g σ)
   simp only [kernel,of_apply,eq]
 
 theorem kernel_commute (hg : g ∈ L.power A 4) (ext : Extends g σ)
-    {b : Window L A → ℝ} (hb : Supported 17 b) :
+    {b : Window L A → ℝ} (hb : Supported 11 b) :
     delta σ (L.kernel A *ᵥ b) = L.kernel A *ᵥ delta σ b := by
   funext x
   simp only [delta,mulVec,dotProduct,mul_sub,sum_sub_distrib]
@@ -66,13 +66,13 @@ theorem kernel_commute (hg : g ∈ L.power A 4) (ext : Extends g σ)
 
 omit [Fintype (Window L A)] in
 theorem shifted_entry (ext : Extends g σ)
-    (x y : Window L A) (hy : y.val ∈ L.power A 24) :
+    (x y : Window L A) (hy : y.val ∈ L.power A 16) :
     (∃ z, L.mul g y z ∧ L.Edge A x z) ↔ L.Edge A x (σ y) := by
   have p := ext y (pad h hy (by decide) (by decide))
   exact ⟨fun ⟨_,m,e⟩ => L.unique m p ▸ e,fun e => ⟨_,p,e⟩⟩
 
 theorem difference_apply (hg : g ∈ L.power A 4) (ext : Extends g σ)
-    {b : Window L A → ℝ} (hb : Supported 17 b) :
+    {b : Window L A → ℝ} (hb : Supported 11 b) :
     difference L A g *ᵥ b = -delta σ (L.kernel A *ᵥ b) := by
   funext x
   simp only [Pi.neg_apply,delta,neg_sub,mulVec,dotProduct]
@@ -82,11 +82,11 @@ theorem difference_apply (hg : g ∈ L.power A 4) (ext : Extends g σ)
   by_cases e : b y = 0
   · simp [e]
   have hy := hb y e
-  have py : y.val ∈ L.power A 24 := pad h hy (by decide) (by decide)
+  have py : y.val ∈ L.power A 16 := pad h hy (by decide) (by decide)
   rw [kernel_move h hg ext x y hy,← sub_mul]
-  by_cases hx : x.val ∈ L.power A 24
+  by_cases hx : x.val ∈ L.power A 16
   · simp only [difference,of_apply,if_pos (And.intro hx py),shifted_entry h ext x y py,kernel]
-  have none : ∀ z : Window L A, z.val ∈ L.power A 21 → ¬ L.Edge A x z := by
+  have none : ∀ z : Window L A, z.val ∈ L.power A 15 → ¬ L.Edge A x z := by
     intro z hz edge
     obtain ⟨a,ha,m⟩ := reverse_edge h (x := x) (y := z) edge
     exact hx (pad h (joined h hz (letter ha h) (by decide) m) (by decide) (by decide))
@@ -95,8 +95,8 @@ theorem difference_apply (hg : g ∈ L.power A 4) (ext : Extends g σ)
     none (σ y) (joined h hg hy (by decide) p)]
 
 theorem smooth_bound (hg : g ∈ shifts L A K) (ext : Extends g σ)
-    {b : Window L A → ℝ} (hb : Supported 17 b) :
-    normSq (delta σ (L.kernel A *ᵥ b)) ≤ (((H K:ℝ)^20)⁻¹)^2 * normSq b := by
+    {b : Window L A → ℝ} (hb : Supported 11 b) :
+    normSq (delta σ (L.kernel A *ᵥ b)) ≤ ((272*(unitCost K:ℝ))⁻¹)^2 * normSq b := by
   have a := hg.2 b
   rw [difference_apply h hg.1 ext hb] at a
   simpa only [normSq,Pi.neg_apply,neg_sq] using a
@@ -104,17 +104,17 @@ theorem smooth_bound (hg : g ∈ shifts L A K) (ext : Extends g σ)
 theorem mixed_bound {v : G} {τ : Equiv.Perm (Window L A)}
     (hg : g ∈ shifts L A K) (ext : Extends g σ)
     (hv : v ∈ L.power A 4) (ev : Extends v τ)
-    {b : Window L A → ℝ} (hb : Supported 13 b) :
+    {b : Window L A → ℝ} (hb : Supported 7 b) :
     normSq (delta σ (delta τ (L.kernel A *ᵥ b))) ≤
-      (((H K:ℝ)^20)⁻¹)^2 * normSq (delta τ b) := by
-  have hs : Supported 17 b := fun x e => pad h (hb x e) (by decide) (by decide)
+      ((272*(unitCost K:ℝ))⁻¹)^2 * normSq (delta τ b) := by
+  have hs : Supported 11 b := fun x e => pad h (hb x e) (by decide) (by decide)
   rw [kernel_commute h hv ev hs]
   exact smooth_bound h hg ext (delta_support h hv ev hb)
 end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
 theorem op_transpose {ι : Type} [Fintype ι] {M : Matrix ι ι ℝ} {c : ℝ}
     (b : OpSq M c) : OpSq Mᵀ c := by
@@ -134,13 +134,13 @@ theorem op_transpose {ι : Type} [Fintype ι] {M : Matrix ι ι ℝ} {c : ℝ}
   have q := b v
   exact z.le.trans ((show 0 ≤ normSq (M *ᵥ v) by unfold normSq; positivity).trans q)
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem diff_transpose {g : G} (hg : g ∈ L.power A 4) :
     difference L A (L.inv g) = (difference L A g)ᵀ := by
   ext x y
-  by_cases p : x.val ∈ L.power A 24 ∧ y.val ∈ L.power A 24
+  by_cases p : x.val ∈ L.power A 16 ∧ y.val ∈ L.power A 16
   · obtain ⟨z,hz,m⟩ := join h (inverse_power h hg (by decide)) p.2 (by decide)
     obtain ⟨t,ht,n⟩ := join h hg p.1 (by decide)
     let u : Window L A := ⟨z,pad h hz (by decide) (by decide)⟩
@@ -242,17 +242,17 @@ theorem price_inv [Fintype (Window L A)] (N : ℕ) (g : G) :
 end BGT.Local.Paths
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
 
-def cutoffWeight (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def cutoffWeight (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (N : ℕ) (x : Window L A) : ℝ :=
   weight L A (shifts L A K) (price L (shifts L A K) N) N.factorial x.val
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
-theorem weight_supp {N : ℕ} (pos : 0 < N) : Supported 13 (cutoffWeight L A K N) :=
+theorem weight_supp {N : ℕ} (pos : 0 < N) : Supported 7 (cutoffWeight L A K N) :=
   fun x nz => weight_support h (Nat.factorial_pos N)
     (fun v hv => (price_spec L pos v hv).2.2) (fun _ hv => hv.1) x.val nz
 
@@ -266,7 +266,7 @@ theorem price_lipschitz {N : ℕ} (pos : 0 < N) (hg : g ∈ shifts L A K)
   have hw : ∀ a ∈ V, 0 < w a := fun a ha => (price_spec L pos a ha).2.2
   have small : V ⊆ L.power A 4 := fun _ e => e.1
   have s := weight_supp h (K := K) pos
-  by_cases a : (σ.symm x).val ∈ L.power A 48
+  by_cases a : (σ.symm x).val ∈ L.power A 60
   · have m := ext _ a
     rw [Equiv.apply_symm_apply] at m
     have r := cancel_shift h (pad h hg.1 (by decide) (by decide)) x.property m
@@ -284,18 +284,62 @@ theorem price_lipschitz {N : ℕ} (pos : 0 < N) (hg : g ∈ shifts L A K)
     simp only [delta,p,q,sub_zero,abs_zero]
     positivity
 
-theorem norm_control (hK : 1 ≤ K) {b : Window L A → ℝ} {c : ℝ}
-    (bd : ∀ x, |b x| ≤ c) : normSq b ≤ (H K:ℝ) * A.card * c^2 := by
-  calc
-    _ ≤ ∑ _ : Window L A, c^2 := by
-      apply sum_le_sum
-      intro i _
-      rw [← sq_abs]
-      exact pow_le_pow_left₀ (abs_nonneg _) (bd i) _
-    _ ≤ _ := by
-      rw [sum_const,card_univ,nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right ((window_size h).trans
-        (mul_le_mul_of_nonneg_right (bound_H hK) (by positivity))) (sq_nonneg _)
+omit h [Fintype (Window L A)] in
+theorem first_size (K : Budget) :
+    2*(multiplier (param K) (branch K) 6:ℝ) ≤
+      2*(param K:ℝ)^4*(branch K:ℝ)^2 := by
+  have b : (branch K:ℝ) ≤ param K := by exact_mod_cast branch_le K
+  simp only [show multiplier (param K) (branch K) 6 = param K^3 * branch K^3 from rfl,
+    Nat.cast_mul,Nat.cast_pow]
+  linarith only [mul_le_mul_of_nonneg_right b
+    (by positivity : 0 ≤ (param K:ℝ)^3 * (branch K:ℝ)^2)]
+
+omit h [Fintype (Window L A)] in
+theorem broad_size (K : Budget) :
+    2*(multiplier (param K) (branch K) 23:ℝ) ≤ (spread K:ℝ)^2 := by
+  change 2*((param K^5*branch K^18:ℕ):ℝ) ≤ _
+  unfold spread
+  push_cast
+  linarith only [mul_le_mul_of_nonneg_right (param_big K)
+    (by positivity : 0 ≤ (param K:ℝ)^5 * (branch K:ℝ)^18)]
+
+theorem norm_control (hK : 1 ≤ K.base) {b : Window L A → ℝ} {c : ℝ} {i : ℕ}
+    (hi : i+3 ≤ 200) {d : ℝ} (hd : 2*(multiplier (param K) (branch K) i:ℝ) ≤ d)
+    (σ : Equiv.Perm (Window L A))
+    (supp : ∀ x, b x ≠ 0 → x ∈ patch L A i ∨ σ.symm x ∈ patch L A i)
+    (bd : ∀ x, |b x| ≤ c) : normSq b ≤ d * A.card * c^2 := by
+  let S := patch L A i
+  let B := S ∪ S.image σ
+  have size : B.card ≤ 2*S.card := by
+    rw [two_mul]
+    exact (card_union_le _ _).trans (Nat.add_le_add_left card_image_le _)
+  have big : (B.card:ℝ) ≤ d * A.card := by
+    have e := Nat.cast_le (α := ℝ) |>.mpr size
+    rw [Nat.cast_mul,Nat.cast_ofNat] at e
+    apply (e.trans (mul_le_mul_of_nonneg_left (patch_size h hK hi) (by norm_num))).trans
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hd (by positivity)
+  unfold normSq
+  rw [← sum_subset (subset_univ B) (by
+    intro x _ hx
+    have z : b x = 0 := by
+      by_contra nz
+      apply hx
+      exact mem_union.mpr ((supp x nz).imp_right fun a =>
+        mem_image.mpr ⟨_,a,σ.apply_symm_apply x⟩)
+    rw [z,zero_pow (by decide : 2 ≠ 0)])]
+  apply (sum_le_sum (s := B) (fun x _ => (sq_abs (b x)).symm.le.trans
+    (pow_le_pow_left₀ (abs_nonneg _) (bd x) 2))).trans
+  rw [sum_const,nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right big (sq_nonneg _)
+
+omit h in
+theorem delta_patch {b : Window L A → ℝ} {i : ℕ}
+    (hb : Supported (i+1) b) (x : Window L A) (nz : delta σ b x ≠ 0) :
+    x ∈ patch L A i ∨ σ.symm x ∈ patch L A i := by
+  by_cases z : b x = 0
+  · exact .inr (mem_filter.mpr ⟨mem_univ _,hb _ (fun e => nz (by simp [delta,z,e]))⟩)
+  exact .inl (mem_filter.mpr ⟨mem_univ _,hb _ z⟩)
 end BGT.Local.Paths
 
 namespace BGT.Local.Paths
@@ -341,9 +385,9 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 omit [Fintype (Window L A)] in
@@ -403,17 +447,17 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
 
 /-- The first averaging estimate from §2, before taking square roots. -/
-theorem weighted_smoothing (hK : 1 ≤ K) (h : L.Approximate K A)
+theorem weighted_smoothing (hK : 1 ≤ K.base) (h : L.Covered K A)
     {N : ℕ} (pos : 0 < N) (hg : g ∈ shifts L A K) (ext : Extends g σ) :
     let V := shifts L A K
     let w := price L V N
     let R := radius L A V w N.factorial
     let u := smooth L A V w N.factorial
-    normSq (delta σ u) ≤ 4 * (((H K:ℝ)^20)⁻¹)^2 * (H K:ℝ) * A.card * ((w g : ℝ) / R)^2 := by
+    normSq (delta σ u) ≤ 4 * ((272*(unitCost K:ℝ))⁻¹)^2 * (2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card * ((w g : ℝ) / R)^2 := by
   let V := shifts L A K
   let w := price L V N
   let R := radius L A V w N.factorial
@@ -421,12 +465,12 @@ theorem weighted_smoothing (hK : 1 ≤ K) (h : L.Approximate K A)
   let f := cutoffWeight L A K N
   let u := smooth L A V w N.factorial
   let c := (w g : ℝ) / R
-  let E := (((H K:ℝ)^20)⁻¹)^2 * ((H K:ℝ) * A.card)
+  let E := ((272*(unitCost K:ℝ))⁻¹)^2 * ((2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card)
   have hw : ∀ a ∈ V, 0 < w a := fun a ha => (price_spec L pos a ha).2.2
   have r := (longest_spec L V N g).2.1
   have hj : 0 < j := (price_spec L pos g hg).1
-  have hs : Supported 13 f := weight_supp h pos
-  have hu : Supported 14 u := smooth_support h (Nat.factorial_pos N) hw (fun _ hv => hv.1)
+  have hs : Supported 7 f := weight_supp h pos
+  have hu : Supported 8 u := smooth_support h (Nat.factorial_pos N) hw (fun _ hv => hv.1)
   have su : Supported 36 u := fun x p => pad h (hu x p) (by decide) (by decide)
   have sd : Supported 36 (delta σ u) := by
     intro x nz
@@ -439,9 +483,9 @@ theorem weighted_smoothing (hK : 1 ≤ K) (h : L.Approximate K A)
   have last : normSq (delta (σ ^ j) u) ≤ E := by
     obtain ⟨z,hz,τ,et,eq⟩ := delta_power h hg ext r hj le_rfl
     rw [eq u su]
-    have nf : normSq f ≤ (H K:ℝ) * A.card := by
-      rw [← mul_one ((H K:ℝ) * A.card),← show (1:ℝ)^2 = 1 by norm_num]
-      apply norm_control h hK
+    have nf : normSq f ≤ (2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card := by
+      rw [← mul_one ((2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card),← show (1:ℝ)^2 = 1 by norm_num]
+      apply norm_control h hK (i := 6) (by decide) (first_size K) σ (fun x nz => .inl (mem_filter.mpr ⟨mem_univ _,hs x nz⟩))
       intro x
       have a := weight_mem h (Nat.factorial_pos N) hw x.val
       exact (abs_of_nonneg a.1).le.trans a.2
@@ -456,10 +500,10 @@ theorem weighted_smoothing (hK : 1 ≤ K) (h : L.Approximate K A)
       positivity
     obtain ⟨z,hz,τ,et,eq⟩ := delta_power h hg ext r (show 0 < i by omega) hi.le
     rw [eq _ sd]
-    have nf : normSq (delta σ f) ≤ (H K:ℝ) * A.card * c^2 :=
-      norm_control h hK (price_lipschitz h pos hg ext)
+    have nf : normSq (delta σ f) ≤ (2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card * c^2 :=
+      norm_control h hK (i := 6) (by decide) (first_size K) σ (delta_patch hs) (price_lipschitz h pos hg ext)
     unfold E
-    rw [mul_assoc _ ((H K:ℝ) * A.card)]
+    rw [mul_assoc _ ((2*(param K:ℝ)^4*(branch K:ℝ)^2) * A.card)]
     exact (mixed_bound h hz et hg.1 ext hs).trans (mul_le_mul_of_nonneg_left nf (sq_nonneg _))
   have av := average_delta σ u j last mix
   have hr : 0 < (R:ℝ) := Nat.cast_pos.mpr (radius_pos h (Nat.factorial_pos N) hw)
@@ -480,46 +524,51 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
 /-- Simultaneous leakage bound linear in the normalized step price
 after taking square roots. No estimate on the radius is assumed. -/
-theorem priced_leakage (hK : 1 ≤ K) (h : L.Approximate K A) (N : ℕ) (pos : 0 < N) :
+theorem priced_leakage (hK : 1 ≤ K.base) (h : L.Covered K A) (N : ℕ) (pos : 0 < N) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let V := shifts L A K
     let w := price L V N
     let R := radius L A V w N.factorial
     let u := smooth L A V w N.factorial
-    let D := H K ^ 2
-    ∃ t : ℝ, (D:ℝ)⁻¹ ≤ t ∧ t ≤ 2*(D:ℝ)⁻¹ ∧
-      let P := projection (hermitian h u) t
-      P * P = P ∧ star P = P ∧
-      ∀ g ∈ V, ∃ σ : Equiv.Perm (Window L A), Extends g σ ∧
-        OpSq ((1-P)*shift σ*P) (64 * ((H K:ℝ)^25)⁻¹ * ((w g : ℝ) / R)^2) := by
+    let a := (6 * (param K:ℝ))⁻¹
+    let P := projection (hermitian h u) (2*a)
+    let Q := projection (hermitian h u) a
+    ∀ g ∈ V, ∃ σ : Equiv.Perm (Window L A), Extends g σ ∧
+      OpSq ((1-Q)*shift σ*P) (1152/(272*(param K:ℝ))^2 * ((w g : ℝ) / R)^2) := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   let V := shifts L A K
   let w := price L V N
   let u := smooth L A V w N.factorial
-  obtain ⟨_,t,lo,hi,p,s,a⟩ := capped_leakage hK h N pos
-  refine ⟨t,lo,hi,p,s,?_⟩
+  let a := (6 * (param K:ℝ))⁻¹
+  have hp : 0 < (param K:ℝ) := Nat.cast_pos.mpr (param_pos K)
+  have ap : 0 < a := by unfold a; positivity
+  obtain ⟨_,_,hu,_,su⟩ := capped h N pos
+  dsimp only
   intro g hg
-  obtain ⟨σ,ext,b⟩ := a g (pad h hg.1 (by decide) (by decide))
-  refine ⟨σ,ext,?_⟩
+  have gz := pad h hg.1 (n := 12) (by decide) (by decide)
+  obtain ⟨σ,ext⟩ := extend_shift h gz
+  refine ⟨σ,ext,op_of_mass ?_⟩
+  have b := separated (hermitian h u) a (2*a) a ap.le
+    (fun _ e => by rw [← two_mul]; exact e.le) (shift σ)
+  have c := comm_bound h u hu (fun x z => pad h (su x z) (by decide) (by decide)) gz ext
   have e : (∑ i, (u i - u (σ i))^2) = normSq (delta σ u) := by
     unfold normSq
     rw [← Equiv.sum_comp σ (fun i => delta σ u i ^ 2)]
     exact sum_congr rfl fun i _ => by simp [delta,sub_sq_comm]
+  rw [e] at c
   have sm := weighted_smoothing hK h pos hg ext
-  dsimp only at sm
-  rw [← e] at sm
-  intro v
-  refine (b v).trans (mul_le_mul_of_nonneg_right ?_ (by unfold normSq; positivity))
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right sm
-    (by positivity : 0 ≤ (A.card:ℝ)⁻¹)) (sq_nonneg _)).trans ?_
   have hn := card_pos h
-  have hp : 0 < (H K:ℝ) := Nat.cast_pos.mpr (H_pos K)
+  apply le_of_mul_le_mul_left _ (pow_pos ap 2)
+  apply (b.trans c).trans
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right sm
+    (by positivity : 0 ≤ (A.card:ℝ)⁻¹)) (by norm_num : (0:ℝ) ≤ 4)).trans_eq ?_
+  have bp : 0 < (branch K:ℝ) := Nat.cast_pos.mpr (branch_pos K)
+  unfold a unitCost
   push_cast
-  apply le_of_eq
   field_simp
   ring
 end BGT.Local.Paths

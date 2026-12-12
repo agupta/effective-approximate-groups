@@ -6,19 +6,19 @@ public import Mathlib.Data.Nat.Factorial.Basic
 noncomputable section
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
-/-- J_g − J on the 24-fold square, extended by zero.
-For g ∈ A⁴, the intermediate point gy lies in A²⁸. -/
+/-- J_g − J on the 16-fold square, extended by zero.
+For g ∈ A⁴, the intermediate point gy lies in A²⁰. -/
 def difference (L : Local G) (A : Finset G) (g : G) :
     Matrix (Window L A) (Window L A) ℝ :=
   Matrix.of fun x y =>
-    if x.val ∈ L.power A 24 ∧ y.val ∈ L.power A 24 then
+    if x.val ∈ L.power A 16 ∧ y.val ∈ L.power A 16 then
       (if ∃ z, L.mul g y z ∧ L.Edge A x z then (A.card : ℝ)⁻¹ else 0) - L.kernel A x y
     else 0
 
-def shifts (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ) : Set G :=
-  {g | g ∈ L.power A 4 ∧ OpSq (difference L A g) ((((H K : ℝ)^20)⁻¹)^2)}
+def shifts (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget) : Set G :=
+  {g | g ∈ L.power A 4 ∧ OpSq (difference L A g) (((272*(unitCost K:ℝ))⁻¹)^2)}
 
 def Run (L : Local G) (V : Set G) (g : G) (n : ℕ) : Prop :=
   ∀ i, 1 ≤ i → i ≤ n → ∃ z ∈ V, L.Product (List.replicate i g) z
@@ -74,17 +74,17 @@ theorem price_spec {V : Set G} {N : ℕ} (L : Local G) (pos : 0 < N) (g : G) (hg
 
 /-- The capped exit problem has an actual minimizing path if the
 normalized cost is below one. The common denominator is N!. -/
-theorem capped (h : L.Approximate K A) (N : ℕ) (pos : 0 < N) :
+theorem capped (h : L.Covered K A) (N : ℕ) (pos : 0 < N) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let V := shifts L A K
     let w := price L V N
     let cap := N.factorial
     let R := radius L A V w cap
     let u := smooth L A V w cap
-    0 < R ∧ (R = cap ∨ ∃ x, L.Walk A V w L.e x R ∧ x ∉ L.power A 8) ∧
+    0 < R ∧ (R = cap ∨ ∃ x, L.Walk A V w L.e x R ∧ x ∉ L.power A 4) ∧
     (∀ x, u x ∈ Set.Icc (0:ℝ) 1) ∧
-    (∀ x : Window L A, x.val ∈ L.power A 4 → u x = 1) ∧
-    (∀ x : Window L A, u x ≠ 0 → x.val ∈ L.power A 14) := by
+    (∀ x : Window L A, x.val ∈ L.power A 2 → u x = 1) ∧
+    (∀ x : Window L A, u x ≠ 0 → x.val ∈ L.power A 8) := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   have hw := fun g (hg : g ∈ shifts L A K) => (price_spec L pos g hg).2.2
   have cp := Nat.factorial_pos N
@@ -94,17 +94,16 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 
-/-- All the inputs here are those of BGT 2.10 and a positive cap.
-The remaining exit argument must use the gap to exclude the
-minimizing path in the second branch of capped. -/
-theorem capped_leakage (hK : 1 ≤ K) (h : L.Approximate K A) (N : ℕ) (pos : 0 < N) :
+/-- The single-cut estimate for the capped weight. The sharper proof
+of the exit bound uses the two thresholds in priced_leakage. -/
+theorem capped_leakage (hK : 1 ≤ K.base) (h : L.Covered K A) (N : ℕ) (pos : 0 < N) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let V := shifts L A K
     let u := smooth L A V (price L V N) N.factorial
     let D := H K ^ 2
-    (∀ x : Window L A, x.val ∈ L.power A 4 → u x = 1) ∧
+    (∀ x : Window L A, x.val ∈ L.power A 2 → u x = 1) ∧
     ∃ t : ℝ, (D:ℝ)⁻¹ ≤ t ∧ t ≤ 2*(D:ℝ)⁻¹ ∧
       let P := projection (hermitian h u) t
       P * P = P ∧ star P = P ∧

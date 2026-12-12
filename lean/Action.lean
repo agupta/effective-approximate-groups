@@ -5,13 +5,13 @@ public import Mathlib.Logic.Equiv.Fintype
 @[expose] public section
 namespace BGT.Local
 open Classical
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
-abbrev Window (L : Local G) (A : Finset G) := {x // x ∈ L.power A 60}
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
+abbrev Window (L : Local G) (A : Finset G) := {x // x ∈ L.power A 72}
 
 def Extends (g : G) (σ : Equiv.Perm (Window L A)) : Prop :=
-  ∀ x : Window L A, x.val ∈ L.power A 48 → L.mul g x.val (σ x).val
+  ∀ x : Window L A, x.val ∈ L.power A 60 → L.mul g x.val (σ x).val
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem pad {m n : ℕ} {x : G} (hx : x ∈ L.power A m) (le : m ≤ n) (hn : n ≤ 200) :
@@ -24,17 +24,17 @@ theorem pad {m n : ℕ} {x : G} (hx : x ∈ L.power A m) (le : m ≤ n) (hn : n 
     exact joined h (ih (by omega) (by omega)) (letter h.1.1 h) hn (L.right _)
 
 theorem cancel_shift {g x y : G} (hg : g ∈ L.power A 12)
-    (hy : y ∈ L.power A 60) (p : L.mul g x y) : L.mul (L.inv g) y x := by
+    (hy : y ∈ L.power A 72) (p : L.mul g x y) : L.mul (L.inv g) y x := by
   obtain ⟨z,_,q⟩ := join h (inverse_power h hg (by decide)) hy (by decide)
   rwa [L.assoc (L.leftInv g) p (L.left _) q]
 
 theorem extend_shift [Fintype (Window L A)] {g : G} (hg : g ∈ L.power A 12) :
     ∃ σ : Equiv.Perm (Window L A), Extends g σ := by
-  let p : Window L A → Prop := fun x => x.val ∈ L.power A 48
+  let p : Window L A → Prop := fun x => x.val ∈ L.power A 60
   have ex : ∀ x : Subtype p, ∃ y : Window L A, L.mul g x.val.val y.val := by
     intro x
     obtain ⟨z,hz,m⟩ := join h hg x.property (by decide)
-    exact ⟨⟨z,hz⟩,m⟩
+    exact ⟨⟨z,pad h hz (by decide) (by decide)⟩,m⟩
   choose f hf using ex
   have inj : Function.Injective f := by
     intro x y e
@@ -49,13 +49,13 @@ theorem extend_shift [Fintype (Window L A)] {g : G} (hg : g ∈ L.power A 12) :
 
 theorem back_active {g : G} {σ : Equiv.Perm (Window L A)}
     (hg : g ∈ L.power A 12) (ext : Extends g σ)
-    {x : Window L A} (hx : (σ x).val ∈ L.power A 36) : x.val ∈ L.power A 48 := by
+    {x : Window L A} (hx : (σ x).val ∈ L.power A 36) : x.val ∈ L.power A 60 := by
   obtain ⟨z,hz,q⟩ := join h (inverse_power h hg (by decide)) hx (by decide)
   let y : Window L A := ⟨z,pad h hz (by decide) (by decide)⟩
-  have m := ext y hz
+  have m := ext y (pad h hz (by decide) (by decide))
   have e : σ x = σ y := Subtype.ext (L.assoc (L.rightInv g) q (L.left _) m)
   rw [σ.injective e]
-  exact hz
+  exact pad h hz (by decide) (by decide)
 
 theorem edge_shift {g : G} {σ : Equiv.Perm (Window L A)}
     (hg : g ∈ L.power A 12) (ext : Extends g σ) (x y : Window L A)

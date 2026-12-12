@@ -88,14 +88,14 @@ end Chart
 
 namespace Paths
 open Spectral
-variable {A : Finset G} {K : ℝ}
+variable {A : Finset G} {K : Budget}
 
-def densityScale (K a : ℝ) := ⌈10 * stretch K * scale K / a⌉₊ + 1
-def densityCount (K a : ℝ) := coverCount K (densityScale K a)
-def packingCount (K : ℝ) := H K * densityCount K (1/1000)
+def densityScale (K : Budget) (a : ℝ) := ⌈10 * stretch K * scale K / a⌉₊ + 1
+def densityCount (K : Budget) (a : ℝ) := coverCount K (densityScale K a)
+def packingCount (K : Budget) := H K * densityCount K (1/1000)
 
 namespace Regular
-variable (h : L.Approximate K A) (R : Regular L A K)
+variable (h : L.Covered K A) (R : Regular L A K)
 include h
 
 theorem small_density {a : ℝ} (ha : 0 < a) {B : Finset G}
@@ -138,13 +138,13 @@ theorem packing_shift {x y : R.Class} (hx : R.size x ≤ 1/5) (hy : R.size y ≤
   rw [abs_le] at p q ⊢
   constructor <;> linarith only [p.1,p.2,q.1,q.2]
 
-theorem packing (hK : 1 ≤ K) : (R.chart h).HalfPacking (packingCount K) := by
+theorem packing (_hK : 1 ≤ K.base) : (R.chart h).HalfPacking (packingCount K) := by
   intro a pos le α inst f hf
   obtain ⟨g,bound,sep⟩ := (R.chart h).amplify_family pos le hf
   let B := (R.inner_finite h (1/1000/10)).toFinset
   have sub : (B : Set G) = R.inner (1/1000/10) := Set.Finite.coe_toFinset _
   have size := R.small_density h (a := 1/1000) (by norm_num) (B := B) sub.ge
-  obtain ⟨W,large,limit⟩ := sixty h
+  obtain ⟨W,large,limit⟩ := growth h 23 (by decide)
   have mem (x : ↥B) : x.val ∈ R.inner (1/1000/10) := sub ▸ x.property
   have into (x : α × ↥B) : L.total (R.rep (g x.1)) x.2.val ∈ W := by
     have p := (R.rep_mem (g x.1)).1.1
@@ -161,13 +161,13 @@ theorem packing (hK : 1 ≤ K) : (R.chart h).HalfPacking (packingCount K) := by
     have m := total_mul h p (mem u).1.1 (by decide)
     have n := total_mul h p (mem v).1.1 (by decide)
     rw [e] at m
-    have r := pad h (joined h p (mem v).1.1 (by decide) n) (n := 60) (by decide) (by decide)
+    have r := pad h (joined h p (mem v).1.1 (by decide) n) (n := 72) (by decide) (by decide)
     have s := pad h p (n := 12) (by decide) (by decide)
     exact Prod.ext rfl (Subtype.ext (L.unique (cancel_shift h s r m) (cancel_shift h s r n)))
   have count := Fintype.card_le_of_injective F inj
   rw [Fintype.card_prod,Fintype.card_coe,Fintype.card_coe] at count
   have w : W.card ≤ H K * A.card := by
-    exact_mod_cast limit.trans (mul_le_mul_of_nonneg_right (bound_H hK) (Nat.cast_nonneg _))
+    exact_mod_cast limit
   have p : 0 < A.card := Finset.card_pos.mpr ⟨_,h.1.1⟩
   apply Nat.le_of_mul_le_mul_right _ p
   exact (Nat.mul_le_mul_left _ size).trans (by

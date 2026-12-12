@@ -4,8 +4,8 @@ public import Mathlib.Data.Finset.Prod
 
 @[expose] public section
 namespace BGT.Local
-variable {G : Type} {L : Local G} {K : ℝ} {A : Finset G}
-variable (h : L.Approximate K A)
+variable {G : Type} {L : Local G} {K : Budget} {A : Finset G}
+variable (h : L.Covered K A)
 include h
 
 /-- Replace the first two letters using A² ⊆ XA. The reassociation
@@ -33,11 +33,11 @@ theorem cover_step {X : Finset G} (cube : (X : Set G) ⊆ L.power A 3)
     rw [Nat.add_comm] at hy
     exact ⟨x,hx,y,hy,(L.assoc f g m q).symm ▸ q⟩
 
-theorem growth (n : ℕ) (len : n+3 ≤ 200) :
+theorem cover_growth {X : Finset G} (cube : (X : Set G) ⊆ L.power A 3)
+    (cover : L.pair A A ⊆ L.pair X A) (n : ℕ) (len : n+3 ≤ 200) :
     ∃ B : Finset G, L.power A (n+1) ⊆ (B : Set G) ∧
-      (B.card : ℝ) ≤ K^n * A.card := by
+      (B.card : ℝ) ≤ (X.card:ℝ)^n * A.card := by
   classical
-  obtain ⟨X,_,cube,size,cover⟩ := h.2.2
   induction n with
   | zero =>
     refine ⟨A,?_,by simp⟩
@@ -58,10 +58,39 @@ theorem growth (n : ℕ) (len : n+3 ≤ 200) :
       have bc := (Nat.cast_le (α := ℝ)).mpr b
       rw [Nat.cast_mul] at bc
       rw [pow_succ',mul_assoc]
-      exact bc.trans (mul_le_mul size bound (Nat.cast_nonneg _) ((Nat.cast_nonneg _).trans size))
+      exact bc.trans (mul_le_mul_of_nonneg_left bound (Nat.cast_nonneg _))
+
+omit h in
+theorem diagonal_le {k : ℕ} (p : 0 < k) (i : ℕ) :
+    k^i ≤ multiplier k k i := by
+  unfold multiplier
+  split
+  · subst i; simp
+  split
+  · subst i; simp
+  split
+  · rw [← pow_add]; exact Nat.pow_le_pow_right p (by omega)
+  split
+  · rw [← pow_add]; exact Nat.pow_le_pow_right p (by omega)
+  split
+  · rw [← pow_add,show 6+(i-6)=i by omega]
+  exact le_rfl
+
+theorem growth : L.Profile K A := by
+  rcases h.2.2 with ⟨eq,X,cube,size,cover⟩ | bound
+  · intro i hi
+    obtain ⟨B,sub,bd⟩ := cover_growth h cube cover i hi
+    refine ⟨B,sub,bd.trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _))⟩
+    rw [eq]
+    have le : (X.card:ℝ) ≤ param K :=
+      size.trans ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _)))
+    apply (pow_le_pow_left₀ (Nat.cast_nonneg _) le i).trans
+    exact_mod_cast diagonal_le (param_pos K) i
+  exact bound
 
 theorem sixty :
     ∃ B : Finset G, L.power A 60 ⊆ (B : Set G) ∧
-      (B.card : ℝ) ≤ K^59 * A.card := growth h 59 (by decide)
+      (B.card : ℝ) ≤ (param K:ℝ)^59 * A.card := by
+  simpa [multiplier] using growth h 59 (by decide)
 
 end BGT.Local

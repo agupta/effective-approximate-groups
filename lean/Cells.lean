@@ -1,5 +1,6 @@
 module
 public import Bounds
+public import Mathlib.Data.Real.StarOrdered
 
 @[expose] public section
 noncomputable section
@@ -7,9 +8,12 @@ namespace BGT.Spectral
 open Matrix Finset Classical
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-def cellCount (H D : ℕ) :=
-  let l := H*D^2
-  (2*H*(D*l)+1)^(l*l)
+/-- The full product of the sixteen squared reciprocal thresholds. -/
+def precision (k d : ℕ) := k^240 * d^32
+
+def cellCount (w k d : ℕ) :=
+  let l := 16*w*d^2
+  (2*w*(precision k d*l)+1)^(l*l)
 
 def retained {J : Matrix ι ι ℝ} (h : J.IsHermitian) (D : ℕ) :=
   univ.filter (fun i => (D:ℝ)⁻¹ < |h.eigenvalues i|)
@@ -63,49 +67,120 @@ theorem bin_dist {H m : ℕ} (hm : 0 < m) {x y : ℝ} {hx : |x| ≤ H} {hy : |y|
     ← abs_mul,abs_le]
   constructor <;> linarith
 
-theorem compressed_dist {J M N : Matrix ι ι ℝ} (h : J.IsHermitian)
-    {H D : ℕ} (hh : 0 < H) (hd : 0 < D) (bound : mass J ≤ (H:ℝ))
-    (close : ∀ i ∈ retained h D, ∀ j ∈ retained h D,
-      |change h.eigenvectorUnitary M i j - change h.eigenvectorUnitary N i j| ≤
-        ((D:ℝ)*(H*D^2:ℕ))⁻¹) :
-    let P := projection h (D:ℝ)⁻¹
-    OpSq (P*M*P - P*N*P) (((D:ℝ)⁻¹)^2) := by
-  let S := retained h D
-  let l := H*D^2
+/-- The nonzero eigenspaces of a Gram matrix give the two bases in
+which the translated operators will be compared. -/
+def active {J : Matrix ι ι ℝ} (h : J.IsHermitian) :=
+  univ.filter (fun i => 0 < |h.eigenvalues i|)
+
+theorem active_card {J : Matrix ι ι ℝ} (h : J.IsHermitian) :
+    (active h).card ≤ J.rank := by
+  have e : (active h).card = (diagonal h.eigenvalues).rank := by
+    rw [rank_diagonal]
+    simp [active,abs_pos,Fintype.card_subtype]
+  rw [e,← diag_change h]
+  exact (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
+
+theorem projection_rank {J : Matrix ι ι ℝ} (h : J.IsHermitian) (D : ℕ) :
+    (projection h (D:ℝ)⁻¹).rank ≤ (retained h D).card := by
+  apply (rank_mul_le_left _ _).trans
+  apply (rank_mul_le_right _ _).trans
+  rw [cut,rank_diagonal]
+  simp [retained,Fintype.card_subtype]
+
+omit [DecidableEq ι] in
+theorem rank_sum (A B : Matrix ι ι ℝ) : (A+B).rank ≤ A.rank + B.rank := by
+  unfold Matrix.rank
+  rw [mulVecLin_add]
+  apply le_trans _ (Submodule.finrank_add_le_finrank_add_finrank _ _)
+  apply Submodule.finrank_mono
+  rintro _ ⟨x,rfl⟩
+  exact Submodule.mem_sup.mpr ⟨_,⟨x,rfl⟩,_,⟨x,rfl⟩,rfl⟩
+
+theorem gram_right (N : Matrix ι ι ℝ) {J : Matrix ι ι ℝ} (h : J.IsHermitian) (e : Nᴴ*N = J) :
+    N * (1 - projection h 0) = 0 := by
+  subst J
+  have e : (Nᴴ*N)*(1-projection h 0) = 0 := by
+    apply Function.LeftInverse.injective (back_change h.eigenvectorUnitary)
+    rw [change_mul,change_sub,change_one,projection,change_back,diag_change h,
+      mul_sub,mul_one,cut,diagonal_mul_diagonal]
+    have w : (fun i => h.eigenvalues i * (if 0 < |h.eigenvalues i| then 1 else 0)) =
+        h.eigenvalues := by
+      funext i
+      by_cases z : h.eigenvalues i = 0 <;> simp [z,abs_pos]
+    rw [w,sub_self]
+    simp [change]
+  rw [← conjTranspose_mul_self_eq_zero,conjTranspose_mul,Matrix.mul_assoc,← Matrix.mul_assoc Nᴴ,e,
+    Matrix.mul_zero]
+
+theorem gram_left (N : Matrix ι ι ℝ) :
+    (1 - projection (isHermitian_mul_conjTranspose_self N) 0)*N = 0 := by
+  have e := gram_right Nᴴ (isHermitian_mul_conjTranspose_self N) (by rw [conjTranspose_conjTranspose])
+  have u := congrArg star e
+  rw [Matrix.star_mul,star_sub,star_one,(projection_laws _ _).2,star_zero,
+    Matrix.star_eq_conjTranspose,conjTranspose_conjTranspose] at u
+  exact u
+
+def changeLR (U V : Matrix.unitaryGroup ι ℝ) (M : Matrix ι ι ℝ) :=
+  star (U : Matrix ι ι ℝ) * M * (V : Matrix ι ι ℝ)
+
+theorem mass_changeLR (U V : Matrix.unitaryGroup ι ℝ) (M : Matrix ι ι ℝ) :
+    mass (changeLR U V M) = mass M := by
+  rw [mass_trace, mass_trace]
+  unfold changeLR
+  rw [Matrix.star_mul,← Matrix.mul_assoc, Matrix.mul_assoc _ (V : Matrix ι ι ℝ),
+    V.property.2,Matrix.mul_one,Matrix.star_mul,star_star,← Matrix.mul_assoc,
+    trace_mul_cycle,← Matrix.mul_assoc,U.property.2,one_mul]
+
+theorem compressed_dist {J K M N : Matrix ι ι ℝ} (h : J.IsHermitian) (g : K.IsHermitian)
+    {l D : ℕ} (hl : 0 < l) (hd : 0 < D) (sl : (active h).card ≤ l) (rl : (active g).card ≤ l)
+    (close : ∀ i ∈ active h, ∀ j ∈ active g,
+      |changeLR h.eigenvectorUnitary g.eigenvectorUnitary M i j -
+        changeLR h.eigenvectorUnitary g.eigenvectorUnitary N i j| ≤ ((D:ℝ)*l)⁻¹) :
+    let P := projection h 0
+    let Q := projection g 0
+    OpSq (P*M*Q - P*N*Q) (((D:ℝ)⁻¹)^2) := by
+  let S := active h
+  let R := active g
   let U := h.eigenvectorUnitary
-  let T := cut h.eigenvalues (D:ℝ)⁻¹
-  let B := T*change U M*T - T*change U N*T
+  let V := g.eigenvectorUnitary
+  let T := cut h.eigenvalues 0
+  let W := cut g.eigenvalues 0
+  let B := T*changeLR U V M*W - T*changeLR U V N*W
   have point (i j : ι) : B i j ^ 2 ≤
-      if i ∈ S then if j ∈ S then (((D:ℝ)*l)⁻¹)^2 else 0 else 0 := by
-    simp only [B,T,cut,Matrix.sub_apply,mul_diagonal,diagonal_mul]
+      if i ∈ S then if j ∈ R then (((D:ℝ)*l)⁻¹)^2 else 0 else 0 := by
+    simp only [B,T,W,cut,Matrix.sub_apply,mul_diagonal,diagonal_mul]
     by_cases hi : i ∈ S
     · have a := (mem_filter.mp hi).2
-      by_cases hj : j ∈ S
+      by_cases hj : j ∈ R
       · have b := (mem_filter.mp hj).2
         simp only [a,b,hi,hj,if_true,one_mul,mul_one]
         rw [← sq_abs]
         exact pow_le_pow_left₀ (abs_nonneg _) (close i hi j hj) _
-      have b : ¬ (D:ℝ)⁻¹ < |h.eigenvalues j| := fun z => hj (mem_filter.mpr ⟨mem_univ _,z⟩)
+      have b : ¬ 0 < |g.eigenvalues j| := fun z => hj (mem_filter.mpr ⟨mem_univ _,z⟩)
       simp [hi,hj,b]
-    have a : ¬ (D:ℝ)⁻¹ < |h.eigenvalues i| := fun z => hi (mem_filter.mpr ⟨mem_univ _,z⟩)
+    have a : ¬ 0 < |h.eigenvalues i| := fun z => hi (mem_filter.mpr ⟨mem_univ _,z⟩)
     simp [hi,a]
   dsimp only
   apply op_of_mass
-  rw [← mass_change U]
-  simp only [projection,change_sub,change_mul,U,change_back]
+  rw [← mass_changeLR U V]
+  have e (Z : Matrix ι ι ℝ) :
+      changeLR U V (projection h 0 * Z * projection g 0) = T * changeLR U V Z * W := by
+    change changeLR U V (back U T * Z * back V W) = _
+    simp only [changeLR,back,← Matrix.mul_assoc,U.property.1,Matrix.one_mul]
+    rw [Matrix.mul_assoc _ (star (V : Matrix ι ι ℝ)),V.property.1,Matrix.mul_one]
+  rw [show ∀ X Y, changeLR U V (X-Y) = changeLR U V X - changeLR U V Y from
+    fun _ _ => by simp [changeLR,mul_sub,sub_mul],e,e]
   change mass B ≤ _
   calc
     _ ≤ _ := sum_le_sum (s := univ) (fun i _ =>
       sum_le_sum (s := univ) (fun j _ => point i j))
-    _ = (S.card:ℝ)*((S.card:ℝ)*(((D:ℝ)*l)⁻¹)^2) := by
+    _ = (S.card:ℝ)*((R.card:ℝ)*(((D:ℝ)*l)⁻¹)^2) := by
       simp only [sum_ite_irrel,sum_const_zero]
       simp only [← sum_filter,filter_mem_eq_inter,
         univ_inter,sum_const,nsmul_eq_mul]
     _ ≤ (l:ℝ)*(l*(((D:ℝ)*l)⁻¹)^2) := by
-      have sl : S.card ≤ l := retained_card h bound hd
       gcongr
     _ = _ := by
-      have hl : 0 < l := by unfold l; positivity
       field_simp
 
 variable {α : Type}
@@ -124,31 +199,39 @@ theorem large_fiber {β : Type} [Fintype β] [DecidableEq β] (A : Finset α)
   simpa only [e,sum_const,card_univ,smul_eq_mul] using
     sum_le_sum (s := univ) (f := fun j => (B j).card) (g := fun _ => (B i).card) hi
 
-/-- Bin the matrix coefficients of a family in the retained basis of a
-single kernel. The number of colors is independent of the window size. -/
-theorem spectral_cell {J : Matrix ι ι ℝ} (h : J.IsHermitian) {H D : ℕ}
-    (hh : 0 < H) (hd : 0 < D) (bound : mass J ≤ (H:ℝ))
+/-- The left and right bases come from the column and row spaces of a
+single low-rank approximation. Both dimensions are at most its rank. -/
+theorem spectral_cell {w k d : ℕ} (hw : 0 < w) (hk : 0 < k) (hd : 0 < d)
+    (N : Matrix ι ι ℝ) (rank : N.rank ≤ 16*w*d^2)
     (A : Finset α) (ha : A.Nonempty) (M : α → Matrix ι ι ℝ)
-    (energy : ∀ s, mass (M s) ≤ H) :
-    let P := projection h (D:ℝ)⁻¹
-    ∃ F ⊆ A, A.card ≤ cellCount H D * F.card ∧
-      ∀ s ∈ F, ∀ t ∈ F, OpSq (P*M s*P - P*M t*P) (((D:ℝ)⁻¹)^2) := by
-  let S := retained h D
-  let l := H*D^2
-  let m := D*l
-  let B := fun s => change h.eigenvectorUnitary (M s)
-  have bd (s : α) : mass (B s) ≤ H := (mass_change _ _).le.trans (energy s)
-  let color := fun s (i j : ↥S) => bin H m (B s i j) (entry_bound hh (bd s) i j)
+    (energy : ∀ s, mass (M s) ≤ (w:ℝ)) :
+    let P := projection (isHermitian_mul_conjTranspose_self N) 0
+    let Q := projection (isHermitian_conjTranspose_mul_self N) 0
+    ∃ F ⊆ A, A.card ≤ cellCount w k d * F.card ∧
+      ∀ s ∈ F, ∀ t ∈ F, OpSq (P*M s*Q - P*M t*Q) (((precision k d:ℝ)⁻¹)^2) := by
+  let h := isHermitian_mul_conjTranspose_self N
+  let g := isHermitian_conjTranspose_mul_self N
+  let S := active h
+  let R := active g
+  let l := 16*w*d^2
+  let m := precision k d * l
+  let B := fun s => changeLR h.eigenvectorUnitary g.eigenvectorUnitary (M s)
+  have bd (s : α) : mass (B s) ≤ (w:ℝ) := (mass_changeLR _ _ _).le.trans (energy s)
+  let color := fun s (i : ↥S) (j : ↥R) => bin w m (B s i j)
+    (entry_bound hw (bd s) i j)
   obtain ⟨F,sub,size,eq⟩ := large_fiber A ha color
+  have sl : S.card ≤ l := (active_card h).trans ((rank_mul_le_left _ _).trans rank)
+  have rl : R.card ≤ l := (active_card g).trans ((rank_mul_le_right _ _).trans rank)
   refine ⟨F,sub,size.trans (Nat.mul_le_mul_right _ ?_),?_⟩
-  · rw [Fintype.card_fun,Fintype.card_fun,Fintype.card_fin,Fintype.card_coe,← pow_mul]
-    have sl : S.card ≤ l := retained_card h bound hd
-    exact Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul sl sl)
+  · rw [Fintype.card_fun,Fintype.card_fun,Fintype.card_fin,Fintype.card_coe,Fintype.card_coe,← pow_mul]
+    exact Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.mul_le_mul rl sl)
   intro s hs t ht
-  apply compressed_dist h hh hd bound
+  have hl : 0 < l := by unfold l; positivity
+  have pd : 0 < precision k d := by unfold precision; positivity
+  apply compressed_dist h g hl pd sl rl
   intro i hi j hj
   have e := congrFun (congrFun (eq s hs t ht) ⟨i,hi⟩) ⟨j,hj⟩
-  have hm : 0 < m := by unfold m l; positivity
-  simpa only [m,Nat.cast_mul,l] using bin_dist hm e
+  have hm : 0 < m := Nat.mul_pos pd hl
+  simpa only [m,Nat.cast_mul] using bin_dist hm e
 
 end BGT.Spectral

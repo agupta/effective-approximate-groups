@@ -5,8 +5,8 @@ public import Vector
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ} [Fintype (Window L A)]
-variable (h : L.Approximate K A)
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget} [Fintype (Window L A)]
+variable (h : L.Covered K A)
 
 omit [Fintype (Window L A)] in
 include h in
@@ -29,9 +29,9 @@ theorem power_right {g : G} (hg : g ∈ L.power A 4) {i : ℕ}
     rw [e] at r
     exact r
 
-def slope (K : ℝ) : ℝ := 32 * testLength K / (scale K)^2
+def slope (K : Budget) : ℝ := 32 * testLength K / (scale K)^2
 
-theorem slope_pos (K : ℝ) : 0 < slope K := by
+theorem slope_pos (K : Budget) : 0 < slope K := by
   have := scale_pos K
   have := testLength_pos K
   unfold slope

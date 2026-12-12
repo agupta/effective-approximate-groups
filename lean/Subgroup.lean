@@ -33,8 +33,47 @@ theorem Product.unique {w : List G} {x y} (h : L.Product w x) (k : L.Product w y
     rw [kd.single L] at km
     exact L.unique hm km
 
+/-- The two parameters separate the size of the square from subsequent
+growth. The ordinary cover gives the diagonal choice. -/
+structure Budget where
+  base : ℝ
+  rate : ℕ
+
+noncomputable instance : Coe ℝ Budget := ⟨fun x => ⟨x,max 2 ⌈x⌉₊⟩⟩
+noncomputable def param (K : Budget) : ℕ := max 2 ⌈K.base⌉₊
+noncomputable def branch (K : Budget) : ℕ := max 1 (min K.rate (param K))
+
+theorem param_two (K : Budget) : 2 ≤ param K := le_max_left _ _
+theorem param_pos (K : Budget) : 0 < param K := (by decide : 0 < 2).trans_le (param_two K)
+theorem param_big (K : Budget) : 2 ≤ (param K : ℝ) := by exact_mod_cast param_two K
+theorem branch_pos (K : Budget) : 0 < branch K := le_max_left 1 _
+theorem branch_le (K : Budget) : branch K ≤ param K :=
+  max_le (param_pos K) (min_le_right _ _)
+theorem branch_real (x : ℝ) : branch x = param x := by
+  change max 1 (min (param x) (param x)) = _
+  rw [min_self,max_eq_right (param_pos x)]
+
+/-- Only powers up to 58 have quantitative uses. -/
+def multiplier (k b i : ℕ) :=
+  if i = 0 then 1 else if i = 1 then k else if i ≤ 6 then k^3*b^3
+  else if i ≤ 23 then k^5*b^18 else if i ≤ 57 then k^6*b^(i-6) else k^i
+
+def Profile (K : Budget) (A : Finset G) : Prop :=
+  ∀ i : ℕ, i + 3 ≤ 200 → ∃ B : Finset G, L.power A (i+1) ⊆ (B : Set G) ∧
+    (B.card : ℝ) ≤ (multiplier (param K) (branch K) i : ℝ) * A.card
+
+def Covered (K : Budget) (A : Finset G) : Prop :=
+  L.Symmetric A ∧ L.Domain A 200 ∧
+    ((branch K = param K ∧ ∃ X : Finset G, (X : Set G) ⊆ L.power A 3 ∧
+      (X.card : ℝ) ≤ K.base ∧ L.pair A A ⊆ L.pair X A) ∨ L.Profile K A)
+
+theorem Approximate.covered {L : Local G} {K : ℝ} {A : Finset G}
+    (h : L.Approximate K A) : L.Covered K A := by
+  obtain ⟨s,d,X,_,sub,c,b⟩ := h
+  exact ⟨s,d,.inl ⟨branch_real K,X,sub,c,b⟩⟩
+
 /-- Every shorter product exists by padding the 200-letter word. -/
-theorem shorter {A : Finset G} {K : ℝ} (h : L.Approximate K A)
+theorem shorter {A : Finset G} {K : Budget} (h : L.Covered K A)
     (w : List G) (len : w.length ≤ 200) (mem : ∀ x ∈ w, x ∈ A) :
     ∃ z, L.Product w z := by
   let r := List.replicate (200 - w.length) L.e
@@ -196,7 +235,7 @@ theorem subgroup_coset (A : Finset G) (h : L.Subgroup A) :
 theorem one_subgroup {A : Finset G} (h : L.Approximate 1 A) : L.Subgroup A := by
   refine ⟨h.1,?_⟩
   intro a ha b hb
-  obtain ⟨z,hz⟩ := L.shorter h [a,b] (by simp) (by simp; exact ⟨ha,hb⟩)
+  obtain ⟨z,hz⟩ := L.shorter h.covered [a,b] (by simp) (by simp; exact ⟨ha,hb⟩)
   obtain ⟨x,y,px,py,m⟩ := hz.cut L [a] [b] rfl
   rw [px.single L,py.single L] at m
   obtain ⟨X,s,_,size,cover⟩ := h.2.2

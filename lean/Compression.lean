@@ -38,30 +38,31 @@ theorem delta_apply (σ : Equiv.Perm ι) (x : ι → ℝ) :
 
 /-- Average on the projected range. The component outside the range
 costs only the leakage of a single step. All bounds are squared. -/
-theorem compression_average (P : Matrix ι ι ℝ) (idem : P * P = P)
+theorem buffered_average (P Q : Matrix ι ι ℝ) (idem : Q * P = P)
     (σ : Equiv.Perm ι) (j : ℕ) {c l : ℝ} (small : c ≤ 1/8)
     (run : ∀ i ≤ j, OpSq ((1-shift (σ ^ i))*P) c)
-    (leak : OpSq ((1-P)*shift σ*P) l) (x : ι → ℝ) :
+    (outer : ∀ i ≤ j, OpSq ((1-shift (σ ^ i))*Q) c)
+    (leak : OpSq ((1-Q)*shift σ*P) l) (x : ι → ℝ) :
     (j:ℝ)^2 * normSq (delta σ (P *ᵥ x)) ≤
       (4*c + 32*(j:ℝ)^2*l) * normSq x := by
   let d := delta σ (P *ᵥ x)
-  let y := ((1-P)*shift σ*P) *ᵥ x
-  have eq : d = P *ᵥ d - y := by
-    have q : P *ᵥ (P *ᵥ x) = P *ᵥ x := by rw [mulVec_mulVec,idem]
+  let y := ((1-Q)*shift σ*P) *ᵥ x
+  have eq : d = Q *ᵥ d - y := by
+    have q : Q *ᵥ (P *ᵥ x) = P *ᵥ x := by rw [mulVec_mulVec,idem]
     unfold d y
     rw [← delta_apply,sub_mulVec,one_mulVec,← mulVec_mulVec,← mulVec_mulVec,
       sub_mulVec,one_mulVec,mulVec_sub,q]
     funext i
     simp only [Pi.sub_apply]
     ring
-  have power : ∀ i ≤ j, ∀ v, normSq (delta (σ ^ i) (P *ᵥ v)) ≤ c * normSq v := by
+  have power : ∀ i ≤ j, ∀ v, normSq (delta (σ ^ i) (Q *ᵥ v)) ≤ c * normSq v := by
     intro i hi v
     rw [← delta_apply,mulVec_mulVec]
-    exact run i hi v
+    exact outer i hi v
   have mix : ∀ i < j, normSq (delta (σ ^ i) d) ≤ 2*c*normSq d + 8*l*normSq x := by
     intro i hi
     have r : delta (σ ^ i) d =
-        delta (σ ^ i) (P *ᵥ d) - delta (σ ^ i) y := by
+        delta (σ ^ i) (Q *ᵥ d) - delta (σ ^ i) y := by
       conv_lhs => rw [eq]
       funext a
       simp only [delta,Pi.sub_apply]
@@ -71,10 +72,21 @@ theorem compression_average (P : Matrix ι ι ℝ) (idem : P * P = P)
     have a := norm_delta (σ ^ i) y
     have b : normSq y ≤ l * normSq x := leak x
     linarith only [a,b,power i hi.le d]
-  have av := average_delta σ (P *ᵥ x) j (power j le_rfl x) mix
+  have last := run j le_rfl x
+  rw [← mulVec_mulVec,delta_apply] at last
+  have av := average_delta σ (P *ᵥ x) j last mix
   have bd := mul_le_mul_of_nonneg_right small
     (show 0 ≤ (j:ℝ)^2 * normSq d by unfold normSq; positivity)
   change (j:ℝ)^2 * normSq d ≤ _
   change (j:ℝ)^2 * normSq d ≤ _ at av
   linarith only [av,bd]
+
+theorem compression_average (P : Matrix ι ι ℝ) (idem : P * P = P)
+    (σ : Equiv.Perm ι) (j : ℕ) {c l : ℝ} (small : c ≤ 1/8)
+    (run : ∀ i ≤ j, OpSq ((1-shift (σ ^ i))*P) c)
+    (leak : OpSq ((1-P)*shift σ*P) l) (x : ι → ℝ) :
+    (j:ℝ)^2 * normSq (delta σ (P *ᵥ x)) ≤
+      (4*c + 32*(j:ℝ)^2*l) * normSq x :=
+  buffered_average P P idem σ j small run run leak x
+
 end BGT.Local.Paths

@@ -20,9 +20,9 @@ omit [Fintype ι] in
 theorem cut_star (v : ι → ℝ) (t : ℝ) : star (cut v t) = cut v t := by
   simp [cut, Matrix.star_eq_conjTranspose]
 
-theorem sylvester_diag (v : ι → ℝ) (t d : ℝ) (hd : 0 ≤ d)
-    (sep : ∀ i, |v i| ≤ t ∨ t + d ≤ |v i|) (U : Matrix ι ι ℝ) :
-    d^2 * mass ((1 - cut v t) * U * cut v t) ≤
+theorem separated_diag (v : ι → ℝ) (t b d : ℝ) (hd : 0 ≤ d)
+    (sep : ∀ i, b < |v i| → t + d ≤ |v i|) (U : Matrix ι ι ℝ) :
+    d^2 * mass ((1 - cut v t) * U * cut v b) ≤
       mass (U * diagonal v - diagonal v * U) := by
   unfold mass
   rw [Finset.mul_sum]
@@ -31,13 +31,13 @@ theorem sylvester_diag (v : ι → ℝ) (t d : ℝ) (hd : 0 ≤ d)
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro j _
-  rw [sub_mul,one_mul,cut,Matrix.mul_diagonal, Matrix.sub_apply,Matrix.diagonal_mul,
+  rw [sub_mul,one_mul,cut,cut,Matrix.mul_diagonal, Matrix.sub_apply,Matrix.diagonal_mul,
       Matrix.sub_apply,Matrix.mul_diagonal,Matrix.diagonal_mul]
   by_cases hi : t < |v i|
   · simp [hi, sq_nonneg]
-  by_cases hj : t < |v j|
+  by_cases hj : b < |v j|
   · have low := le_of_not_gt hi
-    have high := (sep j).resolve_left (not_le.mpr hj)
+    have high := sep j hj
     have dist : d ≤ |v j - v i| := by linarith [abs_sub_abs_le_abs_sub (v j) (v i)]
     have bd := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hd dist 2) (sq_nonneg (U i j))
     rw [sq_abs] at bd
@@ -76,14 +76,20 @@ theorem projection_laws {M : Matrix ι ι ℝ} (h : M.IsHermitian) (t : ℝ) :
     rw [change_mul, change_back, cut_idem]
   · simp only [back,Matrix.star_mul,star_star,cut_star,Matrix.mul_assoc]
 
+theorem separated {M : Matrix ι ι ℝ} (h : M.IsHermitian) (t b d : ℝ) (hd : 0 ≤ d)
+    (sep : ∀ i, b < |h.eigenvalues i| → t + d ≤ |h.eigenvalues i|)
+    (U : Matrix ι ι ℝ) :
+    d^2 * mass ((1 - projection h t) * U * projection h b) ≤ mass (U*M - M*U) := by
+  let W := h.eigenvectorUnitary
+  rw [← mass_change W ((1 - projection h t) * U * projection h b),
+      ← mass_change W (U*M - M*U)]
+  simp only [W, projection,change_mul,change_sub,change_one,change_back,diag_change h]
+  exact separated_diag _ _ _ _ hd sep _
+
 theorem sylvester {M : Matrix ι ι ℝ} (h : M.IsHermitian) (t d : ℝ) (hd : 0 ≤ d)
     (sep : ∀ i, |h.eigenvalues i| ≤ t ∨ t + d ≤ |h.eigenvalues i|)
     (U : Matrix ι ι ℝ) :
-    d^2 * mass ((1 - projection h t) * U * projection h t) ≤ mass (U*M - M*U) := by
-  let W := h.eigenvectorUnitary
-  rw [← mass_change W ((1 - projection h t) * U * projection h t),
-      ← mass_change W (U*M - M*U)]
-  simp only [W, projection,change_mul,change_sub,change_one,change_back,diag_change h]
-  exact sylvester_diag _ _ _ hd sep _
+    d^2 * mass ((1 - projection h t) * U * projection h t) ≤ mass (U*M - M*U) :=
+  separated h t t d hd (fun i hi => (sep i).resolve_left (not_le.mpr hi)) U
 
 end BGT.Spectral

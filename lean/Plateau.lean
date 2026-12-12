@@ -5,24 +5,24 @@ public import Runs
 noncomputable section
 namespace BGT.Local.Paths
 open Matrix Finset Spectral Classical Filter
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable [Fintype (Window L A)] {g : G} {σ : Equiv.Perm (Window L A)}
 
-def reaches (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def reaches (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (N : ℕ) (x : G) (n : ℕ) : Prop :=
   let V := shifts L A K
-  ∃ a ∈ L.power A 28, ∃ z, L.Walk A V (price L V N) L.e z n ∧ L.mul z a x
+  ∃ a ∈ L.power A 20, ∃ z, L.Walk A V (price L V N) L.e z n ∧ L.mul z a x
 
-def level (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def level (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (N : ℕ) (x : G) := least N.factorial (reaches L A K N x)
 
-def hill (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def hill (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (N : ℕ) (x : G) : ℝ := 1 - (level L A K N x:ℝ) / N.factorial
 
-def plateauWeight (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def plateauWeight (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (x : G) := limsup (fun n : ℕ => hill L A K (n+1) x) atTop
 
-def broad (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : ℝ)
+def broad (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
     (x : Window L A) := plateauWeight L A K x.val
 
 theorem hill_mem (N : ℕ) (x : G) : hill L A K N x ∈ Set.Icc (0:ℝ) 1 := by
@@ -40,19 +40,19 @@ theorem plateau_mem (x : G) : plateauWeight L A K x ∈ Set.Icc (0:ℝ) 1 := by
     (fun b hb => (z.and hb).exists.elim fun _ e => e.1.trans e.2),
     limsup_le_of_le (isBoundedUnder_of_eventually_ge z).isCoboundedUnder_le o⟩
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
-theorem broad_one (x : Window L A) (hx : x.val ∈ L.power A 28) : broad L A K x = 1 := by
+theorem broad_one (x : Window L A) (hx : x.val ∈ L.power A 20) : broad L A K x = 1 := by
   have z (N : ℕ) : level L A K N x.val = 0 := Nat.eq_zero_of_le_zero
     (least_le (.inr ⟨x.val,hx,L.e,.nil (identity_mem h 24 (by decide) (by decide)),L.left _⟩))
   simp [broad,plateauWeight,hill,z,limsup_const]
 
-variable (hK : 1 ≤ K)
+variable (hK : 1 ≤ K.base)
 include hK
 
 theorem cheap_level {x : G} {N : ℕ} (pos : 0 < N) (lt : level L A K N x < N.factorial) :
-    ∃ a ∈ L.power A 28, ∃ z ∈ L.power A 8,
+    ∃ a ∈ L.power A 20, ∃ z ∈ L.power A 4,
       L.Walk A (shifts L A K) (price L (shifts L A K) N) L.e z (level L A K N x) ∧
       L.mul z a x := by
   have eq : radius L A (shifts L A K) (price L (shifts L A K) N) N.factorial =
@@ -64,7 +64,7 @@ theorem cheap_level {x : G} {N : ℕ} (pos : 0 < N) (lt : level L A K N x < N.fa
   obtain ⟨a,ha,z,p,m⟩ := (least_spec _ (reaches L A K N x)).resolve_left lt.ne
   exact ⟨a,ha,z,safe p (cap := N.factorial) (by rw [eq]; exact lt),p,m⟩
 
-theorem broad_support : Supported 36 (broad L A K) := by
+theorem broad_support : Supported 24 (broad L A K) := by
   intro i nz
   by_contra bad
   have z (n : ℕ) : hill L A K (n+1) i.val = 0 := by
@@ -123,7 +123,7 @@ theorem broad_lipschitz (hg : g ∈ shifts L A K) (ext : Extends g σ)
     {j : ℕ} (pos : 0 < j) (run : Run L (shifts L A K) g j) (x : Window L A) :
     |delta σ (broad L A K) x| ≤ (j:ℝ)⁻¹ := by
   have s := broad_support h hK
-  by_cases a : (σ.symm x).val ∈ L.power A 48
+  by_cases a : (σ.symm x).val ∈ L.power A 60
   · have m := ext _ a
     rw [Equiv.apply_symm_apply] at m
     have r := cancel_shift h (pad h hg.1 (by decide) (by decide)) x.property m
@@ -134,7 +134,7 @@ theorem broad_lipschitz (hg : g ∈ shifts L A K) (ext : Extends g σ)
   have p : broad L A K x = 0 := by
     by_contra nz
     exact a (back_active h (pad h hg.1 (by decide) (by decide)) ext
-      (x := σ.symm x) (by rw [Equiv.apply_symm_apply]; exact s _ nz))
+      (x := σ.symm x) (by rw [Equiv.apply_symm_apply]; exact pad h (s _ nz) (by decide) (by decide)))
   simp only [delta,p,q,sub_zero,abs_zero]
   positivity
 

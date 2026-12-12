@@ -6,14 +6,14 @@ public import Operator
 noncomputable section
 namespace BGT.Local.Paths
 open Classical Matrix Finset Spectral
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable {V : Set G} {w : G → ℕ} {cap : ℕ}
 
 def smooth (L : Local G) (A : Finset G) [Fintype (Window L A)]
     (V : Set G) (w : G → ℕ) (cap : ℕ) : Window L A → ℝ :=
   L.kernel A *ᵥ fun y => weight L A V w cap y.val
 
-variable (h : L.Approximate K A)
+variable (h : L.Covered K A)
 include h
 
 theorem smooth_mem [Fintype (Window L A)] (pos : 0 < cap) (hw : ∀ v ∈ V, 0 < w v)
@@ -41,7 +41,7 @@ theorem smooth_mem [Fintype (Window L A)] (pos : 0 < cap) (hw : ∀ v ∈ V, 0 <
 theorem smooth_support [Fintype (Window L A)] (pos : 0 < cap)
     (hw : ∀ v ∈ V, 0 < w v) (small : V ⊆ L.power A 4)
     (x : Window L A) (nz : smooth L A V w cap x ≠ 0) :
-    x.val ∈ L.power A 14 := by
+    x.val ∈ L.power A 8 := by
   by_contra bad
   apply nz
   unfold smooth mulVec dotProduct
@@ -56,7 +56,7 @@ theorem smooth_support [Fintype (Window L A)] (pos : 0 < cap)
     exact bad (joined h p (letter ha h) (by decide) m)
   simp [kernel,none]
 
-theorem smooth_one [Fintype (Window L A)] (x : Window L A) (hx : x.val ∈ L.power A 4) :
+theorem smooth_one [Fintype (Window L A)] (x : Window L A) (hx : x.val ∈ L.power A 2) :
     smooth L A V w cap x = 1 := by
   have hn := card_pos h
   have ex : ∀ a ∈ A, ∃ y : Window L A, L.mul x a y := by
@@ -102,17 +102,17 @@ end BGT.Local.Paths
 
 namespace BGT.Local.Paths
 open Spectral Classical
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
 variable {V : Set G} {w : G → ℕ} {cap : ℕ}
 
 /-- Specialize the spectral estimate to the distance cutoff smoothed
 with the original averaging kernel. The threshold is H⁻². -/
-theorem first_cut (hK : 1 ≤ K) (h : L.Approximate K A)
+theorem first_cut (hK : 1 ≤ K.base) (h : L.Covered K A)
     (pos : 0 < cap) (hw : ∀ v ∈ V, 0 < w v) (small : V ⊆ L.power A 4) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     let u := smooth L A V w cap
     let D := H K ^ 2
-    (∀ x : Window L A, x.val ∈ L.power A 4 → u x = 1) ∧
+    (∀ x : Window L A, x.val ∈ L.power A 2 → u x = 1) ∧
     ∃ t : ℝ, (D:ℝ)⁻¹ ≤ t ∧ t ≤ 2*(D:ℝ)⁻¹ ∧
       let P := projection (hermitian h u) t
       P * P = P ∧ star P = P ∧

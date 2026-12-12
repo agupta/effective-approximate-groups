@@ -5,8 +5,8 @@ public import Dyadic
 noncomputable section
 namespace BGT.Local.Paths.Regular
 open Classical Finset
-variable {G : Type} {L : Local G} {A : Finset G} {K : ℝ}
-variable (h : L.Approximate K A) (R : Regular L A K)
+variable {G : Type} {L : Local G} {A : Finset G} {K : Budget}
+variable (h : L.Covered K A) (R : Regular L A K)
 
 /-- The full preimage of a chart ball of radius a in the quotient window. -/
 def ballFin (a : ℝ) := (R.inner_finite h (a/10)).toFinset
@@ -26,10 +26,10 @@ theorem ball_size_le {a : ℝ} (le : a ≤ 1) {x : G} (hx : x ∈ R.ballFin h a)
 
 /-- Lift the left difference of nearby classes using the actual representatives.
 The lift keeps track of all the points of a fiber. -/
-theorem difference_mem {a : ℝ} (le : a ≤ 1/10) {x y : G}
+theorem difference_mem_at {a b : ℝ} (le : a ≤ 1/10) {x y : G}
     (hx : x ∈ R.ballFin h a) (hy : y ∈ R.ballFin h a)
-    (near : (R.chart h).dist (R.pi h x) (R.pi h y) < a/2) :
-    L.total (L.inv x) y ∈ R.ballFin h (a/2) := by
+    (near : (R.chart h).dist (R.pi h x) (R.pi h y) < b) :
+    L.total (L.inv x) y ∈ R.ballFin h b := by
   have sm : a ≤ 1 := le.trans (by norm_num)
   have p := R.ball_window h sm hx
   have q := R.ball_window h sm hy
@@ -44,6 +44,12 @@ theorem difference_mem {a : ℝ} (le : a ≤ 1/10) {x y : G}
   rw [R.size_pi h hz] at near
   rw [L.total_eq m,R.mem_ballFin]
   exact ⟨hz.1,by linarith⟩
+
+theorem difference_mem {a : ℝ} (le : a ≤ 1/10) {x y : G}
+    (hx : x ∈ R.ballFin h a) (hy : y ∈ R.ballFin h a)
+    (near : (R.chart h).dist (R.pi h x) (R.pi h y) < a/2) :
+    L.total (L.inv x) y ∈ R.ballFin h (a/2) := by
+  exact R.difference_mem_at h le hx hy near
 
 theorem halve {a : ℝ} (pos : 0 < a) (le : a ≤ 1/10) {P : ℕ}
     (pack : (R.chart h).HalfPacking P) :
