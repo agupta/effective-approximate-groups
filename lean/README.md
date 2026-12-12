@@ -18,7 +18,6 @@ $$
   |A| \le 2^{k^{309}} |P|.
 $$
 
-See the [analysis](../QUASIPOLY_ANALYSIS.md) for the calculation.
 The internal parameter `Local.Budget` separates $k$ from the growth
 rate $b$. A real parameter still coerces to the choice $b=k$.
 `Local.Covered` accepts either this cover or the power bounds
@@ -71,8 +70,7 @@ selected scale and propagates it to the next enlargement.
 [FixedWindow.lean](FixedWindow.lean) controls conjugates and the
 chart. [FixedRank.lean](FixedRank.lean) proves the progression and
 subgroup conclusions and [FixedApplications.lean](FixedApplications.lean)
-proves the four applications. See [the analysis](../CONST_POWER_ANALYSIS.md)
-for exact bounds and the separate mathematical investigations.
+proves the four applications.
 
 ## Global subgroup structure
 
@@ -115,7 +113,7 @@ subgroup statement and the application statements.
 * [ExplicitDoubling.lean](ExplicitDoubling.lean), [PolynomialGrowth.lean](PolynomialGrowth.lean)
   and [ExplicitCorollaries.lean](ExplicitCorollaries.lean) prove the
   doubling criterion, relative and absolute growth results, and Margulis
-  lemma. See the [analysis](../LOG_RANK_ANALYSIS.md) for formulas.
+  lemma.
 
 ## Growth gap at one scale
 
@@ -149,6 +147,70 @@ $$
 * [GrowthCover.lean](GrowthCover.lean) packs disjoint left translates
   of $S^t$. Using their centers directly in `BGT.covered_structure` for
   $S^{2t}$ now gives a virtually nilpotent subgroup of finite index.
+
+## Stretched growth gap at one scale
+
+[StretchedStatement.lean](StretchedStatement.lean) states `BGT.StretchedGrowthGap`
+and `BGT.StretchedGrowthSmallAlphabet` using only standard Mathlib definitions.
+[StretchedGrowth.lean](StretchedGrowth.lean) proves both theorems for every
+integer radius $R \ge 16$ with exponent $d = (\log R)^{1/500}/4\,194\,304$:
+$|S^R| \le R^d$ (or $|S^R| \le R^d |S|$ when $|S| \le R^{1+16d}$) forces a
+finite-index nilpotent subgroup.
+
+* [WalkLaw.lean](WalkLaw.lean)–[WalkDetector.lean](WalkDetector.lean) construct
+  almost-harmonic orbits via finite-window energy descent, polynomial-rank
+  covariance cuts, and separated word detectors.
+* [GapAlphabet.lean](GapAlphabet.lean)–[GapLift.lean](GapLift.lean) extract a
+  short series of abelian and finite-index extensions by fixed-scale packing,
+  establish slow conjugation on integral character lattices, and lift virtual
+  nilpotence via Hall commutator induction.
+* [GapReal.lean](GapReal.lean) interpolates the explicit integer scale across
+  all radii $R \ge 16$, and [RelativeVolume.lean](RelativeVolume.lean)–[RelativeLift.lean](RelativeLift.lean)
+  record the accompanying relative-growth kernel lifts.
+
+## Polynomial and entropic Marton in nilpotent groups
+
+[MartonNilpotentStatement.lean](MartonNilpotentStatement.lean),
+[MartonStatement.lean](MartonStatement.lean),
+[MartonThreeStatement.lean](MartonThreeStatement.lean), and
+[EntropicStatement.lean](EntropicStatement.lean) state the nilpotent
+combinatorial and entropic Marton theorems in pure Mathlib terms.
+
+* [TorsionInput.lean](TorsionInput.lean) connects to the pinned
+  [`teorth/pfr`](https://github.com/teorth/pfr) formalization for the abelian
+  bounded-exponent base case.
+* [Slice.lean](Slice.lean), [Bilinear.lean](Bilinear.lean), [PolyCover.lean](PolyCover.lean),
+  [PolyPopular.lean](PolyPopular.lean), [MartonTwo.lean](MartonTwo.lean), and
+  [MartonThree.lean](MartonThree.lean) prove polynomial subgroup covers in
+  nilpotency classes two and three.
+* [Rotating.lean](Rotating.lean), [DualCompression.lean](DualCompression.lean),
+  [LayerRotation.lean](LayerRotation.lean), [TopLayer.lean](TopLayer.lean),
+  [TopSection.lean](TopSection.lean), [NilpotentCover.lean](NilpotentCover.lean),
+  and [MartonNilpotent.lean](MartonNilpotent.lean) prove `BGT.martonNilpotent`
+  and `BGT.martonNilpotentDiff` for every fixed class $s$ and exponent $m \ge 2$
+  with covering bound $(2k)^{256 m^3 52^s}$.
+* [FiniteLaw.lean](FiniteLaw.lean)–[EntropicMarton.lean](EntropicMarton.lean)
+  derive `BGT.entropicMartonNilpotent`, while [FibreFailure.lean](FibreFailure.lean)
+  and [HeisenbergFailure.lean](HeisenbergFailure.lean) prove
+  `BGT.fourVariableObstruction` showing an unbounded $n\log 3$ defect for naive
+  four-variable entropy in class-two Heisenberg groups over $\mathbb{F}_3^n$.
+
+## Constant-power cubic-log rank and noncommutative shrinking
+
+* [ConstPowerStatement.lean](ConstPowerStatement.lean) and
+  [ConstPower.lean](ConstPower.lean) (via `CP*.lean`) prove
+  `BGT.CP.abelianProgression`, `BGT.CP.abelianDoubling`, and
+  `BGT.CP.abelianGrowth`: an inner proper symmetric coset progression ($C = 1$,
+  step $\le 1$) inside $4A$ of rank $O(\log^3(2k))$ with explicit size and
+  covering bounds.
+* [ConstPowerTorsionStatement.lean](ConstPowerTorsionStatement.lean),
+  [CPSlices.lean](CPSlices.lean), and [CPGrid.lean](CPGrid.lean) prove
+  `BGT.CP.abelianSlices` and the relative cubic-log prime-grid Bogolyubov
+  theorem `BGT.CP.primeGrid`.
+* [ConstPowerNetStatement.lean](ConstPowerNetStatement.lean) and
+  [NAReduce.lean](NAReduce.lean) (via `NA*.lean`) prove `BGT.NA.netReduction`,
+  a finite noncommutative almost-period shrinking lemma inside $D^8$ with
+  covering bound independent of the horizon and net size.
 
 ## Proof guide
 
@@ -289,17 +351,20 @@ $$
 With the pinned toolchain run
 
 ```sh
-lake exe cache get Mathlib.Algebra.Group.Defs Mathlib.Algebra.Group.Pointwise.Finset.Basic Mathlib.Analysis.Complex.ExponentialBounds Mathlib.Analysis.Matrix.Spectrum Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Combinatorics.Additive.Energy Mathlib.Combinatorics.Additive.PluenneckeRuzsa Mathlib.Combinatorics.Additive.RuzsaCovering Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.List.FinRange Mathlib.Data.Nat.Factorial.Basic Mathlib.Data.Real.Archimedean Mathlib.Data.Real.Sqrt Mathlib.Data.Real.StarOrdered Mathlib.GroupTheory.GroupAction.ConjAct Mathlib.GroupTheory.Index Mathlib.GroupTheory.IndexNormal Mathlib.GroupTheory.Nilpotent Mathlib.GroupTheory.SemidirectProduct Mathlib.Logic.Equiv.Fintype Mathlib.Tactic.FieldSimp Mathlib.Tactic.GCongr Mathlib.Tactic.Group Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Topology.MetricSpace.Isometry
+python3 scripts/cache.py
 lake build
 lake env lean -DwarningAsError=true Checks.lean
 bash scripts/release.sh
 ```
 
 [Checks.lean](Checks.lean) verifies the original, Sharp, Ultra and adaptive
-results, the logarithmic-rank and fixed-height results and their applications,
-the embedding theorem and the bounded-torsion theorem. It requires all 109
-listed modules, rejects project axioms and checks transitive dependencies
-of their theorems and selected definitions. The permitted axioms are
+results, the stretched growth gap, the nilpotent combinatorial and entropic
+Marton theorems (and four-variable obstruction), the constant-power abelian
+cubic-log, prime-grid and noncommutative shrinking theorems, the
+logarithmic-rank and fixed-height results and their applications, the embedding
+theorem, and the bounded-torsion theorem. It requires all 249 listed modules,
+rejects project axioms and checks transitive dependencies of their theorems and
+selected definitions (3,950 audited declarations). The permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 [The release script](scripts/release.sh) includes this audit via `lake build` and separately elaborates
 `releaseCertificate : BGT.Theorem210 := BGT.theorem210` and rejects

@@ -27,7 +27,125 @@ import ExplicitCorollaries
 import FixedApplications
 import Embedding
 import Torsion
+import ConstPower
+import CPGrid
+import NAReduce
+import WalkLaw
+import WalkEntropy
+import WalkMoments
+import WalkBlock
+import WalkDiffuse
+import WalkMetric
+import WalkOrbit
+import WalkCovariance
+import WalkAverage
+import WalkSignal
+import WalkCut
+import WalkProjection
+import WalkSmooth
+import WalkWindow
+import WalkEscape
+import WalkHarmonic
+import WalkExistence
+import WalkRotation
+import WalkTranslation
+import WalkPath
+import WalkColor
+import WalkScale
+import WalkSeparation
+import WalkDetector
+import GapAlphabet
+import GapSelection
+import GapBrackets
+import GapScale
+import GapContraction
+import GapSeries
+import GapPacking
+import GapCyclic
+import GapAbelian
+import GapSlow
+import GapAdapted
+import GapLattice
+import GapIndex
+import GapInvariant
+import GapCharacter
+import GapLength
+import GapTorsion
+import GapCommutators
+import GapLeibniz
+import GapHall
+import GapAction
+import GapLift
+import GapReal
+import StretchedStatement
+import StretchedGrowth
+import RelativeVolume
+import RelativeDigits
+import RelativeAbelian
+import RelativeCentral
+import RelativeKernel
+import RelativeLift
+import Bilinear
+import MartonTwo
+import MartonThree
+import MartonNilpotent
+import EntropicMarton
+import HeisenbergFailure
 import Lean
+
+example : BGT.StretchedGrowthGap := BGT.stretchedGrowthGap
+example : BGT.StretchedGrowthSmallAlphabet := BGT.stretchedGrowthSmallAlphabet
+#print axioms BGT.StretchedGrowthGap
+#print axioms BGT.StretchedGrowthSmallAlphabet
+#print axioms BGT.stretchedGrowthGap
+#print axioms BGT.stretchedGrowthSmallAlphabet
+#print axioms BGT.Gap.Relative.detect
+#print axioms BGT.Gap.Enough.of_finite_down
+#print axioms BGT.Gap.ShortSeries.lift
+
+example : BGT.EntropicMartonNilpotent := BGT.entropicMartonNilpotent
+#print axioms BGT.EntropicMartonNilpotent
+#print axioms BGT.entropicMartonNilpotent
+#print axioms BGT.fourVariableObstruction
+example : BGT.MartonNilpotent := BGT.martonNilpotent
+example : BGT.MartonNilpotentDiff := BGT.martonNilpotentDiff
+#print axioms BGT.MartonNilpotent
+#print axioms BGT.martonNilpotent
+#print axioms BGT.MartonNilpotentDiff
+#print axioms BGT.martonNilpotentDiff
+example : BGT.MartonThree := BGT.martonThree
+example : BGT.MartonThreeDiff := BGT.martonThreeDiff
+example : BGT.MartonTwo := BGT.martonTwo
+example : BGT.MartonTwoDiff := BGT.martonTwoDiff
+
+example : BGT.NA.NetReduction := BGT.NA.netReduction
+
+#print axioms BGT.NA.netReduction
+#print axioms BGT.NA.Net.experiment
+#print axioms BGT.NA.Spectrum.shrink
+#print axioms BGT.NA.correct
+#print axioms BGT.NA.robust
+
+example : BGT.CP.AbelianSlices := BGT.CP.abelianSlices
+example : BGT.CP.PrimeGrid := BGT.CP.primeGrid
+
+#print axioms BGT.CP.abelianSlices
+#print axioms BGT.CP.primeGrid
+#print axioms BGT.CP.grid_subgroup
+#print axioms BGT.CP.Tag.balanced
+
+example : BGT.CP.AbelianProgression := BGT.CP.abelianProgression
+example : BGT.CP.AbelianGrowth := BGT.CP.abelianGrowth
+example : BGT.CP.AbelianDoubling := BGT.CP.abelianDoubling
+
+#print axioms BGT.CP.abelianProgression
+#print axioms BGT.CP.abelianGrowth
+#print axioms BGT.CP.abelianDoubling
+#print axioms BGT.CP.of_spectrum
+#print axioms BGT.CP.spectrum_exists
+#print axioms BGT.CP.Spectrum.control
+#print axioms BGT.CP.Spectrum.core_size
+#print axioms BGT.CP.Flat.exact_normal
 
 example : BGT.Fixed.LogRankProgression := BGT.Fixed.logRankProgression
 example : BGT.Fixed.LogRankSubgroup := BGT.Fixed.logRankSubgroup
@@ -228,7 +346,18 @@ run_cmd do
           `FixedStatement, `Frozen, `Stable, `FixedWindow, `FixedRank, `FixedApplications,
           `Coordinates, `CyclicLayer, `LocalAction, `ExtendAction, `Develop, `Flag,
           `EmbeddingStatement, `InnerCover, `Embedding,
-          `TorsionStatement, `Torsion, `PolynomialGrowth]
+          `TorsionStatement, `Torsion, `PolynomialGrowth,
+          `CPAmplify, `CPCluster, `CPCore, `CPExact, `CPExtract, `CPFlat,
+          `CPFourier, `CPModel, `CPMoments, `CPOrbit, `CPPadding, `CPParams,
+          `CPPhases, `CPPivot, `CPRank, `CPSamplePower, `CPSparse, `CPSupport,
+          `CPTransform, `CPVolume, `ConstPowerStatement, `ConstPower,
+          `ConstPowerTorsionStatement, `CPSlices, `CPTag, `CPGrid,
+          `ConstPowerNetStatement, `NAAngles, `NABalls, `NACorrect, `NACount,
+          `NACutoff, `NACyclic, `NADistance, `NAExperiment, `NAGap,
+          `NANet, `NAParseval, `NAPivot, `NARaw, `NAReduce,
+          `NARound, `NASample, `NAScale, `NAShrink, `NASignal,
+          `NASpectrum, `NAUniform,
+          `GapAbelian, `GapAction, `GapAdapted, `GapAlphabet, `GapBrackets, `GapCharacter, `GapCommutators, `GapContraction, `GapCyclic, `GapHall, `GapIndex, `GapInvariant, `GapLattice, `GapLeibniz, `GapLength, `GapLift, `GapPacking, `GapReal, `GapScale, `GapSelection, `GapSeries, `GapSlow, `GapTorsion, `RelativeAbelian, `RelativeCentral, `RelativeDigits, `RelativeKernel, `RelativeLift, `RelativeVolume, `StretchedGrowth, `StretchedStatement, `WalkAverage, `WalkBlock, `WalkColor, `WalkCovariance, `WalkCut, `WalkDetector, `WalkDiffuse, `WalkEntropy, `WalkEscape, `WalkExistence, `WalkHarmonic, `WalkLaw, `WalkMetric, `WalkMoments, `WalkOrbit, `WalkPath, `WalkProjection, `WalkRotation, `WalkScale, `WalkSeparation, `WalkSignal, `WalkSmooth, `WalkTranslation, `WalkWindow, `Bilinear, `CentralModels, `CentralPair, `CyclicCompression, `CyclicRectangle, `DualCompression, `EntropicMarton, `EntropicStatement, `EntropyCover, `EntropyProduct, `EntropyProjection, `EntropySet, `FibreFailure, `FiniteLaw, `FiniteRuzsa, `HeisenbergFailure, `LayerRotation, `LiftPair, `LocalFinite, `MartonNilpotent, `MartonNilpotentStatement, `MartonStatement, `MartonThree, `MartonThreeStatement, `MartonTwo, `NilpotentCover, `PolyCover, `PolyPowers, `PolyPopular, `PowerCover, `Rotating, `Slice, `ThreeStep, `TopLayer, `TopSection, `TorsionInput, `TwoStep]
   for m in modules do
     unless env.header.moduleNames.contains m do
       throwError "Audit missing module {m}"
@@ -248,6 +377,12 @@ run_cmd do
             `BGT.Fixed.ExplicitGrowth, `BGT.Fixed.ExplicitAbsoluteGrowth, `BGT.Fixed.ExplicitMargulis,
             `BGT.Theorem213, `BGT.GlobalCopy,
             `BGT.BoundedTorsion,
+            `BGT.CP.Conclusion, `BGT.CP.AbelianGrowth, `BGT.CP.AbelianProgression, `BGT.CP.AbelianDoubling,
+            `BGT.CP.rankBound, `BGT.CP.loss, `BGT.CP.Spectrum, `BGT.CP.Flat,
+            `BGT.CP.AbelianSlices, `BGT.CP.PrimeGrid, `BGT.CP.sliceLoss, `BGT.CP.gridParam,
+            `BGT.NA.NetReduction, `BGT.NA.NetAt, `BGT.NA.Steps, `BGT.NA.width, `BGT.NA.coverK,
+          `BGT.NA.shrinkLoss, `BGT.NA.Spectrum,
+            `BGT.StretchedGrowthGap, `BGT.StretchedGrowthSmallAlphabet, `BGT.Gap.Scale, `BGT.Gap.Series, `BGT.Gap.Virtual, `BGT.Gap.PowerRank, `BGT.Gap.Relative, `BGT.Gap.ShortSeries, `BGT.Gap.FiniteDown, `BGT.Gap.exponent, `BGT.MartonTwo, `BGT.MartonTwoDiff, `BGT.MartonThree, `BGT.MartonThreeDiff, `BGT.MartonNilpotent, `BGT.MartonNilpotentDiff, `BGT.EntropicMartonNilpotent, `BGT.Law.entropy, `BGT.Law.dist, `BGT.Law.rdiv, `BGT.Law.haar,
             `BGT.CoveredStructure, `BGT.Local.Covered, `BGT.CosetNormal].contains n then
           checked := checked + 1
           let (_, next) := ((CollectAxioms.collect n).run env).run seen

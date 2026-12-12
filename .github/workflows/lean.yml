@@ -13,7 +13,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: lean
@@ -28,7 +28,7 @@ jobs:
           tar --zstd -xf /tmp/lean.tar.zst -C /tmp
           echo /tmp/lean-4.28.0-linux/bin >> "$GITHUB_PATH"
       - name: Fetch pinned dependencies and Mathlib cache
-        run: lake exe cache get Mathlib.Algebra.Group.Defs Mathlib.Algebra.Group.Pointwise.Finset.Basic Mathlib.Analysis.Complex.ExponentialBounds Mathlib.Analysis.Matrix.Spectrum Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Combinatorics.Additive.Energy Mathlib.Combinatorics.Additive.PluenneckeRuzsa Mathlib.Combinatorics.Additive.RuzsaCovering Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.List.FinRange Mathlib.Data.Nat.Factorial.Basic Mathlib.Data.Real.Archimedean Mathlib.Data.Real.Sqrt Mathlib.Data.Real.StarOrdered Mathlib.GroupTheory.GroupAction.ConjAct Mathlib.GroupTheory.Index Mathlib.GroupTheory.IndexNormal Mathlib.GroupTheory.Nilpotent Mathlib.GroupTheory.SemidirectProduct Mathlib.Logic.Equiv.Fintype Mathlib.Tactic.FieldSimp Mathlib.Tactic.GCongr Mathlib.Tactic.Group Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Topology.MetricSpace.Isometry
+        run: python3 scripts/cache.py
       - name: Build
         run: lake build
       - name: Audit project declarations and axioms
