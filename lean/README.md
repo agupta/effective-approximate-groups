@@ -1,16 +1,16 @@
 # Local approximate groups in Lean 4
 
-[Proof.lean](Proof.lean) proves `BGT.theorem210 : BGT.Theorem210` for
+[Proof.lean](EffectiveBGT/Proof.lean) proves `BGT.theorem210 : BGT.Theorem210` for
 every real K ≥ 1 and every local approximate group in the sense of
-[Definitions.lean](Definitions.lean). The proof gives a nonempty coset
+[Definitions.lean](EffectiveBGT/Definitions.lean). The proof gives a nonempty coset
 nilprogression P in A⁴ with |A| ≤ C(K)|P|. The bounds on rank, step,
 normal form and size are chosen before the local group and A.
 
 ## Explicit bounds
 
-[UltraStatement.lean](UltraStatement.lean) states all four new results.
-[Explicit.lean](Explicit.lean) proves `BGT.theorem11Ultra` and deduces
-`BGT.theorem11Sharp` and `BGT.theorem11`. The [older statements](ExplicitStatement.lean)
+[UltraStatement.lean](EffectiveBGT/UltraStatement.lean) states all four new results.
+[Explicit.lean](EffectiveBGT/Explicit.lean) proves `BGT.theorem11Ultra` and deduces
+`BGT.theorem11Sharp` and `BGT.theorem11`. The [older statements](EffectiveBGT/ExplicitStatement.lean)
 remain unchanged. For $k=\max(2,\lceil K\rceil)$ the new bounds are
 
 $$
@@ -21,67 +21,67 @@ $$
 The internal parameter `Local.Budget` separates $k$ from the growth
 rate $b$. A real parameter still coerces to the choice $b=k$.
 `Local.Covered` accepts either this cover or the power bounds
-`Local.Profile`. [Reduced.lean](Reduced.lean) proves the profile
+`Local.Profile`. [Reduced.lean](EffectiveBGT/Reduced.lean) proves the profile
 for $b=\max(1,k-2)$ from symmetric centres containing the identity.
 
-* [Dyadic.lean](Dyadic.lean) keeps the packing coefficient
+* [Dyadic.lean](EffectiveBGT/Dyadic.lean) keeps the packing coefficient
   $p=\mathrm{packingCount}(K)$ and uses the exponent
-  $E=\lceil\log_2 p\rceil$. [Counting.lean](Counting.lean) bounds
+  $E=\lceil\log_2 p\rceil$. [Counting.lean](EffectiveBGT/Counting.lean) bounds
   $E$ by $768\cdot2^{99}k^{40}b^{89}$ from the cells for the 32nd kernel power at
   radius $1/1000$.
-* [Halving.lean](Halving.lean) maps each point of a ball to a covering
+* [Halving.lean](EffectiveBGT/Halving.lean) maps each point of a ball to a covering
   center and a left difference in the half-radius ball. This injection
   counts every point of each quotient fiber and costs at most a factor
   of $p$ per halving.
-* [Tower.lean](Tower.lean) stacks whole strings of powers to stop
-  after at most $D=2E$ directions. [Radii.lean](Radii.lean) proves
+* [Tower.lean](EffectiveBGT/Tower.lean) stacks whole strings of powers to stop
+  after at most $D=2E$ directions. [Radii.lean](EffectiveBGT/Radii.lean) proves
   that $j=162(D+1)$ halvings suffice for the inner ball. The size
   factor is at most $2^{E(j+1)}$ and the normality constant is $4^D$.
 
 ## Embedding, bounded torsion and fixed exponential height
 
-[EmbeddingStatement.lean](EmbeddingStatement.lean) defines
+[EmbeddingStatement.lean](EffectiveBGT/EmbeddingStatement.lean) defines
 `BGT.GlobalCopy` by equivalence of the local multiplication tables,
 including injectivity, the identity and inverses.
-[Embedding.lean](Embedding.lean) proves `BGT.theorem213` for the
+[Embedding.lean](EffectiveBGT/Embedding.lean) proves `BGT.theorem213` for the
 fourth power of a large local approximate group inside the original
 fourth power.
 
-* [Coordinates.lean](Coordinates.lean) reads one integer coordinate
-  at each stage of the quotient tower. [CyclicLayer.lean](CyclicLayer.lean)
+* [Coordinates.lean](EffectiveBGT/Coordinates.lean) reads one integer coordinate
+  at each stage of the quotient tower. [CyclicLayer.lean](EffectiveBGT/CyclicLayer.lean)
   formulates the extension property used in the induction.
-* [LocalAction.lean](LocalAction.lean) and [ExtendAction.lean](ExtendAction.lean)
-  extend conjugation to a global automorphism. [Develop.lean](Develop.lean)
+* [LocalAction.lean](EffectiveBGT/LocalAction.lean) and [ExtendAction.lean](EffectiveBGT/ExtendAction.lean)
+  extend conjugation to a global automorphism. [Develop.lean](EffectiveBGT/Develop.lean)
   adjoins a cyclic factor using a semidirect product.
-* [Flag.lean](Flag.lean) starts at the finite kernel and assembles
-  the group in reverse generator order. [InnerCover.lean](InnerCover.lean)
+* [Flag.lean](EffectiveBGT/Flag.lean) starts at the finite kernel and assembles
+  the group in reverse generator order. [InnerCover.lean](EffectiveBGT/InnerCover.lean)
   covers the square of a small ball using centres from that square.
 
-[Torsion.lean](Torsion.lean) proves the [bounded-order result](TorsionStatement.lean)
+[Torsion.lean](EffectiveBGT/Torsion.lean) proves the [bounded-order result](EffectiveBGT/TorsionStatement.lean)
 by testing a short return to identity against the regular coordinates
 and packing translates for distinct kernel cosets.
 
-[FixedStatement.lean](FixedStatement.lean) gives six further results
+[FixedStatement.lean](EffectiveBGT/FixedStatement.lean) gives six further results
 in the namespace `BGT.Fixed` with numerical functions `length`,
-`loss` and `count`. [Frozen.lean](Frozen.lean) collects simple
+`loss` and `count`. [Frozen.lean](EffectiveBGT/Frozen.lean) collects simple
 commutators while keeping a separate word of lower-layer errors.
-[Stable.lean](Stable.lean) bounds growth at all multiples of a
+[Stable.lean](EffectiveBGT/Stable.lean) bounds growth at all multiples of a
 selected scale and propagates it to the next enlargement.
-[FixedWindow.lean](FixedWindow.lean) controls conjugates and the
-chart. [FixedRank.lean](FixedRank.lean) proves the progression and
-subgroup conclusions and [FixedApplications.lean](FixedApplications.lean)
+[FixedWindow.lean](EffectiveBGT/FixedWindow.lean) controls conjugates and the
+chart. [FixedRank.lean](EffectiveBGT/FixedRank.lean) proves the progression and
+subgroup conclusions and [FixedApplications.lean](EffectiveBGT/FixedApplications.lean)
 proves the four applications.
 
 ## Global subgroup structure
 
-[GlobalStatement.lean](GlobalStatement.lean) states Corollary 1.2 in
-Mathlib terms. [SubgroupGlobal.lean](SubgroupGlobal.lean) proves
+[GlobalStatement.lean](EffectiveBGT/GlobalStatement.lean) states Corollary 1.2 in
+Mathlib terms. [SubgroupGlobal.lean](EffectiveBGT/SubgroupGlobal.lean) proves
 `BGT.corollary12Ultra`, `BGT.corollary12Sharp` and `BGT.corollary12`
 from the subgroup generated by the progression. The Ultra quotient
 has class and generator count at most $k^{154}$.
 The proof of `BGT.covered_structure` allows arbitrary centres in the cube.
-[TotalGroup.lean](TotalGroup.lean) compares local words with products
-in the global quotient. [GlobalSeries.lean](GlobalSeries.lean) places
+[TotalGroup.lean](EffectiveBGT/TotalGroup.lean) compares local words with products
+in the global quotient. [GlobalSeries.lean](EffectiveBGT/GlobalSeries.lean) places
 the final segments of the generators in the upper central series.
 Conjugation on the finite kernel gives a finite-index nilpotent subgroup.
 The disjoint translates of the progression lie in the fifth power of A,
@@ -90,38 +90,38 @@ under the profile hypothesis. The bound $2^{k^{309}}$ includes this cost.
 
 ## Logarithmic rank and explicit corollaries
 
-[LogRankStatement.lean](LogRankStatement.lean) states the global progression
-theorem. [ExplicitCorollariesStatement.lean](ExplicitCorollariesStatement.lean)
+[LogRankStatement.lean](EffectiveBGT/LogRankStatement.lean) states the global progression
+theorem. [ExplicitCorollariesStatement.lean](EffectiveBGT/ExplicitCorollariesStatement.lean)
 imports only Mathlib and defines the numerical functions, the global
 subgroup statement and the application statements.
 
-* [Polynomial.lean](Polynomial.lean) collects words along a finite central
-  series. [Enlarge.lean](Enlarge.lean) controls conjugates while keeping
+* [Polynomial.lean](EffectiveBGT/Polynomial.lean) collects words along a finite central
+  series. [Enlarge.lean](EffectiveBGT/Enlarge.lean) controls conjugates while keeping
   the covering bound independent of the requested length.
-* [Boundary.lean](Boundary.lean) estimates translated kernel columns and
-  uses the monitored model in [Second.lean](Second.lean).
-* [ChartCount.lean](ChartCount.lean) counts levels of finite fibres after
-  central projection. [Slices.lean](Slices.lean) bounds the projected
+* [Boundary.lean](EffectiveBGT/Boundary.lean) estimates translated kernel columns and
+  uses the monitored model in [Second.lean](EffectiveBGT/Second.lean).
+* [ChartCount.lean](EffectiveBGT/ChartCount.lean) counts levels of finite fibres after
+  central projection. [Slices.lean](EffectiveBGT/Slices.lean) bounds the projected
   difference products by choosing a largest right coset slice.
-* [LogRank.lean](LogRank.lean) proves `BGT.logRankProgression` and
+* [LogRank.lean](EffectiveBGT/LogRank.lean) proves `BGT.logRankProgression` and
   `BGT.logRankSubgroup`. The rank and step are at most $2\log_2 K$,
   with normality $4^r$ and a power depending on $K$.
-* [Popular.lean](Popular.lean) and [DifferenceGrowth.lean](DifferenceGrowth.lean)
-  provide the small-doubling estimates. [FiniteKernel.lean](FiniteKernel.lean)
+* [Popular.lean](EffectiveBGT/Popular.lean) and [DifferenceGrowth.lean](EffectiveBGT/DifferenceGrowth.lean)
+  provide the small-doubling estimates. [FiniteKernel.lean](EffectiveBGT/FiniteKernel.lean)
   constructs the characteristic finite kernel in the normal core and
   bounds the index cost of centralization.
-* [ExplicitDoubling.lean](ExplicitDoubling.lean), [PolynomialGrowth.lean](PolynomialGrowth.lean)
-  and [ExplicitCorollaries.lean](ExplicitCorollaries.lean) prove the
+* [ExplicitDoubling.lean](EffectiveBGT/ExplicitDoubling.lean), [PolynomialGrowth.lean](EffectiveBGT/PolynomialGrowth.lean)
+  and [ExplicitCorollaries.lean](EffectiveBGT/ExplicitCorollaries.lean) prove the
   doubling criterion, relative and absolute growth results, and Margulis
   lemma.
 
 ## Growth gap at one scale
 
-[GrowthStatement.lean](GrowthStatement.lean) states Corollary 1.4
+[GrowthStatement.lean](EffectiveBGT/GrowthStatement.lean) states Corollary 1.4
 using Mathlib's pointwise powers of finite sets, subgroup closure,
 finite index, nilpotence, real powers and natural logarithms.
-[GrowthGap.lean](GrowthGap.lean) proves `BGT.corollary14Sharp` and
-`BGT.corollary14`. [GrowthUltra.lean](GrowthUltra.lean) proves the
+[GrowthGap.lean](EffectiveBGT/GrowthGap.lean) proves `BGT.corollary14Sharp` and
+`BGT.corollary14`. [GrowthUltra.lean](EffectiveBGT/GrowthUltra.lean) proves the
 uniform `BGT.corollary14Ultra` and `BGT.corollary14Adaptive`.
 For a finite symmetric generating set $S$ containing the identity, one
 radius $R\ge16$ satisfying the following bound suffices for a
@@ -131,216 +131,216 @@ $$
 |S^R| \le R^{\max(x/252,(x-196)/56)}|S|.
 $$
 
-* [ProfileScale.lean](ProfileScale.lean) maximizes $|S^t|/t^{1.008d}$
+* [ProfileScale.lean](EffectiveBGT/ProfileScale.lean) maximizes $|S^t|/t^{1.008d}$
   starting at $\lceil R^{1/256}\rceil$, where $d$ is the exponent above.
   In the large-radius case this controls all powers through 200 at once
   and allows $b=1$ in `BGT.structure_profile`. The older fivefold
   selection remains available for the Sharp statement.
-* [GrowthBalls.lean](GrowthBalls.lean) places disjoint translates of
+* [GrowthBalls.lean](EffectiveBGT/GrowthBalls.lean) places disjoint translates of
   $S$ three steps apart. This forces finiteness when the exponent is
   at most $1/2$. It also proves that the number of left cosets met by
   successive balls strictly increases until all cosets are reached.
-* [GrowthScale.lean](GrowthScale.lean) starts at $\lceil R^{1/256}\rceil$
+* [GrowthScale.lean](EffectiveBGT/GrowthScale.lean) starts at $\lceil R^{1/256}\rceil$
   and uses $\lceil(\log R)/1.616\rceil$ fivefold steps. For the larger
   exponents it finds a radius $t$ with small growth and proves that
   the resulting coset bound is less than $t$.
-* [GrowthCover.lean](GrowthCover.lean) packs disjoint left translates
+* [GrowthCover.lean](EffectiveBGT/GrowthCover.lean) packs disjoint left translates
   of $S^t$. Using their centers directly in `BGT.covered_structure` for
   $S^{2t}$ now gives a virtually nilpotent subgroup of finite index.
 
 ## Stretched growth gap at one scale
 
-[StretchedStatement.lean](StretchedStatement.lean) states `BGT.StretchedGrowthGap`
+[StretchedStatement.lean](EffectiveBGT/StretchedStatement.lean) states `BGT.StretchedGrowthGap`
 and `BGT.StretchedGrowthSmallAlphabet` using only standard Mathlib definitions.
-[StretchedGrowth.lean](StretchedGrowth.lean) proves both theorems for every
+[StretchedGrowth.lean](EffectiveBGT/StretchedGrowth.lean) proves both theorems for every
 integer radius $R \ge 16$ with exponent $d = (\log R)^{1/500}/4\,194\,304$:
 $|S^R| \le R^d$ (or $|S^R| \le R^d |S|$ when $|S| \le R^{1+16d}$) forces a
 finite-index nilpotent subgroup.
 
-* [WalkLaw.lean](WalkLaw.lean)–[WalkDetector.lean](WalkDetector.lean) construct
+* [WalkLaw.lean](EffectiveBGT/WalkLaw.lean)–[WalkDetector.lean](EffectiveBGT/WalkDetector.lean) construct
   almost-harmonic orbits via finite-window energy descent, polynomial-rank
   covariance cuts, and separated word detectors.
-* [GapAlphabet.lean](GapAlphabet.lean)–[GapLift.lean](GapLift.lean) extract a
+* [GapAlphabet.lean](EffectiveBGT/GapAlphabet.lean)–[GapLift.lean](EffectiveBGT/GapLift.lean) extract a
   short series of abelian and finite-index extensions by fixed-scale packing,
   establish slow conjugation on integral character lattices, and lift virtual
   nilpotence via Hall commutator induction.
-* [GapReal.lean](GapReal.lean) interpolates the explicit integer scale across
-  all radii $R \ge 16$, and [RelativeVolume.lean](RelativeVolume.lean)–[RelativeLift.lean](RelativeLift.lean)
+* [GapReal.lean](EffectiveBGT/GapReal.lean) interpolates the explicit integer scale across
+  all radii $R \ge 16$, and [RelativeVolume.lean](EffectiveBGT/RelativeVolume.lean)–[RelativeLift.lean](EffectiveBGT/RelativeLift.lean)
   record the accompanying relative-growth kernel lifts.
 
 ## Polynomial and entropic Marton in nilpotent groups
 
-[MartonNilpotentStatement.lean](MartonNilpotentStatement.lean),
-[MartonStatement.lean](MartonStatement.lean),
-[MartonThreeStatement.lean](MartonThreeStatement.lean), and
-[EntropicStatement.lean](EntropicStatement.lean) state the nilpotent
+[MartonNilpotentStatement.lean](EffectiveBGT/MartonNilpotentStatement.lean),
+[MartonStatement.lean](EffectiveBGT/MartonStatement.lean),
+[MartonThreeStatement.lean](EffectiveBGT/MartonThreeStatement.lean), and
+[EntropicStatement.lean](EffectiveBGT/EntropicStatement.lean) state the nilpotent
 combinatorial and entropic Marton theorems in pure Mathlib terms.
 
-* [TorsionInput.lean](TorsionInput.lean) connects to the pinned
+* [TorsionInput.lean](EffectiveBGT/TorsionInput.lean) connects to the pinned
   [`teorth/pfr`](https://github.com/teorth/pfr) formalization for the abelian
   bounded-exponent base case.
-* [Slice.lean](Slice.lean), [Bilinear.lean](Bilinear.lean), [PolyCover.lean](PolyCover.lean),
-  [PolyPopular.lean](PolyPopular.lean), [MartonTwo.lean](MartonTwo.lean), and
-  [MartonThree.lean](MartonThree.lean) prove polynomial subgroup covers in
+* [Slice.lean](EffectiveBGT/Slice.lean), [Bilinear.lean](EffectiveBGT/Bilinear.lean), [PolyCover.lean](EffectiveBGT/PolyCover.lean),
+  [PolyPopular.lean](EffectiveBGT/PolyPopular.lean), [MartonTwo.lean](EffectiveBGT/MartonTwo.lean), and
+  [MartonThree.lean](EffectiveBGT/MartonThree.lean) prove polynomial subgroup covers in
   nilpotency classes two and three.
-* [Rotating.lean](Rotating.lean), [DualCompression.lean](DualCompression.lean),
-  [LayerRotation.lean](LayerRotation.lean), [TopLayer.lean](TopLayer.lean),
-  [TopSection.lean](TopSection.lean), [NilpotentCover.lean](NilpotentCover.lean),
-  and [MartonNilpotent.lean](MartonNilpotent.lean) prove `BGT.martonNilpotent`
+* [Rotating.lean](EffectiveBGT/Rotating.lean), [DualCompression.lean](EffectiveBGT/DualCompression.lean),
+  [LayerRotation.lean](EffectiveBGT/LayerRotation.lean), [TopLayer.lean](EffectiveBGT/TopLayer.lean),
+  [TopSection.lean](EffectiveBGT/TopSection.lean), [NilpotentCover.lean](EffectiveBGT/NilpotentCover.lean),
+  and [MartonNilpotent.lean](EffectiveBGT/MartonNilpotent.lean) prove `BGT.martonNilpotent`
   and `BGT.martonNilpotentDiff` for every fixed class $s$ and exponent $m \ge 2$
   with covering bound $(2k)^{256 m^3 52^s}$.
-* [FiniteLaw.lean](FiniteLaw.lean)–[EntropicMarton.lean](EntropicMarton.lean)
-  derive `BGT.entropicMartonNilpotent`, while [FibreFailure.lean](FibreFailure.lean)
-  and [HeisenbergFailure.lean](HeisenbergFailure.lean) prove
+* [FiniteLaw.lean](EffectiveBGT/FiniteLaw.lean)–[EntropicMarton.lean](EffectiveBGT/EntropicMarton.lean)
+  derive `BGT.entropicMartonNilpotent`, while [FibreFailure.lean](EffectiveBGT/FibreFailure.lean)
+  and [HeisenbergFailure.lean](EffectiveBGT/HeisenbergFailure.lean) prove
   `BGT.fourVariableObstruction` showing an unbounded $n\log 3$ defect for naive
   four-variable entropy in class-two Heisenberg groups over $\mathbb{F}_3^n$.
 
 ## Constant-power cubic-log rank and noncommutative shrinking
 
-* [ConstPowerStatement.lean](ConstPowerStatement.lean) and
-  [ConstPower.lean](ConstPower.lean) (via `CP*.lean`) prove
+* [ConstPowerStatement.lean](EffectiveBGT/ConstPowerStatement.lean) and
+  [ConstPower.lean](EffectiveBGT/ConstPower.lean) (via `CP*.lean`) prove
   `BGT.CP.abelianProgression`, `BGT.CP.abelianDoubling`, and
   `BGT.CP.abelianGrowth`: an inner proper symmetric coset progression ($C = 1$,
   step $\le 1$) inside $4A$ of rank $O(\log^3(2k))$ with explicit size and
   covering bounds.
-* [ConstPowerTorsionStatement.lean](ConstPowerTorsionStatement.lean),
-  [CPSlices.lean](CPSlices.lean), and [CPGrid.lean](CPGrid.lean) prove
+* [ConstPowerTorsionStatement.lean](EffectiveBGT/ConstPowerTorsionStatement.lean),
+  [CPSlices.lean](EffectiveBGT/CPSlices.lean), and [CPGrid.lean](EffectiveBGT/CPGrid.lean) prove
   `BGT.CP.abelianSlices` and the relative cubic-log prime-grid Bogolyubov
   theorem `BGT.CP.primeGrid`.
-* [ConstPowerNetStatement.lean](ConstPowerNetStatement.lean) and
-  [NAReduce.lean](NAReduce.lean) (via `NA*.lean`) prove `BGT.NA.netReduction`,
+* [ConstPowerNetStatement.lean](EffectiveBGT/ConstPowerNetStatement.lean) and
+  [NAReduce.lean](EffectiveBGT/NAReduce.lean) (via `NA*.lean`) prove `BGT.NA.netReduction`,
   a finite noncommutative almost-period shrinking lemma inside $D^8$ with
   covering bound independent of the horizon and net size.
 
 ## Proof guide
 
-* [Statement.lean](Statement.lean) defines the target proposition for
+* [Statement.lean](EffectiveBGT/Statement.lean) defines the target proposition for
   [Breuillard, Green and Tao, Theorem 2.10](https://numdam.org/item/10.1007/s10240-012-0043-9.pdf).
   The source definition of a local product quantifies over every split
-  of every interval. See [Definitions.lean](Definitions.lean) for the
+  of every interval. See [Definitions.lean](EffectiveBGT/Definitions.lean) for the
   product, 200-fold domain, quotient graph, word boxes and normal form.
-* [Subgroup.lean](Subgroup.lean) establishes product uniqueness, shorter
+* [Subgroup.lean](EffectiveBGT/Subgroup.lean) establishes product uniqueness, shorter
   domains, subgroup cancellation, the rank-zero coset construction and
   the full conclusion for K = 1. In that case the covering set is
   forced to be the singleton identity and P = A.
-* [Translation.lean](Translation.lean) proves the inverse and kernel
+* [Translation.lean](EffectiveBGT/Translation.lean) proves the inverse and kernel
   reindexing identities from the local 200-fold domain.
-* [Growth.lean](Growth.lean) proves the cover bound for all powers
+* [Growth.lean](EffectiveBGT/Growth.lean) proves the cover bound for all powers
   through 198, in particular |A⁶⁰| ≤ k⁵⁹|A|.
-* [Action.lean](Action.lean) extends local left translations to permutations
-  and proves invariance on mixed active indices. [Kernel.lean](Kernel.lean)
+* [Action.lean](EffectiveBGT/Action.lean) extends local left translations to permutations
+  and proves invariance on mixed active indices. [Kernel.lean](EffectiveBGT/Kernel.lean)
   constructs J on the actual finite 72-fold window and proves the weighted
   Hermitian and energy bounds.
-* [Spectral.lean](Spectral.lean) obtains an absolute spectral gap by
-  counting eigenvalues. [Sylvester.lean](Sylvester.lean) controls the
-  off-diagonal block of any matrix across the cut. [Commutator.lean](Commutator.lean)
+* [Spectral.lean](EffectiveBGT/Spectral.lean) obtains an absolute spectral gap by
+  counting eigenvalues. [Sylvester.lean](EffectiveBGT/Sylvester.lean) controls the
+  off-diagonal block of any matrix across the cut. [Commutator.lean](EffectiveBGT/Commutator.lean)
   bounds the squared Frobenius norm for permutation commutators.
-* [Cutoff.lean](Cutoff.lean) and [Operator.lean](Operator.lean) combine
+* [Cutoff.lean](EffectiveBGT/Cutoff.lean) and [Operator.lean](EffectiveBGT/Operator.lean) combine
   these results directly from the local approximate group for weights
   in [0,1] supported on the 24-fold domain. The squared leakage estimate
   uses a single projection for all translations in the 12-fold domain.
-* [Path.lean](Path.lean) defines finite-cap path distances and proves
+* [Path.lean](EffectiveBGT/Path.lean) defines finite-cap path distances and proves
   positivity of the capped radius, copying, support and one-sided
-  edge control. [Smooth.lean](Smooth.lean) proves that Jf lies in [0,1],
-  is one on A² and vanishes outside A⁸. [Prices.lean](Prices.lean)
+  edge control. [Smooth.lean](EffectiveBGT/Smooth.lean) proves that Jf lies in [0,1],
+  is one on A² and vanishes outside A⁸. [Prices.lean](EffectiveBGT/Prices.lean)
   defines the shift set and exact prices, with common denominator N!.
   The theorem BGT.Local.Paths.capped_leakage instantiates the spectral
   estimate for these weights directly from the local hypothesis.
-* [Mixed.lean](Mixed.lean) proves invariance of the price under inversion,
+* [Mixed.lean](EffectiveBGT/Mixed.lean) proves invariance of the price under inversion,
   two-sided Lipschitz control, restricted kernel commutation, mixed
   differences and averaging over local power runs. For each positive
   cap, `weighted_smoothing` bounds the squared weight change by
   $8k^4b^2\epsilon^2|A|(w/R)^2$ with $\epsilon=1/(272k^4 b)$.
   The two thresholds $2/(6k)$ and $1/(6k)$ define P and Q. The squared
   operator norm of (1−Q)UᵥP is at most $1152(w/R)^2/(272k)^2$.
-* [Compression.lean](Compression.lean) proves the second averaging
+* [Compression.lean](EffectiveBGT/Compression.lean) proves the second averaging
   inequality from a uniform bound on projected displacements along
   a power run and the one-step leakage.
-* [Detection.lean](Detection.lean) proves the lower bound by testing
+* [Detection.lean](EffectiveBGT/Detection.lean) proves the lower bound by testing
   on the indicator of A. BGT.Local.Paths.exit_obstruction shows that
   a strict saving would give an endpoint in A¹² outside A⁴ for which
   every translation extension has squared displacement at least 1/k.
-  [Bounds.lean](Bounds.lean) factors the spectral projection through
-  the kernel and bounds the discarded spectrum. [Displacement.lean](Displacement.lean)
+  [Bounds.lean](EffectiveBGT/Bounds.lean) factors the spectral projection through
+  the kernel and bounds the discarded spectrum. [Displacement.lean](EffectiveBGT/Displacement.lean)
   proves support and weighted displacement estimates, and adds
   displacements along walks using local permutation extensions.
-* [Exit.lean](Exit.lean) proves BGT.Local.Paths.priced_displacement,
+* [Exit.lean](EffectiveBGT/Exit.lean) proves BGT.Local.Paths.priced_displacement,
   giving q(v) ≤ 0.73w(v)/(kR) simultaneously on V. Summing to the first
   exit contradicts detection. BGT.Local.Paths.radius_eq establishes
   R = N! (normalized radius one) for every positive finite cap.
-* [Stages.lean](Stages.lean) approximates 32 right steps by
+* [Stages.lean](EffectiveBGT/Stages.lean) approximates 32 right steps by
   16 successive corrections with total rank at most $16k^6 b^{51}d^2$.
-  [Cells.lean](Cells.lean) bins matrix entries in the column and row
-  spaces of this approximation. [KernelCell.lean](KernelCell.lean)
+  [Cells.lean](EffectiveBGT/Cells.lean) bins matrix entries in the column and row
+  spaces of this approximation. [KernelCell.lean](EffectiveBGT/KernelCell.lean)
   gives error at most $5/(b^{240}d^{32})$ on the translated powers
-  for inputs supported on A²⁴. [Probe.lean](Probe.lean) interpolates
-  down to J by five Cauchy–Schwarz estimates. [Runs.lean](Runs.lean)
+  for inputs supported on A²⁴. [Probe.lean](EffectiveBGT/Probe.lean) interpolates
+  down to J by five Cauchy–Schwarz estimates. [Runs.lean](EffectiveBGT/Runs.lean)
   performs the interpolation after testing each prefix and verifies
   every split of the controlled words.
-* [Plateau.lean](Plateau.lean) takes the pointwise limit superior of
+* [Plateau.lean](EffectiveBGT/Plateau.lean) takes the pointwise limit superior of
   finite-cap weights. The resulting weight is one on A²⁰, supported
   on A²⁴, and changes by at most 1/j along any j-power run in V.
-  [Gauge.lean](Gauge.lean) proves local symmetry and subadditivity
-  of the operator displacement. [Costs.lean](Costs.lean) and
-  [Second.lean](Second.lean) use the second spectral projection to
+  [Gauge.lean](EffectiveBGT/Gauge.lean) proves local symmetry and subadditivity
+  of the operator displacement. [Costs.lean](EffectiveBGT/Costs.lean) and
+  [Second.lean](EffectiveBGT/Second.lean) use the second spectral projection to
   construct a single normalized length, sharp on power runs and
   with large cells at all smaller scales.
-* [PowerTests.lean](PowerTests.lean) proves BGT.Local.Paths.power_tests
+* [PowerTests.lean](EffectiveBGT/PowerTests.lean) proves BGT.Local.Paths.power_tests
   from the local approximate group. There is a large finite symmetric
   B with B²⁰⁰ defined inside A⁴. The first $p=2^{55}k^{24}b^{31}$ powers in B¹⁰⁰
   force membership in B. For each N ≥ 1, elements with pN powers
   in B can be conjugated by B⁴ and multiplied through N factors
   inside B, with every split verified.
-* [Coeff.lean](Coeff.lean) and [Vector.lean](Vector.lean) use scalar
+* [Coeff.lean](EffectiveBGT/Coeff.lean) and [Vector.lean](EffectiveBGT/Vector.lean) use scalar
   coefficients of the second projection and both signs of a shift.
-  [Telescope.lean](Telescope.lean) controls displacement and conjugates
-  linearly by their coefficient length. [Defect.lean](Defect.lean)
+  [Telescope.lean](EffectiveBGT/Telescope.lean) controls displacement and conjugates
+  linearly by their coefficient length. [Defect.lean](EffectiveBGT/Defect.lean)
   proves the mixed estimate by moving a difference across a probe.
-  [Regular.lean](Regular.lean) normalizes these vectors to additive
-  error at most t(x)t(y)/10⁶. [Chain.lean](Chain.lean) proves the
+  [Regular.lean](EffectiveBGT/Regular.lean) normalizes these vectors to additive
+  error at most t(x)t(y)/10⁶. [Chain.lean](EffectiveBGT/Chain.lean) proves the
   product estimate, the 1000-power test, and the conjugate count
   for N factors from runs of length M ≥ 72N.
-* [Fibers.lean](Fibers.lean) and [Quotient.lean](Quotient.lean)
+* [Fibers.lean](EffectiveBGT/Fibers.lean) and [Quotient.lean](EffectiveBGT/Quotient.lean)
   take the coefficient vectors as coset labels, proving the exact
   quotient graph of Definition 2.9 with W = {t ≤ 1} in the test
-  ball and V = {t ≤ 20} there. [Chart.lean](Chart.lean) proves
+  ball and V = {t ≤ 20} there. [Chart.lean](EffectiveBGT/Chart.lean) proves
   interval products and a 0.99 power lower bound in vector charts.
-  [FirstChart.lean](FirstChart.lean) constructs such a chart on
+  [FirstChart.lean](EffectiveBGT/FirstChart.lean) constructs such a chart on
   this quotient with d = 10t, including the commutator bound.
-* [Packing.lean](Packing.lean) proves small-ball density directly
+* [Packing.lean](EffectiveBGT/Packing.lean) proves small-ball density directly
   at every positive radius and the half-scale packing bound by raising
   separated points to powers and counting disjoint translates.
-  [Dyadic.lean](Dyadic.lean) iterates this estimate to give polynomial
+  [Dyadic.lean](EffectiveBGT/Dyadic.lean) iterates this estimate to give polynomial
   packing with integer exponent $E$ in `dyadic_clog`.
-* [Powers.lean](Powers.lean) and [Central.lean](Central.lean) control
-  signed local powers of a shortest direction. [Removal.lean](Removal.lean)
+* [Powers.lean](EffectiveBGT/Powers.lean) and [Central.lean](EffectiveBGT/Central.lean) control
+  signed local powers of a shortest direction. [Removal.lean](EffectiveBGT/Removal.lean)
   constructs the central quotient and shortest lifts.
-  [Project.lean](Project.lean) projects along a coordinate detecting at
+  [Project.lean](EffectiveBGT/Project.lean) projects along a coordinate detecting at
   least half the shortest length and proves the lower bound by rounding.
-  [Rescale.lean](Rescale.lean) restores the same chart estimates on
-  the quotient. [Drop.lean](Drop.lean) lowers the packing exponent
+  [Rescale.lean](EffectiveBGT/Rescale.lean) restores the same chart estimates on
+  the quotient. [Drop.lean](EffectiveBGT/Drop.lean) lowers the packing exponent
   by one and bounds the shortest direction at exponent zero.
-* [Words.lean](Words.lean) and [Tower.lean](Tower.lean) construct
+* [Words.lean](EffectiveBGT/Words.lean) and [Tower.lean](EffectiveBGT/Tower.lean) construct
   a bounded sequence of quotient charts and fixed generator lifts,
   using the inverses of those lifts for negative exponents.
-  [Expansion.lean](Expansion.lean) and [Tails.lean](Tails.lean) prove
+  [Expansion.lean](EffectiveBGT/Expansion.lean) and [Tails.lean](EffectiveBGT/Tails.lean) prove
   the ordered expansion, small-word properness and the signed
-  commutator tail condition. [Commutators.lean](Commutators.lean),
-  [HallWitt.lean](HallWitt.lean) and [Nilpotence.lean](Nilpotence.lean)
+  commutator tail condition. [Commutators.lean](EffectiveBGT/Commutators.lean),
+  [HallWitt.lean](EffectiveBGT/HallWitt.lean) and [Nilpotence.lean](EffectiveBGT/Nilpotence.lean)
   verify local free cancellation and the double induction on rank and
   the first input tree, giving triviality at degree r+1.
-* [Boxes.lean](Boxes.lean) chooses real sides Nᵢ = δ/mᵢ for the
+* [Boxes.lean](EffectiveBGT/Boxes.lean) chooses real sides Nᵢ = δ/mᵢ for the
   direction lengths mᵢ. It proves all word domains, properness, and
   the triangular condition with the fractional bounds C Nₖ/(NᵢNⱼ).
   The box contains the chart ball of radius δ/growth D.
-* [Linear.lean](Linear.lean) bounds the difference between ordered
+* [Linear.lean](EffectiveBGT/Linear.lean) bounds the difference between ordered
   coordinates and signed counts in an arbitrary word by one side length.
-  [Volume.lean](Volume.lean) injects the integer vectors of the box
+  [Volume.lean](EffectiveBGT/Volume.lean) injects the integer vectors of the box
   into the progression. Every admissible word has an ordered vector
   with coordinates bounded by 4⌊Nᵢ⌋. This gives
   volume(N) ≤ |B| ≤ 4ᴰ volume(N) in the quotient and completes
   `BGT.Local.Chart.normal_exists` and `BGT.Local.Chart.normal_linear`.
-* [Proof.lean](Proof.lean) takes D = packingCount K, δ = cutoff D D
+* [Proof.lean](EffectiveBGT/Proof.lean) takes D = packingCount K, δ = cutoff D D
   and a = δ/growth D. The rank and step are at most D and the
   normality constant is 4ᴰ. The full preimage of B in W contains
   the inner ball of radius a/10. Small-ball density gives
@@ -353,11 +353,11 @@ With the pinned toolchain run
 ```sh
 python3 scripts/cache.py
 lake build
-lake env lean -DwarningAsError=true Checks.lean
+lake env lean -DwarningAsError=true EffectiveBGT/Checks.lean
 bash scripts/release.sh
 ```
 
-[Checks.lean](Checks.lean) verifies the original, Sharp, Ultra and adaptive
+[Checks.lean](EffectiveBGT/Checks.lean) verifies the original, Sharp, Ultra and adaptive
 results, the stretched growth gap, the nilpotent combinatorial and entropic
 Marton theorems (and four-variable obstruction), the constant-power abelian
 cubic-log, prime-grid and noncommutative shrinking theorems, the

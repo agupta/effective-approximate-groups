@@ -10,7 +10,7 @@ IMPORT = re.compile(r"^(?:(?:private|public) )?import (?:all )?([\w.]+)", re.M)
 
 
 def mathlib_imports():
-    pending = list(ROOT.glob("*.lean"))
+    pending = list(ROOT.glob("EffectiveBGT/*.lean"))
     seen, modules = set(), set()
     while pending:
         path = pending.pop()
@@ -21,7 +21,7 @@ def mathlib_imports():
             dep = name.partition(".")[0]
             if dep == "Mathlib":
                 modules.add(name)
-            if dep in ("PFR", "APAP"):
+            if dep in ("PFR", "AddCombi"):
                 pending.append(ROOT / ".lake/packages" / dep / (name.replace(".", "/") + ".lean"))
     return sorted(modules)
 

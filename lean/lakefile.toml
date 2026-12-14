@@ -1,17 +1,17 @@
 name = "bgt"
 version = "0.1.0"
-defaultTargets = ["BGT"]
-
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.28.0"
+defaultTargets = ["EffectiveBGT"]
 
 [[lean_lib]]
-name = "BGT"
-roots = ["Definitions", "Statement", "Subgroup", "Translation", "Growth", "Reduced", "Action", "Spectral", "Sylvester", "Commutator", "Kernel", "Cutoff", "Operator", "Path", "Smooth", "Prices", "Detection", "Mixed", "Compression", "Bounds", "Displacement", "Exit", "Cells", "Stages", "KernelCell", "Probe", "Runs", "Plateau", "Gauge", "Costs", "Second", "PowerTests", "Coeff", "Vector", "Telescope", "Defect", "Regular", "Chain", "Fibers", "Quotient", "Chart", "FirstChart", "Packing", "Dyadic", "Powers", "Central", "Removal", "Project", "Rescale", "Drop", "Words", "Tower", "Expansion", "Tails", "Commutators", "HallWitt", "Nilpotence", "Boxes", "Linear", "Volume", "Proof", "ExplicitStatement", "UltraStatement", "Halving", "Counting", "Radii", "Explicit", "GlobalStatement", "GrowthStatement", "TotalGroup", "GlobalSeries", "SubgroupGlobal", "GrowthBalls", "GrowthScale", "GrowthCover", "GrowthGap", "ProfileScale", "GrowthUltra", "ExplicitCorollariesStatement", "Polynomial", "Enlarge", "Boundary", "ChartCount", "LogRankStatement", "LogRank", "Slices", "Popular", "DifferenceGrowth", "FiniteKernel", "ExplicitDoubling", "ExplicitCorollaries", "PolynomialGrowth", "FixedStatement", "Frozen", "Stable", "FixedWindow", "FixedRank", "FixedApplications", "Coordinates", "CyclicLayer", "LocalAction", "ExtendAction", "Develop", "Flag", "EmbeddingStatement", "InnerCover", "Embedding", "TorsionStatement", "Torsion", "CPAmplify", "CPCore", "CPExact", "CPExtract", "CPFlat", "CPFourier", "CPModel", "CPMoments", "CPOrbit", "CPPadding", "CPParams", "CPPhases", "CPPivot", "CPRank", "CPSamplePower", "CPSparse", "CPSupport", "CPTransform", "CPVolume", "ConstPowerStatement", "CPCluster", "ConstPower", "ConstPowerTorsionStatement", "CPSlices", "CPTag", "CPGrid", "ConstPowerNetStatement", "NAAngles", "NABalls", "NACorrect", "NACount", "NACutoff", "NACyclic", "NADistance", "NAExperiment", "NAGap", "NANet", "NAParseval", "NAPivot", "NARaw", "NAReduce", "NARound", "NASample", "NAScale", "NAShrink", "NASignal", "NASpectrum", "NAUniform", "GapAbelian", "GapAction", "GapAdapted", "GapAlphabet", "GapBrackets", "GapCharacter", "GapCommutators", "GapContraction", "GapCyclic", "GapHall", "GapIndex", "GapInvariant", "GapLattice", "GapLeibniz", "GapLength", "GapLift", "GapPacking", "GapReal", "GapScale", "GapSelection", "GapSeries", "GapSlow", "GapTorsion", "RelativeAbelian", "RelativeCentral", "RelativeDigits", "RelativeKernel", "RelativeLift", "RelativeVolume", "StretchedGrowth", "StretchedStatement", "WalkAverage", "WalkBlock", "WalkColor", "WalkCovariance", "WalkCut", "WalkDetector", "WalkDiffuse", "WalkEntropy", "WalkEscape", "WalkExistence", "WalkHarmonic", "WalkLaw", "WalkMetric", "WalkMoments", "WalkOrbit", "WalkPath", "WalkProjection", "WalkRotation", "WalkScale", "WalkSeparation", "WalkSignal", "WalkSmooth", "WalkTranslation", "WalkWindow", "Bilinear", "CentralModels", "CentralPair", "CyclicCompression", "CyclicRectangle", "DualCompression", "EntropicMarton", "EntropicStatement", "EntropyCover", "EntropyProduct", "EntropyProjection", "EntropySet", "FibreFailure", "FiniteLaw", "FiniteRuzsa", "HeisenbergFailure", "LayerRotation", "LiftPair", "LocalFinite", "MartonNilpotent", "MartonNilpotentStatement", "MartonStatement", "MartonThree", "MartonThreeStatement", "MartonTwo", "NilpotentCover", "PolyCover", "PolyPowers", "PolyPopular", "PowerCover", "Rotating", "Slice", "ThreeStep", "TopLayer", "TopSection", "TorsionInput", "TwoStep", "Checks"]
+name = "EffectiveBGT"
+globs = ["EffectiveBGT.+"]
 
 [[require]]
 name = "PFR"
 git = "https://github.com/teorth/pfr.git"
-rev = "761a18c8d30f1c0ab88e6b04983d6021c8b24257"
+rev = "54dc86a9c2eb28daf5b9f7593205cdc12345f27c"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
