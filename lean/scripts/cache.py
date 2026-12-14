@@ -1,32 +1,18 @@
 #!/usr/bin/env python3
-"""Download the Mathlib imports of this project and its pinned PFR dependency."""
-
 from pathlib import Path
-import re
-import subprocess
+import re, subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-IMPORT = re.compile(r"^(?:(?:private|public) )?import (?:all )?([\w.]+)", re.M)
-
+IMPORT = re.compile(r"^(?:(?:private|public)\s+)?import\s+(?:all\s+)?([\w.]+)", re.M)
 
 def mathlib_imports():
-    pending = list(ROOT.glob("*.lean"))
-    seen, modules = set(), set()
-    while pending:
-        path = pending.pop()
-        if path in seen:
-            continue
-        seen.add(path)
-        for name in IMPORT.findall(path.read_text()):
-            dep = name.partition(".")[0]
-            if dep == "Mathlib":
-                modules.add(name)
-            if dep in ("PFR", "APAP"):
-                pending.append(ROOT / ".lake/packages" / dep / (name.replace(".", "/") + ".lean"))
-    return sorted(modules)
-
+    mods = set()
+    for p in ROOT.glob("*.lean"):
+        for name in IMPORT.findall(p.read_text()):
+            if name.startswith("Mathlib."):
+                mods.add(name)
+    return sorted(mods)
 
 if __name__ == "__main__":
-    # Materialize the manifest packages before traversing their source trees.
     subprocess.run(["lake", "env", "true"], cwd=ROOT, check=True)
     subprocess.run(["lake", "exe", "cache", "get", *mathlib_imports()], cwd=ROOT, check=True)

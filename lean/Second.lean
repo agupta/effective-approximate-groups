@@ -125,10 +125,10 @@ structure Model (L : Local G) (A : Finset G) [Fintype (Window L A)] (K : Budget)
 
 /-- The second projection gives one normalized length at all scales.
 Neither an abstract trace nor a power-increment hypothesis is required. -/
-theorem monitored_model (hK : 1 ≤ K.base) (h : L.Covered K A) :
+theorem model_exists_monitored (hK : 1 ≤ K.base) (h : L.Covered K A) :
     letI : Fintype (Window L A) := (finite_window h).fintype
-    ∃ M : Model L A K, ∀ {g : G} {n : ℕ}, 0 < n →
-      Monitored L A K g (extra K * (testLength K * n)) → M.q g ≤ (n:ℝ)⁻¹ := by
+    ∃ M : Model L A K, ∀ {g j}, 0 < j → Monitored L A K g (extra K*j) →
+      M.q g ≤ (testLength K:ℝ)/j := by
   letI : Fintype (Window L A) := (finite_window h).fintype
   let u := broad L A K
   obtain ⟨t,lo,hi,_,_,leak⟩ := operator_leakage hK h u
@@ -156,27 +156,20 @@ theorem monitored_model (hK : 1 ≤ K.base) (h : L.Covered K A) :
       have c := broad_change h hK hg ext hj run
       exact (mul_le_mul_of_nonneg_right c (by positivity : 0 ≤ (A.card:ℝ)⁻¹)).trans_eq
         (by field_simp)
-  have use_mon {g : G} {n : ℕ} (hn : 0 < n)
-      (mon : Monitored L A K g (extra K * (testLength K * n))) :
-      q g ≤ (n:ℝ)⁻¹ := by
-    let j := testLength K * n
-    have hj : 0 < j := Nat.mul_pos (testLength_pos K) hn
+  have monitor {g : G} {j : ℕ} (hj : 0 < j) (mon : Monitored L A K g (extra K*j)) :
+      q g ≤ (testLength K:ℝ)/j := by
     have pk := extra_pos K
     have jl : j ≤ extra K*j := Nat.le_mul_of_pos_left _ (by positivity)
     have run : Run L (shifts L A K) g j := fun i pi li => mon.1 i pi (li.trans jl)
     obtain ⟨z,hz,p⟩ := run 1 le_rfl hj
     have hg : g ∈ shifts L A K := p.single L ▸ hz
-    refine (apply_run g j hj hg run ?_).trans_eq ?_
-    · intro σ ext i li
-      by_cases e : i = 0
-      · subst i; rw [op_delta]; intro x; simp [normSq,delta]; positivity
-      exact dense_step h hK lo hj hg ext mon i (by omega) li
-    have := testLength_pos K
-    unfold j
-    rw [Nat.cast_mul]
-    field_simp
+    apply apply_run g j hj hg run
+    intro σ ext i li
+    by_cases e : i = 0
+    · subst i; rw [op_delta]; intro x; simp [normSq,delta]; positivity
+    exact dense_step h hK lo hj hg ext mon i (by omega) li
   refine ⟨⟨⟨q,fun g => div_nonneg (gauge_nonneg P g) hp.le,?_,?_,?_,?_,?_,?_⟩,
-    P,supp,projection_contract _ _,fun _ => (div_mul_cancel₀ _ hp.ne').symm⟩,fun hn mon => use_mon hn mon⟩
+    P,supp,projection_contract _ _,fun _ => (div_mul_cancel₀ _ hp.ne').symm⟩,fun {_ _} hj mon => monitor hj mon⟩
   · unfold q
     rw [gauge_zero h supp,zero_div]
   · intro g hg
@@ -219,13 +212,36 @@ theorem monitored_model (hK : 1 ≤ K.base) (h : L.Covered K A) :
     rw [← prod.unique L pv] at bv
     exact op_delta.mp ((gauge_op et bv).mono (run_small K)) x
   · intro n hn
+    let j := testLength K * n
+    have hj : 0 < j := Nat.mul_pos (testLength_pos K) hn
     obtain ⟨F,sub,size,r⟩ := cell_runs h hK (resolution_spec K n).1 (resolution_cost K n)
-    exact ⟨F,sub,size,fun s hs b hb _ m => use_mon hn (r s hs b hb _ m)⟩
+    refine ⟨F,sub,size,?_⟩
+    intro s hs b hb g m
+    have mon : Monitored L A K g (extra K*j) := r s hs b hb _ m
+    refine (monitor hj mon).trans_eq ?_
+    have := testLength_pos K
+    unfold j
+    rw [Nat.cast_mul]
+    field_simp
+
+theorem monitored_model (hK : 1 ≤ K.base) (h : L.Covered K A) :
+    letI : Fintype (Window L A) := (finite_window h).fintype
+    ∃ M : Model L A K, ∀ {g : G} {n : ℕ}, 0 < n →
+      Monitored L A K g (extra K * (testLength K * n)) → M.q g ≤ (n:ℝ)⁻¹ := by
+  letI : Fintype (Window L A) := (finite_window h).fintype
+  obtain ⟨M, hm⟩ := model_exists_monitored hK h
+  refine ⟨M, fun {g n} hn mon => ?_⟩
+  have hj : 0 < testLength K * n := Nat.mul_pos (testLength_pos K) hn
+  refine (hm hj mon).trans_eq ?_
+  have := testLength_pos K
+  rw [Nat.cast_mul]
+  field_simp
 
 theorem model_exists (hK : 1 ≤ K.base) (h : L.Covered K A) :
     letI : Fintype (Window L A) := (finite_window h).fintype
     Nonempty (Model L A K) := by
-  obtain ⟨M,_⟩ := monitored_model hK h
+  letI : Fintype (Window L A) := (finite_window h).fintype
+  obtain ⟨M,_⟩ := model_exists_monitored hK h
   exact ⟨M⟩
 
 theorem tests_exist (hK : 1 ≤ K.base) (h : L.Covered K A) :
