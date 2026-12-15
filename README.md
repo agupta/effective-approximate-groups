@@ -1,3 +1,5 @@
+> **This project has moved to [agupta/math/effective-approximate-groups](https://github.com/agupta/math/tree/main/effective-approximate-groups).** Please use that directory for current files and [agupta/math](https://github.com/agupta/math/issues) for new issues. This copy preserves earlier citations and file links.
+
 # Quasipolynomial structure of approximate groups
 
 Anish Gupta
