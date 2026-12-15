@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test -f Proof.lean || { echo "Blocked. Proof.lean proving BGT.theorem210 is missing." >&2; exit 1; }
+test -f EffectiveBGT/Proof.lean || { echo "Blocked. EffectiveBGT/Proof.lean proving BGT.theorem210 is missing." >&2; exit 1; }
 lake build
 audit=$(mktemp --suffix=.lean)
 trap 'unlink "$audit"' EXIT
-cat Proof.lean > "$audit"
+cat EffectiveBGT/Proof.lean > "$audit"
 cat >> "$audit" <<'LEAN'
 
 theorem releaseCertificate : BGT.Theorem210 := BGT.theorem210
